@@ -10,7 +10,6 @@ from app.mainwindow.shared import (
     FlightSearcher,
     LIGHT_THEME,
     LogViewer,
-    MAX_PRICE_FILTER,
     MultiSearchWorker,
     QApplication,
     QFrame,
@@ -31,7 +30,6 @@ from app.mainwindow.shared import (
 )
 from typing import Any
 
-from app.session_manager import SessionManager
 from app.mainwindow.ui_bootstrap import UiBootstrapMixin
 from app.mainwindow.telemetry import TelemetryMixin
 from app.mainwindow.auto_alert import AutoAlertMixin

@@ -9,11 +9,9 @@ from app.mainwindow.shared import (
     QWidget,
     Qt,
 )
-from typing import TYPE_CHECKING, Any
+from typing import Any
 from ui.search_panel_params import apply_search_params_to_panel
 
-if TYPE_CHECKING:
-    from app.main_window import MainWindow
 
 
 class HistoryMixin:

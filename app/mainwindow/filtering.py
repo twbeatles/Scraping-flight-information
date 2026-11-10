@@ -7,14 +7,12 @@ from app.mainwindow.shared import (
     scraper_config,
     time,
 )
-from typing import TYPE_CHECKING, Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 from scraping.models import effective_flight_price
 from ui.components_filter_panel.state import UNLIMITED_STOPS, describe_stops_filter
 from ui.components_result_table.table_config import FILTERED_EMPTY_TEXT
 
-if TYPE_CHECKING:
-    from app.main_window import MainWindow
 
 
 AIRLINE_CATEGORY_LABELS = {"ALL": "전체", "LCC": "LCC", "FSC": "FSC"}

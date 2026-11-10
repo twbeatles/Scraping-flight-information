@@ -1,17 +1,12 @@
-from PySide6.QtCore import QDate, QSettings, QTimer, Qt
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QApplication,
-    QButtonGroup,
-    QComboBox,
-    QDateEdit,
     QFileDialog,
     QMessageBox,
-    QRadioButton,
-    QSpinBox,
 )
-from gui_v2 import MainWindow, resolve_log_level
+from gui_v2 import MainWindow
 from scraper_v2 import FlightResult
-from ui.components import ResultTable, SearchPanel
+from ui.components import ResultTable
 
 from tests.support_gui import _DummyLogViewer
 

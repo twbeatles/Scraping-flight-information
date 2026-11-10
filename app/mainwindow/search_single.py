@@ -9,12 +9,10 @@ from app.mainwindow.shared import (
     scraper_config,
     time,
 )
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from app.mainwindow.filtering import lowest_effective_price
 
-if TYPE_CHECKING:
-    from app.main_window import MainWindow
 
 
 class SearchSingleMixin:

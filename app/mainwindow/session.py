@@ -7,12 +7,10 @@ from app.mainwindow.shared import (
     datetime,
     logger,
 )
-from typing import TYPE_CHECKING, Any
+from typing import Any
 from app.mainwindow.filtering import lowest_effective_price
 from app.session_manager import SessionManager
 
-if TYPE_CHECKING:
-    from app.main_window import MainWindow
 
 
 class SessionMixin:
@@ -129,7 +127,7 @@ class SessionMixin:
             
         except Exception as e:
             logger.error(f"마지막 검색 결과 복원 실패: {e}")
-            self.log_viewer.append_log(f"ℹ️ 이전 검색 결과를 불러오지 못했습니다.")
+            self.log_viewer.append_log("ℹ️ 이전 검색 결과를 불러오지 못했습니다.")
 
 
 

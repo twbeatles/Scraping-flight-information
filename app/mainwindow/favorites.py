@@ -14,10 +14,8 @@ from app.mainwindow.shared import (
     QVBoxLayout,
     QWidget,
 )
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
-if TYPE_CHECKING:
-    from app.main_window import MainWindow
 
 
 class FavoritesMixin:

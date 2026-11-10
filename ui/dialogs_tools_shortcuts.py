@@ -1,17 +1,8 @@
 """Dialogs for Flight Bot"""
-import sys
 import logging
-from datetime import datetime, timedelta
-from typing import Any, cast
 from PySide6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QComboBox,
-    QCalendarWidget, QGroupBox, QListWidget, QListWidgetItem, QFrame,
-    QMessageBox, QDateEdit, QSpinBox, QCheckBox, QScrollArea, QGridLayout,
-    QWidget, QTableWidget, QTableWidgetItem, QHeaderView, QAbstractItemView,
-    QTabWidget, QFileDialog, QInputDialog
+    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton
 )
-from PySide6.QtCore import Qt, Signal, QDate, QSettings
-from PySide6.QtGui import QColor, QFont, QTextCharFormat, QAction
 
 try:
     import openpyxl
@@ -20,10 +11,7 @@ except ImportError:
     openpyxl = None
     HAS_OPENPYXL = False
 
-import config
 from ui.styles import MODERN_THEME
-from ui.components_primitives import NoWheelSpinBox, NoWheelComboBox, NoWheelDateEdit
-from ui.dialogs_base import _validate_route_and_dates
 
 logger = logging.getLogger(__name__)
 class ShortcutsDialog(QDialog):

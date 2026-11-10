@@ -1,26 +1,11 @@
 """Dialogs for Flight Bot"""
-import sys
 import logging
-from datetime import datetime, timedelta
 from PySide6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QComboBox,
-    QCalendarWidget, QGroupBox, QListWidget, QListWidgetItem, QFrame,
-    QMessageBox, QDateEdit, QSpinBox, QCheckBox, QScrollArea, QGridLayout,
-    QWidget, QTableWidget, QTableWidgetItem, QHeaderView, QAbstractItemView,
-    QTabWidget, QFileDialog, QInputDialog
+    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QGroupBox, QListWidget, QListWidgetItem, QFrame
 )
-from PySide6.QtCore import Qt, Signal, QDate, QSettings
-from PySide6.QtGui import QColor, QFont, QTextCharFormat, QAction
+from PySide6.QtCore import Qt, Signal
 
-try:
-    import openpyxl
-    HAS_OPENPYXL = True
-except ImportError:
-    HAS_OPENPYXL = False
-
-import config
 from ui.styles import MODERN_THEME
-from ui.components_primitives import NoWheelSpinBox, NoWheelComboBox, NoWheelDateEdit
 
 logger = logging.getLogger(__name__)
 

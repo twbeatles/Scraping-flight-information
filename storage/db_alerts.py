@@ -1,28 +1,17 @@
 """Price alert operations for FlightDatabase."""
 
 import sqlite3
-import os
-import sys
-import json
 import logging
-from datetime import datetime, timedelta
-from typing import List, Dict, Any, Optional, TYPE_CHECKING
+from datetime import datetime
+from typing import List, Dict, Any
 
 import config
-from scraper_v2 import FlightResult
 from storage.models import (
-    FavoriteItem,
-    PriceHistoryItem,
     PriceAlert,
-    TELEMETRY_DB_RETENTION_DAYS,
-    TELEMETRY_JSONL_MAX_BYTES,
-    TELEMETRY_JSONL_MAX_FILES,
 )
 
 logger = logging.getLogger(__name__)
 
-if TYPE_CHECKING:
-    from storage.flight_database import FlightDatabase
 
 class AlertsMixin:
     def add_price_alert(

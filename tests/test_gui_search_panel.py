@@ -4,18 +4,12 @@ from typing import cast
 import config
 from PySide6.QtCore import QDate, QSettings, QTimer, Qt
 from PySide6.QtWidgets import (
-    QApplication,
-    QButtonGroup,
     QComboBox,
-    QDateEdit,
-    QFileDialog,
     QMessageBox,
-    QRadioButton,
-    QSpinBox,
 )
-from gui_v2 import MainWindow, resolve_log_level
+from gui_v2 import MainWindow
 from scraper_v2 import FlightResult
-from ui.components import ResultTable, SearchPanel
+from ui.components import SearchPanel
 from ui.search_panel_params import get_panel_search_params
 
 from tests.support_gui import _DummyLogViewer, _build_search_panel

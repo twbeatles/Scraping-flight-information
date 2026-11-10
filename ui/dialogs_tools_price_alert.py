@@ -1,17 +1,15 @@
 """Dialogs for Flight Bot"""
-import sys
 import logging
-from datetime import datetime, timedelta
-from typing import Any, cast
+from datetime import datetime
+from typing import Any
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QComboBox,
-    QCalendarWidget, QGroupBox, QListWidget, QListWidgetItem, QFrame,
-    QMessageBox, QDateEdit, QSpinBox, QCheckBox, QScrollArea, QGridLayout,
-    QWidget, QTableWidget, QTableWidgetItem, QHeaderView, QAbstractItemView,
-    QTabWidget, QFileDialog, QInputDialog, QRadioButton, QButtonGroup
+    QGroupBox, QMessageBox, QDateEdit, QSpinBox, QCheckBox, QGridLayout,
+    QTableWidget, QTableWidgetItem, QHeaderView, QAbstractItemView,
+    QRadioButton, QButtonGroup
 )
-from PySide6.QtCore import Qt, Signal, QDate, QSettings
-from PySide6.QtGui import QColor, QFont, QTextCharFormat, QAction
+from PySide6.QtCore import QDate
+from PySide6.QtGui import QColor
 
 try:
     import openpyxl
@@ -22,7 +20,6 @@ except ImportError:
 
 import config
 from ui.styles import MODERN_THEME
-from ui.components_primitives import NoWheelSpinBox, NoWheelComboBox, NoWheelDateEdit
 from ui.dialogs_base import _validate_route_and_dates
 from ui.airport_options import populate_airport_combo
 
@@ -235,7 +232,7 @@ class PriceAlertDialog(QDialog):
             try:
                 dep_dt = datetime.strptime(alert.departure_date, "%Y%m%d")
                 dep_str = dep_dt.strftime("%Y-%m-%d")
-            except:
+            except Exception:
                 dep_str = alert.departure_date
             self.table.setItem(i, 2, QTableWidgetItem(dep_str))
             
@@ -243,7 +240,7 @@ class PriceAlertDialog(QDialog):
                 try:
                     ret_dt = datetime.strptime(alert.return_date, "%Y%m%d")
                     ret_str = ret_dt.strftime("%Y-%m-%d")
-                except:
+                except Exception:
                     ret_str = alert.return_date
             else:
                 ret_str = "-"

@@ -1,6 +1,6 @@
 """UiBootstrapMixin methods extracted from MainWindow."""
 
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from app.mainwindow.shared import (
     QKeySequence,
@@ -18,8 +18,6 @@ from app.mainwindow.ui_bootstrap_sections import (
     finalize_window_layout,
 )
 
-if TYPE_CHECKING:
-    from app.main_window import MainWindow
 
 
 class UiBootstrapMixin:

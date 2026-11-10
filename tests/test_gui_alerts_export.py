@@ -1,15 +1,9 @@
 from PySide6.QtWidgets import (
-    QApplication,
-    QButtonGroup,
-    QComboBox,
-    QDateEdit,
     QFileDialog,
     QMessageBox,
-    QRadioButton,
-    QSpinBox,
 )
 from database import PriceAlert
-from gui_v2 import MainWindow, resolve_log_level
+from gui_v2 import MainWindow
 from scraper_v2 import FlightResult
 from ui.export_helpers import (
     export_flights_to_csv,

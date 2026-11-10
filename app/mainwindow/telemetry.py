@@ -3,10 +3,8 @@
 from app.mainwindow.shared import (
     logger,
 )
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
-if TYPE_CHECKING:
-    from app.main_window import MainWindow
 
 
 class TelemetryMixin:

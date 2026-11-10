@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any, Dict, List
 from scraping.models import FlightResult
 from scraping.domestic.api import clear_domestic_api_failure_after_success, extract_domestic_api_flights_data
 from scraping.domestic.dom import extract_domestic_dom_flights_data
-from scraping.domestic.helpers import _coerce_int, _combine_benefit_labels
+from scraping.domestic.helpers import _coerce_int
 
 if TYPE_CHECKING:
     from scraping.playwright_scraper import PlaywrightScraper

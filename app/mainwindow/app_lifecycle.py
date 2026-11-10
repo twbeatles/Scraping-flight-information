@@ -9,12 +9,10 @@ from app.mainwindow.shared import (
     ShortcutsDialog,
     logger,
 )
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from PySide6.QtGui import QCloseEvent
 
-if TYPE_CHECKING:
-    from app.main_window import MainWindow
 
 
 class AppLifecycleMixin:

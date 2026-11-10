@@ -5,15 +5,14 @@ import logging
 import threading
 import time
 from typing import Any, Callable, Dict, List, Literal, Optional
-
-CacheMode = Literal["foreground", "background", "alert"]
-
 import scraper_config
 from scraping.models import FlightResult
 from scraping.search_cancel import clear_cancel_check, set_cancel_check
 from scraping.search_sources import InterparkAirSource, SearchSourceProtocol, create_search_source
 
 logger = logging.getLogger("ScraperV2")
+
+CacheMode = Literal["foreground", "background", "alert"]
 
 
 class FlightSearcher:

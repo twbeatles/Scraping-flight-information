@@ -7,7 +7,7 @@ from core.search_params import normalize_search_params
 from scraping.domestic.results import build_domestic_results
 from scraping.errors import SearchCancelledError
 from scraping.models import FlightResult, effective_flight_price
-from scraping.interpark.adapter import InterparkAdapterConfig, get_interpark_adapter
+from scraping.interpark.adapter import get_interpark_adapter
 from scraping.interpark.network_listener import attach_interpark_response_listener
 from scraping.playwright_api import (
     cache_search_key,

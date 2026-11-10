@@ -1,6 +1,6 @@
 """Backward-compatible facade for scraper components."""
 
-import time
+import time  # noqa: F401 # hub re-export (monkeypatch:tests/test_searcher_core.py)
 
 from scraping.errors import (
     BrowserInitError,

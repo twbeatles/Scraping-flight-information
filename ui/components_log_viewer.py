@@ -1,28 +1,13 @@
 """
 Custom UI Components for Flight Bot
 """
-import sys
-import csv
 import logging
 from datetime import datetime
 from PySide6.QtWidgets import (
-    QWidget, QHBoxLayout, QVBoxLayout, QGridLayout, QLabel, QPushButton, QCheckBox,
-    QSpinBox, QComboBox, QDateEdit, QTabWidget, QFrame,
-    QTableWidget, QTableWidgetItem, QHeaderView, QAbstractItemView,
-    QMenu, QMessageBox, QFileDialog, QApplication, QTextEdit,
-    QRadioButton, QButtonGroup, QInputDialog
+    QTextEdit
 )
-from PySide6.QtCore import Qt, Signal, Slot, QDate, QSettings
-from PySide6.QtGui import QColor, QFont, QTextCharFormat
+from PySide6.QtCore import Slot
 
-# Try importing openpyxl
-try:
-    import openpyxl
-    HAS_OPENPYXL = True
-except ImportError:
-    HAS_OPENPYXL = False
-
-import config
 
 logger = logging.getLogger(__name__)
 

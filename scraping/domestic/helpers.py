@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import heapq
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List
 
 import scraping.interpark as scraper_config
 from scraping.models import FlightResult

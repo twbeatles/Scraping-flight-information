@@ -1,27 +1,12 @@
 """Schema and migration routines for FlightDatabase."""
 
 import sqlite3
-import os
-import sys
-import json
 import logging
-from datetime import datetime, timedelta
-from typing import List, Dict, Any, Optional, TYPE_CHECKING
+from typing import Any
 
-from scraper_v2 import FlightResult
-from storage.models import (
-    FavoriteItem,
-    PriceHistoryItem,
-    PriceAlert,
-    TELEMETRY_DB_RETENTION_DAYS,
-    TELEMETRY_JSONL_MAX_BYTES,
-    TELEMETRY_JSONL_MAX_FILES,
-)
 
 logger = logging.getLogger(__name__)
 
-if TYPE_CHECKING:
-    from storage.flight_database import FlightDatabase
 
 class DatabaseSchemaMixin:
     def _init_db(self: Any):

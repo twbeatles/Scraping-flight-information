@@ -9,10 +9,8 @@ from app.mainwindow.shared import (
     datetime,
     logger,
 )
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
-if TYPE_CHECKING:
-    from app.main_window import MainWindow
 
 
 class SearchMultiMixin:

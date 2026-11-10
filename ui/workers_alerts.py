@@ -1,12 +1,9 @@
 """Background Workers for Flight Bot"""
 import logging
 import threading
-import traceback
-from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
-from datetime import datetime, timedelta
 from PySide6.QtCore import QThread, Signal
 
-from scraper_v2 import FlightSearcher, BrowserInitError, NetworkError
+from scraper_v2 import FlightSearcher
 from scraping.models import effective_flight_price
 
 logger = logging.getLogger(__name__)

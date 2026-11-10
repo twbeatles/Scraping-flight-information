@@ -2,33 +2,16 @@
 
 from __future__ import annotations
 
-import sys
-import csv
 import logging
-from datetime import datetime
-from typing import TYPE_CHECKING, Any, Protocol, cast
+from typing import TYPE_CHECKING, Any, Protocol
 from PySide6.QtWidgets import (
-    QWidget, QHBoxLayout, QVBoxLayout, QGridLayout, QLabel, QPushButton, QCheckBox,
-    QSpinBox, QComboBox, QDateEdit, QTabWidget, QFrame,
-    QTableWidget, QTableWidgetItem, QHeaderView, QAbstractItemView,
-    QMenu, QMessageBox, QFileDialog, QApplication, QTextEdit,
-    QRadioButton, QButtonGroup, QInputDialog
+    QWidget, QPushButton, QSpinBox, QComboBox, QDateEdit, QFrame,
+    QRadioButton, QButtonGroup
 )
-from PySide6.QtCore import Qt, Signal, Slot, QDate, QSettings
-from PySide6.QtGui import QColor, QFont, QTextCharFormat
+from PySide6.QtCore import Qt, Signal, Slot, QDate, QSettings  # noqa: F401 # hub re-export (search_panel_widget.py)
 
-# Try importing openpyxl
-try:
-    import openpyxl
-    HAS_OPENPYXL = True
-except ImportError:
-    HAS_OPENPYXL = False
-
-import config
 
 logger = logging.getLogger(__name__)
-
-from ui.components_primitives import NoWheelSpinBox, NoWheelComboBox, NoWheelDateEdit
 
 
 SEARCH_BUTTON_TEXT = "🔍 최저가 항공권 검색하기"

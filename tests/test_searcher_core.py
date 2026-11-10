@@ -6,9 +6,8 @@ from scraper_v2 import (
     FlightSearcher,
     ManualModeActivationError,
     PlaywrightScraper,
-    ParallelSearcher,
 )
-from ui.workers import AlertAutoCheckWorker, DateRangeWorker, MultiSearchWorker, SearchWorker
+from ui.workers import SearchWorker
 
 class _PlaywrightPageStubMixin:
     def on(self, _event, _handler):

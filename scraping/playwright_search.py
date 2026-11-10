@@ -6,7 +6,6 @@ This module re-exports the same callables so older imports keep working.
 
 from __future__ import annotations
 
-from typing import Callable
 
 from scraping.playwright_api import find_latest_search_key, wait_for_search_key
 from scraping.search_flow import (

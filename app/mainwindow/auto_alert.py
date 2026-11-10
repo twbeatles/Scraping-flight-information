@@ -3,14 +3,11 @@
 from app.mainwindow.shared import (
     AlertAutoCheckWorker,
     QMessageBox,
-    datetime,
     logger,
 )
 from datetime import datetime
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
-if TYPE_CHECKING:
-    from app.main_window import MainWindow
 
 
 class AutoAlertMixin:

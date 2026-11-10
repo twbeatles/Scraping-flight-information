@@ -29,10 +29,12 @@ class SearchPanelStateMixin(SearchPanelMixinBase):
 
     def _load_selected_profile(self) -> None:
         name = self.cb_profiles.currentData()
-        if not name: return
-        
+        if not name:
+            return
+
         data = self.prefs.get_profile(name)
-        if not data: return
+        if not data:
+            return
         
         try:
             self.apply_search_params(data)

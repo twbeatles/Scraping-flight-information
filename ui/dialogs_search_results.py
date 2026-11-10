@@ -1,30 +1,16 @@
 """Dialogs for Flight Bot"""
-import sys
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime
 from PySide6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QComboBox,
-    QCalendarWidget, QGroupBox, QListWidget, QListWidgetItem, QFrame,
-    QMessageBox, QDateEdit, QSpinBox, QCheckBox, QScrollArea, QGridLayout,
-    QWidget, QTableWidget, QTableWidgetItem, QHeaderView, QAbstractItemView,
-    QTabWidget, QFileDialog, QInputDialog
+    QDialog, QVBoxLayout, QLabel, QPushButton, QTableWidget, QTableWidgetItem, QHeaderView
 )
-from PySide6.QtCore import Qt, Signal, QDate, QSettings
-from PySide6.QtGui import QColor, QFont, QTextCharFormat, QAction
-
-try:
-    import openpyxl
-    HAS_OPENPYXL = True
-except ImportError:
-    HAS_OPENPYXL = False
+from PySide6.QtGui import QColor, QFont
 
 import config
 from ui.styles import MODERN_THEME
-from ui.components_primitives import NoWheelSpinBox, NoWheelComboBox, NoWheelDateEdit
 
 logger = logging.getLogger(__name__)
 
-from ui.dialogs_base import _validate_route_and_dates, MAX_MULTI_DESTINATIONS, MAX_DATE_RANGE_DAYS
 class MultiDestResultDialog(QDialog):
     """다중 목적지 검색 결과 비교 다이얼로그"""
     
@@ -134,7 +120,7 @@ class DateRangeResultDialog(QDialog):
                 dt = datetime.strptime(date, "%Y%m%d")
                 date_str = dt.strftime("%Y-%m-%d")
                 weekday = weekdays[dt.weekday()]
-            except:
+            except Exception:
                 date_str = date
                 weekday = "-"
             

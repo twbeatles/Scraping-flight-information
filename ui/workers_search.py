@@ -2,8 +2,6 @@
 import logging
 import threading
 import traceback
-from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
-from datetime import datetime, timedelta
 from PySide6.QtCore import QThread, Signal
 
 from scraper_v2 import FlightSearcher, BrowserInitError, ManualModeActivationError, NetworkError

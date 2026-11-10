@@ -1,6 +1,5 @@
 """Parallel route/date search orchestration."""
 
-import heapq
 import logging
 from typing import Callable, Dict, List, Optional
 
