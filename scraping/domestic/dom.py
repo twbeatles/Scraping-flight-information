@@ -30,8 +30,8 @@ def extract_domestic_dom_flights_data(scraper: "PlaywrightScraper") -> list:
     airlines_js = str(scraper.DOMESTIC_AIRLINES)
 
     try:
-        scroll_index = -1
-        for scroll_index in range(scraper_config.DOMESTIC_MAX_SCROLLS):
+        _scroll_index = -1
+        for _scroll_index in range(scraper_config.DOMESTIC_MAX_SCROLLS):
             raise_if_search_cancelled(scraper)
             js_script = ScraperScripts.get_domestic_list_script(airlines_js)
             batch = scraper.page.evaluate(js_script)
@@ -97,7 +97,7 @@ def extract_domestic_dom_flights_data(scraper: "PlaywrightScraper") -> list:
             all_flights.values(),
             key=lambda item: item.get("price", float("inf")),
         )
-        logger.info("국내선 %s개 항공편 추출 (스크롤 %s회)", len(result_list), scroll_index + 1)
+        logger.info("국내선 %s개 항공편 추출 (스크롤 %s회)", len(result_list), _scroll_index + 1)
         return result_list
     except Exception as exc:
         logger.error("Extract domestic data error: %s", exc, exc_info=True)

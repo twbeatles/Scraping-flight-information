@@ -28,7 +28,7 @@ def _record_api_meta(scraper: "PlaywrightScraper", payload: Dict[str, Any]) -> N
     }
     if meta.get("error"):
         clean_meta["error"] = str(meta.get("error"))
-    setattr(scraper, "_last_api_meta", clean_meta)
+    setattr(scraper, "_last_api_meta", clean_meta)  # noqa: B010 -- dynamic attach; PlaywrightScraper does not declare it, direct assignment would trip pyright (S1 gate 0)
     metrics = getattr(scraper, "_search_metrics", None)
     if isinstance(metrics, dict):
         recent = metrics.setdefault("api_recent", [])

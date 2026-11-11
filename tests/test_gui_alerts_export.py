@@ -222,7 +222,7 @@ def test_export_helper_contains_benefit_and_split_price_fields():
 
     headers = flight_export_headers()
     row = flight_to_export_row(flight)
-    data = dict(zip(headers, row))
+    data = dict(zip(headers, row, strict=True))
 
     assert data["오는편 항공사"] == "대한항공"
     assert data["혜택가"] == 95000

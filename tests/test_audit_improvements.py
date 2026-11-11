@@ -295,7 +295,7 @@ def test_export_includes_extended_airport_and_baggage_columns():
         duration="02시간 20분",
     )
     headers = flight_export_headers()
-    row = dict(zip(headers, flight_to_export_row(flight)))
+    row = dict(zip(headers, flight_to_export_row(flight), strict=True))
     assert row["출발공항"] == "ICN"
     assert row["도착공항"] == "HND"
     assert row["수하물"] == "1개"
