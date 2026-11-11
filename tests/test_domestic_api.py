@@ -1,13 +1,15 @@
 from types import SimpleNamespace
 from typing import Any, cast
+
 import scraper_config
 from scraper_v2 import (
     FlightResult,
     PlaywrightScraper,
 )
-from scraping.playwright_search import _handle_domestic_round_trip
-from scraping.domestic.results import extract_domestic_flights_data
 from scraping.domestic.api import extract_domestic_api_flights_data
+from scraping.domestic.results import extract_domestic_flights_data
+from scraping.playwright_search import _handle_domestic_round_trip
+
 
 class _PlaywrightPageStubMixin:
     def on(self, _event, _handler):
@@ -15,8 +17,8 @@ class _PlaywrightPageStubMixin:
 
 def test_api_first_domestic_round_trip_uses_combination_path(monkeypatch):
     """Domestic round-trip must not early-return one-way outbound API lists."""
-    from scraping.search_flow.api_first import _try_api_first_extraction
     from scraping.models import FlightResult
+    from scraping.search_flow.api_first import _try_api_first_extraction
 
     class _FakePage:
         def evaluate(self, *_args, **_kwargs):

@@ -3,7 +3,7 @@ from PySide6.QtCore import QDate
 from PySide6.QtWidgets import QMessageBox
 
 from database import PriceAlert
-from ui.dialogs import MultiDestDialog, DateRangeDialog, PriceAlertDialog
+from ui.dialogs import DateRangeDialog, MultiDestDialog, PriceAlertDialog
 
 
 class _FakePrefs:

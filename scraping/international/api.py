@@ -4,6 +4,8 @@ import logging
 from typing import TYPE_CHECKING, Any, Dict, List
 
 import scraping.interpark as scraper_config
+from scraping.international.helpers import _coerce_int, _result_unique_key
+from scraping.international.normalizer import _normalize_international_api_item
 from scraping.interpark.adapter import get_interpark_adapter
 from scraping.models import FlightResult
 from scraping.playwright_api import (
@@ -15,8 +17,6 @@ from scraping.playwright_api import (
     resolve_search_key,
 )
 from scraping.search_cancel import raise_if_search_cancelled
-from scraping.international.helpers import _coerce_int, _result_unique_key
-from scraping.international.normalizer import _normalize_international_api_item
 
 if TYPE_CHECKING:
     from scraping.playwright_scraper import PlaywrightScraper

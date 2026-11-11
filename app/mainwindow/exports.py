@@ -1,14 +1,14 @@
 """ExportsMixin methods extracted from MainWindow."""
 
+from typing import Any
+
 from app.mainwindow.shared import (
     QFileDialog,
     QMessageBox,
     datetime,
 )
-from typing import Any
 from scraping.models import effective_flight_price
 from ui.export_helpers import export_flights_to_csv
-
 
 
 class ExportsMixin:

@@ -8,8 +8,15 @@ import logging
 from typing import Any, cast
 
 from PySide6.QtWidgets import (
-    QCheckBox, QDialog, QLabel, QListWidget, QMessageBox, QPushButton,
-    QSpinBox, QTabWidget, QVBoxLayout,
+    QCheckBox,
+    QDialog,
+    QLabel,
+    QListWidget,
+    QMessageBox,
+    QPushButton,
+    QSpinBox,
+    QTabWidget,
+    QVBoxLayout,
 )
 
 from ui.dialogs_tools_settings import data_tab, general_tab, presets_tab
@@ -18,7 +25,6 @@ from ui.dialogs_tools_settings.status_texts import (
     build_diagnostics_text,
 )
 from ui.styles import MODERN_THEME
-
 
 logger = logging.getLogger(__name__)
 

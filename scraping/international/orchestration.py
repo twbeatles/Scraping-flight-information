@@ -3,9 +3,9 @@
 import logging
 from typing import TYPE_CHECKING, List
 
-from scraping.models import FlightResult
 from scraping.international.api import _extract_international_prices_via_api
 from scraping.international.dom import _extract_international_prices_from_dom
+from scraping.models import FlightResult
 
 if TYPE_CHECKING:
     from scraping.playwright_scraper import PlaywrightScraper

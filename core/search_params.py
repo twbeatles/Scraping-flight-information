@@ -5,7 +5,6 @@ from typing import Any, Dict
 
 from core.airports import DOMESTIC_AIRPORT_CODES, _extract_airport_code
 
-
 SEARCH_PARAMS_SCHEMA_VERSION = 2
 VALID_CABIN_CLASSES = {"ECONOMY", "BUSINESS", "FIRST"}
 

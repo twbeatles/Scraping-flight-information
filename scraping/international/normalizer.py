@@ -2,7 +2,6 @@
 
 from typing import Any, Dict, Iterable, List, Optional
 
-from scraping.models import FlightResult
 from scraping.international.helpers import (
     _coerce_int,
     _iso_duration_to_text,
@@ -12,6 +11,7 @@ from scraping.international.helpers import (
     _schedule_bounds,
     _select_international_fare,
 )
+from scraping.models import FlightResult
 
 
 def _normalize_international_api_item(item: Dict[str, Any]) -> Optional[FlightResult]:

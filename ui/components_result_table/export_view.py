@@ -11,7 +11,6 @@ from PySide6.QtWidgets import QFileDialog, QMessageBox
 
 from ui.export_helpers import export_flights_to_csv, export_flights_to_excel
 
-
 try:
     import openpyxl  # noqa: F401
 

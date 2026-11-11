@@ -1,9 +1,9 @@
 """Last-search snapshot save/restore operations."""
 
-import sqlite3
 import logging
+import sqlite3
 from datetime import datetime
-from typing import List, Dict, Any
+from typing import Any, Dict, List
 
 import config
 from scraper_v2 import FlightResult

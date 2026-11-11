@@ -20,7 +20,6 @@ if str(ROOT_DIR) not in sys.path:
 
 from scraper_v2 import FlightSearcher
 
-
 DEFAULT_ROUTES: List[Tuple[str, str, str, str | None]] = [
     ("domestic", "GMP", "CJU", None),
     ("domestic_roundtrip", "GMP", "CJU", "ret"),

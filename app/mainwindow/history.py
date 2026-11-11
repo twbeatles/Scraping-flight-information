@@ -1,17 +1,17 @@
 """HistoryMixin methods extracted from MainWindow."""
 
+from typing import Any
+
 from app.mainwindow.shared import (
     QListWidget,
     QListWidgetItem,
     QMessageBox,
     QPushButton,
+    Qt,
     QVBoxLayout,
     QWidget,
-    Qt,
 )
-from typing import Any
 from ui.search_panel_params import apply_search_params_to_panel
-
 
 
 class HistoryMixin:

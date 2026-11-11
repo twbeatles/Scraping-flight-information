@@ -4,10 +4,14 @@ Cell content, context menu, and export dialogs live in sibling modules.
 """
 
 import logging
-from PySide6.QtWidgets import (
-    QAbstractItemView, QHeaderView, QTableWidget, QTableWidgetItem,
-)
+
 from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QHeaderView,
+    QTableWidget,
+    QTableWidgetItem,
+)
 
 from ui.components_result_table import context_menu, export_view
 from ui.components_result_table.formatting import (
@@ -46,7 +50,6 @@ from ui.components_result_table.table_config import (
     RESULT_TABLE_STYLESHEET,
     STRETCH_COLUMN,
 )
-
 
 logger = logging.getLogger(__name__)
 

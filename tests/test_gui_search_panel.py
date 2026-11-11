@@ -1,18 +1,19 @@
-from datetime import datetime, timedelta
 import time
+from datetime import datetime, timedelta
 from typing import cast
-import config
-from PySide6.QtCore import QDate, QSettings, QTimer, Qt
+
+from PySide6.QtCore import QDate, QSettings, Qt, QTimer
 from PySide6.QtWidgets import (
     QComboBox,
     QMessageBox,
 )
+
+import config
 from gui_v2 import MainWindow
 from scraper_v2 import FlightResult
+from tests.support_gui import _build_search_panel, _DummyLogViewer
 from ui.components import SearchPanel
 from ui.search_panel_params import get_panel_search_params
-
-from tests.support_gui import _DummyLogViewer, _build_search_panel
 
 
 def test_restore_search_panel_round_trip_and_cabin(qapp):

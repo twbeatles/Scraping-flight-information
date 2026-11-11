@@ -1,10 +1,12 @@
 from typing import Any, cast
+
 from scraper_v2 import (
     FlightResult,
     PlaywrightScraper,
 )
-from scraping.playwright_results import _normalize_international_api_item
 from scraping.international.api import _fetch_international_result_pages
+from scraping.playwright_results import _normalize_international_api_item
+
 
 class _PlaywrightPageStubMixin:
     def on(self, _event, _handler):

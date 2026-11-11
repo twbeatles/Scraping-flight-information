@@ -1,10 +1,10 @@
 """WorkerLifecycleMixin methods extracted from MainWindow."""
 
+from typing import Any
+
 from app.mainwindow.shared import (
     QMessageBox,
 )
-from typing import Any
-
 
 
 class WorkerLifecycleMixin:

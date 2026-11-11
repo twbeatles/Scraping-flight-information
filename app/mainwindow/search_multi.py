@@ -1,5 +1,7 @@
 """SearchMultiMixin methods extracted from MainWindow."""
 
+from typing import Any
+
 from app.mainwindow.shared import (
     MultiDestDialog,
     MultiDestResultDialog,
@@ -9,8 +11,6 @@ from app.mainwindow.shared import (
     datetime,
     logger,
 )
-from typing import Any
-
 
 
 class SearchMultiMixin:

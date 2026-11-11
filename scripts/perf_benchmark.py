@@ -20,13 +20,13 @@ if str(ROOT_DIR) not in sys.path:
 
 from PySide6.QtWidgets import QApplication
 
+import scraper_config
+import ui.workers as workers_module
 from database import FlightDatabase
 from gui_v2 import MAX_PRICE_FILTER, MainWindow
 from scraper_v2 import FlightResult, FlightSearcher
 from ui.components import ResultTable
 from ui.workers import MultiSearchWorker
-import scraper_config
-import ui.workers as workers_module
 
 
 def make_results(count: int) -> list[FlightResult]:

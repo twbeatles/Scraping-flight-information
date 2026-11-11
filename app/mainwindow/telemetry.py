@@ -1,10 +1,10 @@
 """TelemetryMixin methods extracted from MainWindow."""
 
+from typing import Any
+
 from app.mainwindow.shared import (
     logger,
 )
-from typing import Any
-
 
 
 class TelemetryMixin:

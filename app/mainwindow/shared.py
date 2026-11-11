@@ -1,81 +1,95 @@
 """Shared imports/constants for MainWindow mixins."""
 
-import sys  # noqa: F401 # hub re-export (main_window.py)
+import logging
 import os
+import sys  # noqa: F401 # hub re-export (main_window.py)
 import time  # noqa: F401 # hub re-export (filtering.py, search_single.py)
 import webbrowser  # noqa: F401 # hub re-export (ui_bootstrap.py)
-import logging
 from datetime import datetime, timedelta  # noqa: F401 # hub re-export (auto_alert.py, exports.py, search_date_range.py, search_multi.py)
 
+from PySide6.QtCore import QDate, QSettings, QSize, Qt, QThread, QTimer, Signal, Slot  # noqa: F401 # hub re-export (calendar.py)
+from PySide6.QtGui import (  # noqa: F401 # hub re-export (favorites.py)
+    QAction,
+    QColor,
+    QFont,
+    QIcon,
+    QKeySequence,
+    QPalette,
+    QShortcut,
+    QTextCharFormat,
+)
 from PySide6.QtWidgets import (  # noqa: F401 # hub re-export (main_window.py, exports.py)
-    QApplication,
-    QMainWindow,
-    QWidget,
-    QVBoxLayout,
-    QHBoxLayout,
-    QLabel,
-    QPushButton,
-    QDateEdit,
-    QSpinBox,
-    QComboBox,
-    QTableWidget,
-    QTableWidgetItem,
-    QHeaderView,
-    QMessageBox,
-    QProgressBar,
-    QFrame,
-    QRadioButton,
-    QButtonGroup,
     QAbstractItemView,
-    QSizePolicy,
-    QTabWidget,
-    QTextEdit,
-    QListWidget,
-    QListWidgetItem,
+    QApplication,
+    QButtonGroup,
+    QCalendarWidget,
+    QCheckBox,
+    QComboBox,
+    QDateEdit,
     QDialog,
     QFileDialog,
-    QLineEdit,
-    QGroupBox,
+    QFrame,
     QGridLayout,
-    QCheckBox,
-    QSlider,
-    QMenu,
-    QCalendarWidget,
-    QScrollArea,
-    QToolButton,
+    QGroupBox,
+    QHBoxLayout,
+    QHeaderView,
     QInputDialog,
+    QLabel,
+    QLineEdit,
+    QListWidget,
+    QListWidgetItem,
+    QMainWindow,
+    QMenu,
+    QMessageBox,
+    QProgressBar,
+    QPushButton,
+    QRadioButton,
+    QScrollArea,
+    QSizePolicy,
+    QSlider,
+    QSpinBox,
+    QTableWidget,
+    QTableWidgetItem,
+    QTabWidget,
+    QTextEdit,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
 )
-from PySide6.QtCore import QDate, Qt, QThread, Signal, QSize, Slot, QTimer, QSettings  # noqa: F401 # hub re-export (calendar.py)
-from PySide6.QtGui import QFont, QColor, QIcon, QPalette, QShortcut, QKeySequence, QAction, QTextCharFormat  # noqa: F401 # hub re-export (favorites.py)
 
 os.environ["QT_LOGGING_RULES"] = "qt.qpa.css.warning=false"
 
-from scraper_v2 import FlightSearcher, FlightResult  # noqa: F401 # hub re-export (main_window.py)
 import config  # noqa: F401 # hub re-export (main_window.py, filtering.py, search_date_range.py, search_multi.py)
 import scraper_config  # noqa: F401 # hub re-export (filtering.py, search_single.py, ui_bootstrap.py)
 from database import FlightDatabase  # noqa: F401 # hub re-export (main_window.py)
-from ui.styles import DARK_THEME, LIGHT_THEME  # noqa: F401 # hub re-export (main_window.py, app_lifecycle.py)
+from scraper_v2 import FlightResult, FlightSearcher  # noqa: F401 # hub re-export (main_window.py)
 from ui.components import (  # noqa: F401 # hub re-export (ui_bootstrap_sections.py)
-    NoWheelSpinBox,
+    FilterPanel,
+    LogViewer,
     NoWheelComboBox,
     NoWheelDateEdit,
+    NoWheelSpinBox,
     NoWheelTabWidget,
-    FilterPanel,
     ResultTable,
-    LogViewer,
     SearchPanel,
 )
-from ui.workers import SearchWorker, MultiSearchWorker, DateRangeWorker, AlertAutoCheckWorker  # noqa: F401 # hub re-export (main_window.py, search_single.py)
 from ui.dialogs import (  # noqa: F401 # hub re-export (calendar.py)
     CalendarViewDialog,
     CombinationSelectorDialog,
-    MultiDestDialog,
-    MultiDestResultDialog,
     DateRangeDialog,
     DateRangeResultDialog,
-    ShortcutsDialog,
+    MultiDestDialog,
+    MultiDestResultDialog,
     PriceAlertDialog,
     SettingsDialog,
+    ShortcutsDialog,
+)
+from ui.styles import DARK_THEME, LIGHT_THEME  # noqa: F401 # hub re-export (main_window.py, app_lifecycle.py)
+from ui.workers import (  # noqa: F401 # hub re-export (main_window.py, search_single.py)
+    AlertAutoCheckWorker,
+    DateRangeWorker,
+    MultiSearchWorker,
+    SearchWorker,
 )
 
 logger = logging.getLogger(__name__)

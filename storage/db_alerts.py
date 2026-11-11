@@ -1,9 +1,9 @@
 """Price alert operations for FlightDatabase."""
 
-import sqlite3
 import logging
+import sqlite3
 from datetime import datetime
-from typing import List, Dict, Any
+from typing import Any, Dict, List
 
 import config
 from storage.models import (

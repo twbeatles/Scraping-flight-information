@@ -1,17 +1,19 @@
-from scraper_v2 import PlaywrightScraper
 import config
 import scraper_config
 from core.airports import AIRPORTS as CORE_AIRPORTS
 from core.preferences import PreferenceManager as CorePreferenceManager
 from core.search_params import normalize_search_params as core_normalize_search_params
+from scraper_v2 import PlaywrightScraper
 from scraping.domestic import combine_domestic_round_trip as domestic_combine_round_trip
-from scraping.interpark.scripts import ScraperScripts as InterparkScraperScripts
-from scraping.interpark.selectors import REGEX_TIME as INTERPARK_REGEX_TIME
-from scraping.interpark.adapter import get_interpark_adapter
-from scraping.interpark.network_listener import attach_interpark_response_listener
-from scraping.interpark.urls import build_interpark_search_url as interpark_build_search_url
 from scraping.international.normalizer import (
     _normalize_international_api_item as direct_normalize_international_api_item,
+)
+from scraping.interpark.adapter import get_interpark_adapter
+from scraping.interpark.network_listener import attach_interpark_response_listener
+from scraping.interpark.scripts import ScraperScripts as InterparkScraperScripts
+from scraping.interpark.selectors import REGEX_TIME as INTERPARK_REGEX_TIME
+from scraping.interpark.urls import (
+    build_interpark_search_url as interpark_build_search_url,
 )
 from scraping.playwright_domestic import combine_domestic_round_trip
 from scraping.playwright_results import (
@@ -67,7 +69,11 @@ def test_config_facade_still_exports_core_contracts():
 def test_interpark_package_exports_adapter_and_network_listener():
     from scraping.interpark import (
         InterparkAdapterConfig,
+    )
+    from scraping.interpark import (
         attach_interpark_response_listener as package_attach_listener,
+    )
+    from scraping.interpark import (
         get_interpark_adapter as package_get_adapter,
     )
 

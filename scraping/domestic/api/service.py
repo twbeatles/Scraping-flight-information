@@ -7,8 +7,14 @@ from typing import TYPE_CHECKING, Any, Dict, List, Tuple
 
 import scraping.interpark as scraper_config
 from scraping.domestic.api.failures import _record_domestic_api_failure
-from scraping.domestic.api.key_refresh import _is_invalid_cache_search_key, _refresh_domestic_search_key
-from scraping.domestic.api.normalize import _collect_result_items, _normalize_domestic_api_item
+from scraping.domestic.api.key_refresh import (
+    _is_invalid_cache_search_key,
+    _refresh_domestic_search_key,
+)
+from scraping.domestic.api.normalize import (
+    _collect_result_items,
+    _normalize_domestic_api_item,
+)
 from scraping.domestic.helpers import _coerce_int
 from scraping.interpark.adapter import get_interpark_adapter
 from scraping.search_cancel import raise_if_search_cancelled

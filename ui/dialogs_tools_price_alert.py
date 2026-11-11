@@ -2,14 +2,29 @@
 import logging
 from datetime import datetime
 from typing import Any
-from PySide6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QComboBox,
-    QGroupBox, QMessageBox, QDateEdit, QSpinBox, QCheckBox, QGridLayout,
-    QTableWidget, QTableWidgetItem, QHeaderView, QAbstractItemView,
-    QRadioButton, QButtonGroup
-)
+
 from PySide6.QtCore import QDate
 from PySide6.QtGui import QColor
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QButtonGroup,
+    QCheckBox,
+    QComboBox,
+    QDateEdit,
+    QDialog,
+    QGridLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QMessageBox,
+    QPushButton,
+    QRadioButton,
+    QSpinBox,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+)
 
 try:
     import openpyxl
@@ -19,9 +34,9 @@ except ImportError:
     HAS_OPENPYXL = False
 
 import config
-from ui.styles import MODERN_THEME
-from ui.dialogs_base import _validate_route_and_dates
 from ui.airport_options import populate_airport_combo
+from ui.dialogs_base import _validate_route_and_dates
+from ui.styles import MODERN_THEME
 
 logger = logging.getLogger(__name__)
 class PriceAlertDialog(QDialog):

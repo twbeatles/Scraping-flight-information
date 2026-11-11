@@ -6,8 +6,8 @@ import json
 import time
 from typing import TYPE_CHECKING, Any, Dict, Iterable, List, Set, Tuple
 
-from scraping.interpark.adapter import InterparkAdapterConfig, get_interpark_adapter
 from scraping.interpark import runtime as interpark_runtime
+from scraping.interpark.adapter import InterparkAdapterConfig, get_interpark_adapter
 from scraping.playwright_api.cache import get_cached_search_keys
 
 if TYPE_CHECKING:

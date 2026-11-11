@@ -1,9 +1,9 @@
 """Price history and search log operations."""
 
-import sqlite3
 import logging
+import sqlite3
 from datetime import datetime, timedelta
-from typing import List, Dict, Any
+from typing import Any, Dict, List
 
 from storage.models import (
     PriceHistoryItem,

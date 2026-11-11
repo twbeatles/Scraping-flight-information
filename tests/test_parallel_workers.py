@@ -1,11 +1,18 @@
 import threading
 import time
 from datetime import datetime, timedelta
+
 from scraper_v2 import (
     FlightResult,
     ParallelSearcher,
 )
-from ui.workers import AlertAutoCheckWorker, DateRangeWorker, MultiSearchWorker, SearchWorker
+from ui.workers import (
+    AlertAutoCheckWorker,
+    DateRangeWorker,
+    MultiSearchWorker,
+    SearchWorker,
+)
+
 
 def test_date_range_worker_closes_searcher_when_cancelled_after_init(monkeypatch):
     class _FakeSearcher:

@@ -1,9 +1,11 @@
 from typing import Any, cast
+
 import scraper_config
 from scraper_v2 import (
     PlaywrightScraper,
 )
 from scraping.playwright_api import find_search_keys, page_fetch_json
+
 
 def test_find_search_keys_accepts_status_and_final_resource_urls():
     class _FakePage:

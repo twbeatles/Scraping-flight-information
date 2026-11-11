@@ -1,6 +1,7 @@
 """Background Workers for Flight Bot"""
 import logging
 import threading
+
 from PySide6.QtCore import QThread, Signal
 
 from scraper_v2 import FlightSearcher

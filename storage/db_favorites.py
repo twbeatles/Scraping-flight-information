@@ -1,10 +1,10 @@
 """Favorites domain operations for FlightDatabase."""
 
-import sqlite3
 import json
 import logging
+import sqlite3
 from datetime import datetime
-from typing import List, Dict, Any, Optional
+from typing import Any, Dict, List, Optional
 
 from storage.models import (
     FavoriteItem,

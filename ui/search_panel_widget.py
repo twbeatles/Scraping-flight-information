@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from ui.search_panel_shared import QFrame, SearchPanelPrefs, Signal
 from ui.search_panel_actions import SearchPanelActionsMixin
 from ui.search_panel_build import SearchPanelBuildMixin
+from ui.search_panel_shared import QFrame, SearchPanelPrefs, Signal
 from ui.search_panel_state import SearchPanelStateMixin
 
 

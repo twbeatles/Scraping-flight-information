@@ -1,10 +1,9 @@
 """Dialogs for Flight Bot"""
 import logging
 from typing import Optional
-from PySide6.QtWidgets import (
-    QMessageBox
-)
+
 from PySide6.QtCore import QDate
+from PySide6.QtWidgets import QMessageBox
 
 try:
     import openpyxl

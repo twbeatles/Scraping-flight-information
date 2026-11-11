@@ -1,10 +1,16 @@
 """Dialogs for Flight Bot"""
 import logging
-from PySide6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QCalendarWidget
-)
-from PySide6.QtCore import Signal, QDate
+
+from PySide6.QtCore import QDate, Signal
 from PySide6.QtGui import QColor, QTextCharFormat
+from PySide6.QtWidgets import (
+    QCalendarWidget,
+    QDialog,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+)
 
 from ui.styles import MODERN_THEME
 

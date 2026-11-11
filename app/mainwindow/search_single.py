@@ -1,5 +1,8 @@
 """SearchSingleMixin methods extracted from MainWindow."""
 
+from typing import Any
+
+from app.mainwindow.filtering import lowest_effective_price
 from app.mainwindow.shared import (
     QMessageBox,
     SearchWorker,
@@ -9,10 +12,6 @@ from app.mainwindow.shared import (
     scraper_config,
     time,
 )
-from typing import Any
-
-from app.mainwindow.filtering import lowest_effective_price
-
 
 
 class SearchSingleMixin:

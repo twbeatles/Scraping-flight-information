@@ -1,5 +1,7 @@
 """FilteringMixin methods extracted from MainWindow."""
 
+from typing import Any, Dict, List, Optional
+
 from app.mainwindow.shared import (
     MAX_PRICE_FILTER,
     config,
@@ -7,13 +9,9 @@ from app.mainwindow.shared import (
     scraper_config,
     time,
 )
-from typing import Any, Dict, List, Optional
-
 from scraping.models import effective_flight_price
 from ui.components_filter_panel.state import UNLIMITED_STOPS, describe_stops_filter
 from ui.components_result_table.table_config import FILTERED_EMPTY_TEXT
-
-
 
 AIRLINE_CATEGORY_LABELS = {"ALL": "전체", "LCC": "LCC", "FSC": "FSC"}
 CABIN_LABELS = {"ECONOMY": "이코노미", "BUSINESS": "비즈니스", "FIRST": "일등석"}

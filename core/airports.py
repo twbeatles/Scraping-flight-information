@@ -2,7 +2,6 @@
 
 from typing import Any
 
-
 AIRPORTS = {
     "ICN": "인천",
     "GMP": "김포",

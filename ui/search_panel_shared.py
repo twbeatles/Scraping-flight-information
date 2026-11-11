@@ -4,12 +4,18 @@ from __future__ import annotations
 
 import logging
 from typing import TYPE_CHECKING, Any, Protocol
-from PySide6.QtWidgets import (
-    QWidget, QPushButton, QSpinBox, QComboBox, QDateEdit, QFrame,
-    QRadioButton, QButtonGroup
-)
-from PySide6.QtCore import Qt, Signal, Slot, QDate, QSettings  # noqa: F401 # hub re-export (search_panel_widget.py)
 
+from PySide6.QtCore import QDate, QSettings, Qt, Signal, Slot  # noqa: F401 # hub re-export (search_panel_widget.py)
+from PySide6.QtWidgets import (
+    QButtonGroup,
+    QComboBox,
+    QDateEdit,
+    QFrame,
+    QPushButton,
+    QRadioButton,
+    QSpinBox,
+    QWidget,
+)
 
 logger = logging.getLogger(__name__)
 

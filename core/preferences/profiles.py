@@ -2,9 +2,9 @@
 
 from typing import Any, Dict
 
-from core.search_params import normalize_search_params
 from core.preferences.defaults import has_required_search_fields
 from core.preferences.store import PreferenceStoreBase
+from core.search_params import normalize_search_params
 
 
 class ProfilesMixin(PreferenceStoreBase):

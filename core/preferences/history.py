@@ -2,10 +2,10 @@
 
 from typing import Any, Dict, List
 
-from core.search_params import normalize_search_params
 from core.preferences.defaults import has_required_search_fields, history_key
 from core.preferences.normalize import normalize_advanced_history_item
 from core.preferences.store import PreferenceStoreBase
+from core.search_params import normalize_search_params
 
 
 class HistoryMixin(PreferenceStoreBase):

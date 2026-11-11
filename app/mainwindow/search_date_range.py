@@ -1,5 +1,7 @@
 """SearchDateRangeMixin methods extracted from MainWindow."""
 
+from typing import Any
+
 from app.mainwindow.shared import (
     DateRangeDialog,
     DateRangeResultDialog,
@@ -9,8 +11,6 @@ from app.mainwindow.shared import (
     logger,
     timedelta,
 )
-from typing import Any
-
 
 
 class SearchDateRangeMixin:

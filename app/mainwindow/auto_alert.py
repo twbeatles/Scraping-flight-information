@@ -1,13 +1,13 @@
 """AutoAlertMixin methods extracted from MainWindow."""
 
+from datetime import datetime
+from typing import Any
+
 from app.mainwindow.shared import (
     AlertAutoCheckWorker,
     QMessageBox,
     logger,
 )
-from datetime import datetime
-from typing import Any
-
 
 
 class AutoAlertMixin:

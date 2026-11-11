@@ -1,13 +1,13 @@
 """CalendarMixin methods extracted from MainWindow."""
 
+from typing import Any
+
 from app.mainwindow.shared import (
     CalendarViewDialog,
     QDate,
     QMessageBox,
     logger,
 )
-from typing import Any
-
 
 
 class CalendarMixin:

@@ -8,7 +8,6 @@ from core.file_io import write_text_atomic
 from core.preferences.normalize import normalize_preferences_payload
 from core.preferences.store import PreferenceStoreBase
 
-
 logger = logging.getLogger(__name__)
 
 

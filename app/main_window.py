@@ -1,14 +1,28 @@
 """Main window composition module."""
 
+from typing import Any
+
+from app.mainwindow.app_lifecycle import AppLifecycleMixin
+from app.mainwindow.auto_alert import AutoAlertMixin
+from app.mainwindow.calendar import CalendarMixin
+from app.mainwindow.exports import ExportsMixin
+from app.mainwindow.favorites import FavoritesMixin
+from app.mainwindow.filtering import FilteringMixin
+from app.mainwindow.history import HistoryMixin
+from app.mainwindow.manual_mode import ManualModeMixin
+from app.mainwindow.search_date_range import SearchDateRangeMixin
+from app.mainwindow.search_multi import SearchMultiMixin
+from app.mainwindow.search_single import SearchSingleMixin
+from app.mainwindow.session import SessionMixin
 from app.mainwindow.shared import (
-    AlertAutoCheckWorker,
     DARK_THEME,
+    LIGHT_THEME,
+    AlertAutoCheckWorker,
     DateRangeWorker,
     FilterPanel,
     FlightDatabase,
     FlightResult,
     FlightSearcher,
-    LIGHT_THEME,
     LogViewer,
     MultiSearchWorker,
     QApplication,
@@ -28,23 +42,9 @@ from app.mainwindow.shared import (
     os,
     sys,
 )
-from typing import Any
-
-from app.mainwindow.ui_bootstrap import UiBootstrapMixin
 from app.mainwindow.telemetry import TelemetryMixin
-from app.mainwindow.auto_alert import AutoAlertMixin
+from app.mainwindow.ui_bootstrap import UiBootstrapMixin
 from app.mainwindow.worker_lifecycle import WorkerLifecycleMixin
-from app.mainwindow.favorites import FavoritesMixin
-from app.mainwindow.exports import ExportsMixin
-from app.mainwindow.search_single import SearchSingleMixin
-from app.mainwindow.search_multi import SearchMultiMixin
-from app.mainwindow.search_date_range import SearchDateRangeMixin
-from app.mainwindow.manual_mode import ManualModeMixin
-from app.mainwindow.filtering import FilteringMixin
-from app.mainwindow.history import HistoryMixin
-from app.mainwindow.session import SessionMixin
-from app.mainwindow.calendar import CalendarMixin
-from app.mainwindow.app_lifecycle import AppLifecycleMixin
 
 
 class MainWindow(

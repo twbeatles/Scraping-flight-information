@@ -3,12 +3,17 @@
 from typing import Any, cast
 
 from PySide6.QtWidgets import (
-    QFileDialog, QGroupBox, QLabel, QMessageBox, QPushButton, QVBoxLayout, QWidget,
+    QFileDialog,
+    QGroupBox,
+    QLabel,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
 )
 
 import config
 from ui.export_helpers import export_flights_to_excel
-
 
 try:
     import openpyxl

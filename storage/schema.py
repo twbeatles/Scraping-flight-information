@@ -1,9 +1,8 @@
 """Schema and migration routines for FlightDatabase."""
 
-import sqlite3
 import logging
+import sqlite3
 from typing import Any
-
 
 logger = logging.getLogger(__name__)
 

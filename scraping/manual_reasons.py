@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-
 MANUAL_REASON_LABELS = {
     "international_api_failed": "국제선 API 응답 변경 또는 추출 실패",
     "international_api_key_missing": "국제선 검색 key 탐지 실패",

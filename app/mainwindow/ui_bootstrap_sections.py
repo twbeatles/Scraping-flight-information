@@ -14,9 +14,9 @@ from app.mainwindow.shared import (
     QProgressBar,
     QPushButton,
     QScrollArea,
+    Qt,
     QVBoxLayout,
     QWidget,
-    Qt,
     ResultTable,
     SearchPanel,
 )

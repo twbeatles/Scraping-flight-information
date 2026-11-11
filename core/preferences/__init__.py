@@ -13,7 +13,10 @@ from core.preferences.defaults import (
 )
 from core.preferences.history import HistoryMixin
 from core.preferences.manager import PreferenceManager
-from core.preferences.normalize import normalize_advanced_history_item, normalize_preferences_payload
+from core.preferences.normalize import (
+    normalize_advanced_history_item,
+    normalize_preferences_payload,
+)
 from core.preferences.presets import PresetsMixin
 from core.preferences.profiles import ProfilesMixin
 from core.preferences.settings import SettingsMixin

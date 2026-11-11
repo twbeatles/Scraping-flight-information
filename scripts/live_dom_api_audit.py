@@ -21,7 +21,6 @@ from scraping.interpark.adapter import get_interpark_adapter
 from scraping.interpark.network_listener import attach_interpark_response_listener
 from scraping.playwright_api import page_fetch_json, resolve_search_key
 
-
 DOM_STATS_JS = r"""
 () => {
   const q = (sel) => document.querySelectorAll(sel).length;

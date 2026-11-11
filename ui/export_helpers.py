@@ -5,7 +5,6 @@ from __future__ import annotations
 import csv
 from typing import Any, Iterable
 
-
 EXPORT_HEADERS = [
     "항공사",
     "오는편 항공사",

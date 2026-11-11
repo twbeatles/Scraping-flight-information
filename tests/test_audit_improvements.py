@@ -1,14 +1,15 @@
 from typing import Any, Callable, cast
 
 import pytest
-import scraper_config
 
+import scraper_config
 from core.search_params import normalize_search_params
+from scraper_v2 import FlightSearcher
 from scraping.domestic.results import build_domestic_results
 from scraping.errors import SearchCancelledError
-from scraping.models import FlightResult, effective_flight_price
 from scraping.interpark.adapter import get_interpark_adapter
 from scraping.interpark.network_listener import attach_interpark_response_listener
+from scraping.models import FlightResult, effective_flight_price
 from scraping.playwright_api import (
     cache_search_key,
     extract_search_key_from_payload,
@@ -16,7 +17,6 @@ from scraping.playwright_api import (
     find_search_keys,
     resolve_search_key,
 )
-from scraper_v2 import FlightSearcher
 from scraping.playwright_scraper import PlaywrightScraper
 from scraping.search_cancel import raise_if_search_cancelled, set_cancel_check
 from scraping.search_sources import InterparkAirSource
@@ -331,7 +331,11 @@ def test_result_table_shows_extended_fields_and_effective_price_badge(qapp):
     )
     table.update_data([expensive, cheap_benefit])
 
-    from ui.components_result_table.table_config import COL_AIRPORT, COL_BAGGAGE, COLUMN_LABELS
+    from ui.components_result_table.table_config import (
+        COL_AIRPORT,
+        COL_BAGGAGE,
+        COLUMN_LABELS,
+    )
 
     assert table.columnCount() == len(COLUMN_LABELS) == 13
 

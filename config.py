@@ -5,12 +5,13 @@ from core.airports import (
     AIRPORTS,
     ALL_AIRLINES,
     CITY_CODES_MAP,
-    DOMESTIC_AIRPORTS,
     DOMESTIC_AIRPORT_CODES,
+    DOMESTIC_AIRPORTS,
     _extract_airport_code,
     get_airline_category,
     validate_airport_code,
 )
+from core.preferences import PreferenceManager
 from core.search_params import (
     SEARCH_PARAMS_SCHEMA_VERSION,
     VALID_CABIN_CLASSES,
@@ -19,7 +20,6 @@ from core.search_params import (
     normalize_search_date,
     normalize_search_params,
 )
-from core.preferences import PreferenceManager
 
 __all__ = [
     "AIRLINE_CATEGORIES",

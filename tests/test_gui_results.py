@@ -4,11 +4,11 @@ from PySide6.QtWidgets import (
     QFileDialog,
     QMessageBox,
 )
+
 from gui_v2 import MainWindow
 from scraper_v2 import FlightResult
-from ui.components import ResultTable
-
 from tests.support_gui import _DummyLogViewer
+from ui.components import ResultTable
 
 
 def test_search_finished_uses_single_render_path():

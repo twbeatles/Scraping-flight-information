@@ -4,6 +4,8 @@ Runtime-heavy scraper classes are loaded lazily so configuration facades can
 import Interpark submodules without triggering Playwright scraper cycles.
 """
 
+from typing import TYPE_CHECKING
+
 from scraping.errors import (
     BrowserInitError,
     DataExtractionError,
@@ -11,7 +13,6 @@ from scraping.errors import (
     ScraperError,
 )
 from scraping.models import FlightResult
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from scraping.parallel import ParallelSearcher

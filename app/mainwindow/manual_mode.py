@@ -1,12 +1,12 @@
 """ManualModeMixin methods extracted from MainWindow."""
 
+from typing import Any
+
 from app.mainwindow.shared import (
     QMessageBox,
     logger,
 )
 from scraping.manual_reasons import describe_manual_reason
-from typing import Any
-
 
 
 class ManualModeMixin:

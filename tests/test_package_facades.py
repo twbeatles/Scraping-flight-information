@@ -82,9 +82,9 @@ def test_ui_split_packages_expose_widgets():
     from ui.components_result_table import ResultTable
     from ui.dialogs_tools_settings import SettingsDialog
     from ui.workers_parallel import (
-        DateRangeWorker,
         MAX_DATE_RANGE_SEARCHES,
         MAX_PARALLEL_WORKERS,
+        DateRangeWorker,
         MultiSearchWorker,
     )
 

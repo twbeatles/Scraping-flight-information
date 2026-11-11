@@ -1,15 +1,25 @@
 """Dialogs for Flight Bot"""
 import logging
+
+from PySide6.QtCore import QDate, Signal
 from PySide6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QComboBox,
-    QMessageBox, QDateEdit, QSpinBox, QRadioButton, QButtonGroup
+    QButtonGroup,
+    QComboBox,
+    QDateEdit,
+    QDialog,
+    QHBoxLayout,
+    QLabel,
+    QMessageBox,
+    QPushButton,
+    QRadioButton,
+    QSpinBox,
+    QVBoxLayout,
 )
-from PySide6.QtCore import Signal, QDate
 
 import config
-from ui.styles import MODERN_THEME
 from ui.airport_options import populate_airport_combo
 from ui.dialogs_base import MAX_DATE_RANGE_DAYS
+from ui.styles import MODERN_THEME
 
 logger = logging.getLogger(__name__)
 

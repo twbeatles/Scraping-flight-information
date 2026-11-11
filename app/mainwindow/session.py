@@ -1,5 +1,8 @@
 """SessionMixin methods extracted from MainWindow."""
 
+from typing import Any
+
+from app.mainwindow.filtering import lowest_effective_price
 from app.mainwindow.shared import (
     QFileDialog,
     QMessageBox,
@@ -7,10 +10,7 @@ from app.mainwindow.shared import (
     datetime,
     logger,
 )
-from typing import Any
-from app.mainwindow.filtering import lowest_effective_price
 from app.session_manager import SessionManager
-
 
 
 class SessionMixin:

@@ -1,5 +1,9 @@
 """AppLifecycleMixin methods extracted from MainWindow."""
 
+from typing import Any
+
+from PySide6.QtGui import QCloseEvent
+
 from app.mainwindow.shared import (
     DARK_THEME,
     LIGHT_THEME,
@@ -9,10 +13,6 @@ from app.mainwindow.shared import (
     ShortcutsDialog,
     logger,
 )
-from typing import Any
-
-from PySide6.QtGui import QCloseEvent
-
 
 
 class AppLifecycleMixin:

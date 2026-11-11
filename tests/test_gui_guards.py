@@ -1,10 +1,11 @@
 import logging
+
 from PySide6.QtWidgets import (
     QMessageBox,
 )
+
 from gui_v2 import MainWindow, resolve_log_level
 from scraper_v2 import FlightResult
-
 from tests.support_gui import _DummyGuardContext, _DummyLogViewer
 
 

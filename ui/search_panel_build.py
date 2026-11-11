@@ -14,9 +14,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ui.airport_options import populate_airport_combo
 from ui.components_primitives import NoWheelComboBox, NoWheelDateEdit, NoWheelSpinBox
 from ui.search_panel_shared import SEARCH_BUTTON_TEXT, SearchPanelMixinBase
-from ui.airport_options import populate_airport_combo
 
 
 class SearchPanelBuildMixin(SearchPanelMixinBase):

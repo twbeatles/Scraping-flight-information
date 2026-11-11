@@ -1,13 +1,13 @@
-from pathlib import Path
 import re
+from pathlib import Path
 from typing import Any, cast
 
 import pytest
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 import scraper_config
-from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
-from scraper_v2 import PlaywrightScraper
 from scraper_config import ScraperScripts
+from scraper_v2 import PlaywrightScraper
 
 
 def test_selector_candidates_exist_for_domestic_and_international():

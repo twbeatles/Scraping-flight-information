@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta
 from typing import Any, cast
+
 import scraper_config
 from scraper_v2 import (
     FlightResult,
@@ -8,6 +9,7 @@ from scraper_v2 import (
     PlaywrightScraper,
 )
 from ui.workers import SearchWorker
+
 
 class _PlaywrightPageStubMixin:
     def on(self, _event, _handler):

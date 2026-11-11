@@ -4,10 +4,10 @@ import logging
 from typing import TYPE_CHECKING, Any, Dict, List
 
 import scraping.interpark as scraper_config
-from scraping.interpark.scripts import ScraperScripts
-from scraping.models import FlightResult
 from scraping.international.helpers import _browser_item_unique_key
 from scraping.international.normalizer import _build_international_results
+from scraping.interpark.scripts import ScraperScripts
+from scraping.models import FlightResult
 
 if TYPE_CHECKING:
     from scraping.playwright_scraper import PlaywrightScraper

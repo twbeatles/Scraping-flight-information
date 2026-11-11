@@ -2,12 +2,12 @@
 
 from typing import Any, cast
 
-import config
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QInputDialog, QMessageBox
 
-from ui.search_panel_shared import SearchPanelMixinBase
+import config
 from ui.search_panel_params import apply_search_params_to_panel, get_panel_search_params
+from ui.search_panel_shared import SearchPanelMixinBase
 
 
 class SearchPanelStateMixin(SearchPanelMixinBase):

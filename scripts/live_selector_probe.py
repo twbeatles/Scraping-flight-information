@@ -18,11 +18,10 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 import scraper_config
+from scraper_v2 import PlaywrightScraper
 from scraping.interpark.adapter import get_interpark_adapter
 from scraping.interpark.network_listener import attach_interpark_response_listener
 from scraping.playwright_api import page_fetch_json, resolve_search_key
-from scraper_v2 import PlaywrightScraper
-
 
 # (kind_label, origin, dest, is_domestic)
 DEFAULT_PROBES = [

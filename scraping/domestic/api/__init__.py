@@ -6,7 +6,6 @@ including the private helpers consumed by `scraping.domestic`.
 """
 
 import scraping.interpark as scraper_config
-from scraping.playwright_api import page_fetch_json, resolve_search_key, wait_for_search_key
 from scraping.domestic.api.client import _fetch_domestic_search_page
 from scraping.domestic.api.failures import (
     DOMESTIC_API_FAILURE_REASONS,
@@ -26,6 +25,11 @@ from scraping.domestic.api.normalize import (
     _normalize_domestic_api_item,
 )
 from scraping.domestic.api.service import extract_domestic_api_flights_data
+from scraping.playwright_api import (
+    page_fetch_json,
+    resolve_search_key,
+    wait_for_search_key,
+)
 
 __all__ = [
     "DOMESTIC_API_FAILURE_REASONS",

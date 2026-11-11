@@ -10,12 +10,6 @@ from scraping.international.dom import (
     _extract_international_prices_from_dom,
     _read_current_result_indices,
 )
-from scraping.international.normalizer import (
-    _build_international_results,
-    _normalize_international_api_item,
-)
-from scraping.international.orchestration import extract_international_prices
-from scraping.international.sorting import sort_and_limit_results
 from scraping.international.helpers import (
     _benefit_label_parts,
     _browser_item_unique_key,
@@ -32,6 +26,12 @@ from scraping.international.helpers import (
     _schedule_bounds,
     _select_international_fare,
 )
+from scraping.international.normalizer import (
+    _build_international_results,
+    _normalize_international_api_item,
+)
+from scraping.international.orchestration import extract_international_prices
+from scraping.international.sorting import sort_and_limit_results
 
 __all__ = [
     "sort_and_limit_results",

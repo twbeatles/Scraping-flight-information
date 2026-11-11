@@ -1,13 +1,14 @@
-import os
 import json
+import os
 from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
+
 import config
 from app.session_manager import SessionManager
-from core.file_io import write_text_atomic
 from config import PreferenceManager
+from core.file_io import write_text_atomic
 from database import FlightDatabase
 from scraper_v2 import FlightResult
 

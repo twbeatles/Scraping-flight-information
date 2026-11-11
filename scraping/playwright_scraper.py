@@ -2,22 +2,14 @@
 
 from __future__ import annotations
 
+import logging
 import time
 from typing import Any, Callable, Dict, List, Optional
 
-import logging
 from playwright.sync_api import Browser, BrowserContext, Page, Playwright
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 import scraper_config
-from scraping.models import FlightResult
-from scraping.playwright_browser import (
-    close_resources,
-    configure_resource_blocking,
-    init_browser,
-    wait_for_domestic_return_view,
-    wait_for_results,
-)
 from scraping.domestic import (
     build_domestic_results,
     combine_domestic_round_trip,
@@ -29,8 +21,15 @@ from scraping.domestic import (
 from scraping.international import extract_international_prices, sort_and_limit_results
 from scraping.interpark.contract.carriers import DOMESTIC_AIRLINE_NAMES
 from scraping.interpark.network_listener import attach_interpark_response_listener
+from scraping.models import FlightResult
+from scraping.playwright_browser import (
+    close_resources,
+    configure_resource_blocking,
+    init_browser,
+    wait_for_domestic_return_view,
+    wait_for_results,
+)
 from scraping.search_flow import run_search
-
 
 logger = logging.getLogger("ScraperV2")
 

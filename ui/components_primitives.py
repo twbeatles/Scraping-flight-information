@@ -2,10 +2,8 @@
 Custom UI Components for Flight Bot
 """
 import logging
-from PySide6.QtWidgets import (
-    QSpinBox, QComboBox, QDateEdit, QTabWidget
-)
 
+from PySide6.QtWidgets import QComboBox, QDateEdit, QSpinBox, QTabWidget
 
 logger = logging.getLogger(__name__)
 

@@ -1,5 +1,7 @@
 """FavoritesMixin methods extracted from MainWindow."""
 
+from typing import Any
+
 from app.mainwindow.shared import (
     QAbstractItemView,
     QColor,
@@ -14,8 +16,6 @@ from app.mainwindow.shared import (
     QVBoxLayout,
     QWidget,
 )
-from typing import Any
-
 
 
 class FavoritesMixin:

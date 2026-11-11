@@ -4,9 +4,16 @@ from datetime import datetime
 from typing import Any, Dict, List
 
 from core.airports import _extract_airport_code, validate_airport_code
-from core.search_params import SEARCH_PARAMS_SCHEMA_VERSION, _coerce_bool, normalize_search_params
-
-from core.preferences.defaults import default_preferences, has_required_search_fields, history_key
+from core.preferences.defaults import (
+    default_preferences,
+    has_required_search_fields,
+    history_key,
+)
+from core.search_params import (
+    SEARCH_PARAMS_SCHEMA_VERSION,
+    _coerce_bool,
+    normalize_search_params,
+)
 
 
 def normalize_preferences_payload(raw: Dict[str, Any] | None) -> Dict[str, Any]:

@@ -2,9 +2,11 @@ from PySide6.QtWidgets import (
     QFileDialog,
     QMessageBox,
 )
+
 from database import PriceAlert
 from gui_v2 import MainWindow
 from scraper_v2 import FlightResult
+from tests.support_gui import _DummyLogViewer
 from ui.export_helpers import (
     export_flights_to_csv,
     export_flights_to_excel,
@@ -12,8 +14,6 @@ from ui.export_helpers import (
     flight_export_rows,
     flight_to_export_row,
 )
-
-from tests.support_gui import _DummyLogViewer
 
 
 def test_price_alert_matching_respects_return_date(monkeypatch):

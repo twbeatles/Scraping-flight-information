@@ -2,7 +2,6 @@
 
 from typing import Any, cast
 
-import config
 from PySide6.QtCore import QDate
 from PySide6.QtWidgets import (
     QComboBox,
@@ -12,18 +11,19 @@ from PySide6.QtWidgets import (
     QMessageBox,
 )
 
+import config
+from ui.airport_options import populate_airport_combo
+from ui.search_panel_params import (
+    _combo_airport_code,
+    get_panel_search_params,
+    set_combo_airport_code,
+)
 from ui.search_panel_shared import (
     MAX_TOTAL_PASSENGERS,
     SEARCH_BUTTON_TEXT,
     SEARCHING_BUTTON_TEXT,
     SearchPanelMixinBase,
 )
-from ui.search_panel_params import (
-    _combo_airport_code,
-    get_panel_search_params,
-    set_combo_airport_code,
-)
-from ui.airport_options import populate_airport_combo
 
 
 class SearchPanelActionsMixin(SearchPanelMixinBase):

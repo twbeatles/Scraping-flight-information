@@ -3,11 +3,9 @@ Custom UI Components for Flight Bot
 """
 import logging
 from datetime import datetime
-from PySide6.QtWidgets import (
-    QTextEdit
-)
-from PySide6.QtCore import Slot
 
+from PySide6.QtCore import Slot
+from PySide6.QtWidgets import QTextEdit
 
 logger = logging.getLogger(__name__)
 

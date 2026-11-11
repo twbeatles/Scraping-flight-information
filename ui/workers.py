@@ -8,15 +8,20 @@ from datetime import datetime, timedelta
 
 from PySide6.QtCore import QThread, Signal
 
-from scraper_v2 import BrowserInitError, FlightSearcher, ManualModeActivationError, NetworkError
-from ui.workers_search import SearchWorker
+from scraper_v2 import (
+    BrowserInitError,
+    FlightSearcher,
+    ManualModeActivationError,
+    NetworkError,
+)
+from ui.workers_alerts import AlertAutoCheckWorker
 from ui.workers_parallel import (
     MAX_DATE_RANGE_SEARCHES,
     MAX_PARALLEL_WORKERS,
     DateRangeWorker,
     MultiSearchWorker,
 )
-from ui.workers_alerts import AlertAutoCheckWorker
+from ui.workers_search import SearchWorker
 
 logger = logging.getLogger(__name__)
 

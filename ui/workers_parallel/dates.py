@@ -3,6 +3,7 @@
 import logging
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import datetime, timedelta
+
 from PySide6.QtCore import Signal
 
 from ui.workers_parallel.base import (
@@ -11,7 +12,6 @@ from ui.workers_parallel.base import (
     _cancel_and_shutdown_executor,
     _searcher_cls,
 )
-
 
 logger = logging.getLogger(__name__)
 

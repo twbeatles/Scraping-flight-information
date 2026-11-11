@@ -2,9 +2,15 @@
 import logging
 import threading
 import traceback
+
 from PySide6.QtCore import QThread, Signal
 
-from scraper_v2 import FlightSearcher, BrowserInitError, ManualModeActivationError, NetworkError
+from scraper_v2 import (
+    BrowserInitError,
+    FlightSearcher,
+    ManualModeActivationError,
+    NetworkError,
+)
 
 logger = logging.getLogger(__name__)
 MAX_DATE_RANGE_SEARCHES = 30

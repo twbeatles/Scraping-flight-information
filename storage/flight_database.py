@@ -1,20 +1,20 @@
 """Composed FlightDatabase implementation."""
 
-import sqlite3
-import os
-import sys
 import logging
+import os
+import sqlite3
+import sys
 import threading
 from datetime import datetime
 from typing import Dict, List
 
-from storage.schema import DatabaseSchemaMixin
+from storage.db_alerts import AlertsMixin
 from storage.db_favorites import FavoritesMixin
 from storage.db_history_logs import HistoryLogsMixin
-from storage.db_telemetry import TelemetryMixin
-from storage.db_alerts import AlertsMixin
 from storage.db_last_search import LastSearchMixin
+from storage.db_telemetry import TelemetryMixin
 from storage.models import TELEMETRY_JSONL_MAX_BYTES, TELEMETRY_JSONL_MAX_FILES
+from storage.schema import DatabaseSchemaMixin
 
 logger = logging.getLogger(__name__)
 

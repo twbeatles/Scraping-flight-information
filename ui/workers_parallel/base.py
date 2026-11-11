@@ -3,10 +3,10 @@
 import logging
 import threading
 from concurrent.futures import ThreadPoolExecutor, wait
+
 from PySide6.QtCore import QThread
 
 from scraper_v2 import FlightSearcher
-
 
 logger = logging.getLogger(__name__)
 

@@ -7,7 +7,6 @@ from typing import Any, Dict, List, Tuple
 from scraping.domestic.helpers import _coerce_int, _iso_timestamp_to_hhmm
 from scraping.interpark.contract.carriers import DOMESTIC_CARRIER_CODE_TO_NAME
 
-
 # Backward-compatible alias for existing imports/tests.
 DOMESTIC_CARRIER_NAMES = DOMESTIC_CARRIER_CODE_TO_NAME
 

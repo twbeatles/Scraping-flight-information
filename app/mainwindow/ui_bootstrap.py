@@ -19,7 +19,6 @@ from app.mainwindow.ui_bootstrap_sections import (
 )
 
 
-
 class UiBootstrapMixin:
     def _init_ui(self: Any):
         scroll, container, main_layout = create_scroll_container()

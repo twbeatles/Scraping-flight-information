@@ -22,7 +22,10 @@ if TYPE_CHECKING:
         drop_cached_search_key,
         get_cached_search_keys,
     )
-    from scraping.playwright_api.fetch import _maybe_cache_search_key_from_fetch, page_fetch_json
+    from scraping.playwright_api.fetch import (
+        _maybe_cache_search_key_from_fetch,
+        page_fetch_json,
+    )
     from scraping.playwright_api.keys import (
         _normalize_exclude_keys,
         _record_key_wait,
@@ -34,7 +37,11 @@ if TYPE_CHECKING:
         resolve_search_key,
         wait_for_search_key,
     )
-    from scraping.playwright_api.meta import _record_api_meta, _sanitize_resource_url, get_api_meta
+    from scraping.playwright_api.meta import (
+        _record_api_meta,
+        _sanitize_resource_url,
+        get_api_meta,
+    )
     from scraping.playwright_api.resources import recent_api_resource_urls
 
 _SUBMODULE_BY_NAME = {

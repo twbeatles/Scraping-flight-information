@@ -7,7 +7,10 @@ from typing import TYPE_CHECKING, Any, Dict, Optional
 
 from scraping.interpark.adapter import get_interpark_adapter
 from scraping.playwright_api.cache import cache_search_key
-from scraping.playwright_api.keys import extract_search_key_from_payload, extract_search_key_from_url
+from scraping.playwright_api.keys import (
+    extract_search_key_from_payload,
+    extract_search_key_from_url,
+)
 from scraping.playwright_api.meta import _record_api_meta, get_api_meta
 
 if TYPE_CHECKING:

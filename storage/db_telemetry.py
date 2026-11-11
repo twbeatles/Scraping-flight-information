@@ -1,10 +1,10 @@
 """Telemetry persistence and retention operations."""
 
-import os
 import json
 import logging
+import os
 from datetime import datetime, timedelta
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
 
 from storage.models import (
     TELEMETRY_DB_RETENTION_DAYS,

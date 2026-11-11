@@ -4,10 +4,15 @@ State defaults/snapshots and time-range validation live in `state.py`.
 """
 
 import logging
-from PySide6.QtWidgets import (
-    QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout,
-)
+
 from PySide6.QtCore import Signal
+from PySide6.QtWidgets import (
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+)
 
 from ui.components_filter_panel.state import (
     STOPS_OPTIONS,
@@ -16,8 +21,7 @@ from ui.components_filter_panel.state import (
     build_filter_dict,
     stops_limit_to_flags,
 )
-from ui.components_primitives import NoWheelSpinBox, NoWheelComboBox
-
+from ui.components_primitives import NoWheelComboBox, NoWheelSpinBox
 
 logger = logging.getLogger(__name__)
 

@@ -2,6 +2,7 @@
 
 import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+
 from PySide6.QtCore import Signal
 
 import scraper_config
