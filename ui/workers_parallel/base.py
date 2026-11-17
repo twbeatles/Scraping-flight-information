@@ -70,7 +70,9 @@ class CancellableWorker(QThread):
             try:
                 active_searcher.close()
             except Exception as e:
-                logger.debug(f"{self._cancel_log_prefix} 취소 중 브라우저 정리 오류 (무시됨): {e}")
+                logger.debug(
+                    f"{self._cancel_log_prefix} 취소 중 브라우저 정리 오류 (무시됨): {e}"
+                )
 
     def is_cancelled(self):
         with self._cancel_lock:

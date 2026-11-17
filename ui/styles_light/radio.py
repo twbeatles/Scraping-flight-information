@@ -1,4 +1,4 @@
-""""Radio Buttons" section of the styles_light theme (SRP: one QSS section per module)."""
+""" "Radio Buttons" section of the styles_light theme (SRP: one QSS section per module)."""
 
 RADIO = """/* ===== Radio Buttons ===== */
 QRadioButton {

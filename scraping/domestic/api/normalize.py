@@ -61,15 +61,31 @@ def _normalize_domestic_api_item(item: Dict[str, Any]) -> Dict[str, Any]:
     carrier_code = str(schedule.get("marketingCarrier", "") or "").upper()
     airline = DOMESTIC_CARRIER_CODE_TO_NAME.get(carrier_code, carrier_code or "Unknown")
     flight_number = str(schedule.get("flightNumber", "") or "")
-    key = str(item.get("key") or item.get("id") or f"{carrier_code}_{dep_time}_{arr_time}_{best_price}")
+    key = str(
+        item.get("key")
+        or item.get("id")
+        or f"{carrier_code}_{dep_time}_{arr_time}_{best_price}"
+    )
     dep_airport = _domestic_airport_code(
         schedule,
-        ("departureAirport", "originAirport", "departureAirportCode", "origin", "departure"),
+        (
+            "departureAirport",
+            "originAirport",
+            "departureAirportCode",
+            "origin",
+            "departure",
+        ),
         nested_keys=(("departure", "airport", "code"), ("departure", "code")),
     )
     arr_airport = _domestic_airport_code(
         schedule,
-        ("arrivalAirport", "destinationAirport", "arrivalAirportCode", "destination", "arrival"),
+        (
+            "arrivalAirport",
+            "destinationAirport",
+            "arrivalAirportCode",
+            "destination",
+            "arrival",
+        ),
         nested_keys=(("arrival", "airport", "code"), ("arrival", "code")),
     )
 
@@ -100,7 +116,9 @@ def _domestic_airport_code(
     for key in flat_keys:
         value = schedule.get(key)
         if isinstance(value, dict):
-            code = str(value.get("code") or value.get("airportCode") or "").strip().upper()
+            code = (
+                str(value.get("code") or value.get("airportCode") or "").strip().upper()
+            )
         else:
             code = str(value or "").strip().upper()
         if len(code) == 3 and code.isalpha():

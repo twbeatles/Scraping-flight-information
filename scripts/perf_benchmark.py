@@ -170,7 +170,14 @@ def benchmark_worker_parallelism() -> dict:
     class _FakeSearcher:
         def search(self, *args, **kwargs):
             time.sleep(0.08)
-            return [FlightResult(airline="Mock", price=123_000, departure_time="10:00", arrival_time="12:00")]
+            return [
+                FlightResult(
+                    airline="Mock",
+                    price=123_000,
+                    departure_time="10:00",
+                    arrival_time="12:00",
+                )
+            ]
 
         def close(self):
             return None
@@ -225,7 +232,14 @@ def benchmark_search_cache_hit(runs: int = 20) -> dict:
 
         def search(self, *args, **kwargs):
             self.calls += 1
-            return [FlightResult(airline="CacheAir", price=111_000, departure_time="09:00", arrival_time="11:00")]
+            return [
+                FlightResult(
+                    airline="CacheAir",
+                    price=111_000,
+                    departure_time="09:00",
+                    arrival_time="11:00",
+                )
+            ]
 
         def extract_manual(self):
             return []
@@ -244,12 +258,30 @@ def benchmark_search_cache_hit(runs: int = 20) -> dict:
         searcher.source = fake_source
 
         dep = (datetime.now() + timedelta(days=10)).strftime("%Y%m%d")
-        searcher.search("ICN", "NRT", dep, None, 1, "ECONOMY", max_results=20, progress_callback=None)
+        searcher.search(
+            "ICN",
+            "NRT",
+            dep,
+            None,
+            1,
+            "ECONOMY",
+            max_results=20,
+            progress_callback=None,
+        )
 
         samples = []
         for _ in range(runs):
             t0 = time.perf_counter()
-            results = searcher.search("ICN", "NRT", dep, None, 1, "ECONOMY", max_results=20, progress_callback=None)
+            results = searcher.search(
+                "ICN",
+                "NRT",
+                dep,
+                None,
+                1,
+                "ECONOMY",
+                max_results=20,
+                progress_callback=None,
+            )
             samples.append(time.perf_counter() - t0)
             assert results
 

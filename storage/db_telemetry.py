@@ -18,7 +18,9 @@ class TelemetryMixin:
         try:
             if not os.path.exists(self.telemetry_log_path):
                 return
-            if os.path.getsize(self.telemetry_log_path) < int(self.telemetry_jsonl_max_bytes):
+            if os.path.getsize(self.telemetry_log_path) < int(
+                self.telemetry_jsonl_max_bytes
+            ):
                 return
 
             max_files = max(1, int(self.telemetry_jsonl_max_files))
@@ -40,6 +42,7 @@ class TelemetryMixin:
             os.replace(self.telemetry_log_path, f"{self.telemetry_log_path}.1")
         except Exception as e:
             logger.debug(f"Failed to rotate telemetry jsonl: {e}")
+
     def _append_telemetry_jsonl(self: Any, event: Dict[str, Any]):
         try:
             with self._telemetry_file_lock:
@@ -48,6 +51,7 @@ class TelemetryMixin:
                     f.write(json.dumps(event, ensure_ascii=False, default=str) + "\n")
         except Exception as e:
             logger.debug(f"Failed to append telemetry jsonl: {e}")
+
     def log_telemetry_event(
         self: Any,
         event_type: str,
@@ -105,6 +109,7 @@ class TelemetryMixin:
             "details": details or {},
         }
         self._append_telemetry_jsonl(event)
+
     def get_telemetry_summary(self: Any, hours: int = 24) -> Dict[str, Any]:
         cutoff = (datetime.now() - timedelta(hours=hours)).strftime("%Y-%m-%d %H:%M:%S")
         with self._get_connection() as conn:
@@ -130,7 +135,9 @@ class TelemetryMixin:
                 """,
                 (cutoff,),
             )
-            top_errors = [{"error_code": r[0], "count": int(r[1])} for r in cursor.fetchall()]
+            top_errors = [
+                {"error_code": r[0], "count": int(r[1])} for r in cursor.fetchall()
+            ]
 
         return {
             "total_events": total,
@@ -139,6 +146,7 @@ class TelemetryMixin:
             "manual_mode_rate": (manual_count * 100.0 / total) if total > 0 else 0.0,
             "top_errors": top_errors,
         }
+
     def get_selector_health(self: Any, limit: int = 200) -> Dict[str, Any]:
         with self._get_connection() as conn:
             cursor = conn.cursor()
@@ -162,29 +170,43 @@ class TelemetryMixin:
         by_selector: Dict[str, Dict[str, Any]] = {}
         for selector_name, success in rows:
             name = selector_name or "(unknown)"
-            item = by_selector.setdefault(name, {"total": 0, "success": 0, "success_rate": 0.0})
+            item = by_selector.setdefault(
+                name, {"total": 0, "success": 0, "success_rate": 0.0}
+            )
             item["total"] += 1
             item["success"] += int(success or 0)
 
         for item in by_selector.values():
-            item["success_rate"] = (item["success"] * 100.0 / item["total"]) if item["total"] > 0 else 0.0
+            item["success_rate"] = (
+                (item["success"] * 100.0 / item["total"]) if item["total"] > 0 else 0.0
+            )
 
         return {
-            "overall_success_rate": (success_count * 100.0 / total) if total > 0 else 0.0,
+            "overall_success_rate": (success_count * 100.0 / total)
+            if total > 0
+            else 0.0,
             "sample_count": total,
             "by_selector": by_selector,
         }
-    def cleanup_old_data(self: Any, days: int = 90, telemetry_days: int = TELEMETRY_DB_RETENTION_DAYS):
+
+    def cleanup_old_data(
+        self: Any, days: int = 90, telemetry_days: int = TELEMETRY_DB_RETENTION_DAYS
+    ):
         """오래된 데이터 정리"""
         cutoff = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d")
-        telemetry_cutoff = (datetime.now() - timedelta(days=telemetry_days)).strftime("%Y-%m-%d %H:%M:%S")
-        
+        telemetry_cutoff = (datetime.now() - timedelta(days=telemetry_days)).strftime(
+            "%Y-%m-%d %H:%M:%S"
+        )
+
         with self._get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("DELETE FROM price_history WHERE recorded_at < ?", (cutoff,))
             cursor.execute("DELETE FROM search_logs WHERE searched_at < ?", (cutoff,))
-            cursor.execute("DELETE FROM telemetry_events WHERE event_time < ?", (telemetry_cutoff,))
+            cursor.execute(
+                "DELETE FROM telemetry_events WHERE event_time < ?", (telemetry_cutoff,)
+            )
             conn.commit()
+
     def optimize(self: Any):
         """데이터베이스 최적화 (VACUUM)"""
         try:
@@ -196,7 +218,5 @@ class TelemetryMixin:
 
     # ===== 가격 알림 =====
 
+
 __all__ = ["TelemetryMixin"]
-
-
-

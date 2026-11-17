@@ -97,7 +97,9 @@ def extract_domestic_dom_flights_data(scraper: "PlaywrightScraper") -> list:
             all_flights.values(),
             key=lambda item: item.get("price", float("inf")),
         )
-        logger.info("국내선 %s개 항공편 추출 (스크롤 %s회)", len(result_list), _scroll_index + 1)
+        logger.info(
+            "국내선 %s개 항공편 추출 (스크롤 %s회)", len(result_list), _scroll_index + 1
+        )
         return result_list
     except Exception as exc:
         logger.error("Extract domestic data error: %s", exc, exc_info=True)

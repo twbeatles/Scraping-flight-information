@@ -1,6 +1,7 @@
 """
 Custom UI Components for Flight Bot
 """
+
 import logging
 from datetime import datetime
 
@@ -9,8 +10,10 @@ from PySide6.QtWidgets import QTextEdit
 
 logger = logging.getLogger(__name__)
 
+
 class LogViewer(QTextEdit):
     """실시간 로그 뷰어"""
+
     def __init__(self):
         super().__init__()
         self.setObjectName("log_view")
@@ -20,7 +23,7 @@ class LogViewer(QTextEdit):
         if document is not None:
             document.setMaximumBlockCount(1000)
         self.setPlaceholderText("검색 로그가 여기에 표시됩니다...")
-    
+
     @Slot(str)
     def append_log(self, msg):
         timestamp = datetime.now().strftime("%H:%M:%S")

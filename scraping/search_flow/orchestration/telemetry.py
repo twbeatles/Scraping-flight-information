@@ -45,7 +45,9 @@ def emit_search_result(
     background_mode: bool,
 ) -> None:
     result_count = len(results)
-    logger.info("🔤 검색 완료 - 소요시간: %.1f초 결과: %s건", elapsed_time, result_count)
+    logger.info(
+        "🔤 검색 완료 - 소요시간: %.1f초 결과: %s건", elapsed_time, result_count
+    )
     if emit:
         emit(f"🔤 검색 완료 ({elapsed_time:.1f}초, {result_count}건)")
     scraper._emit_telemetry(

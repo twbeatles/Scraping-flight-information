@@ -24,9 +24,13 @@ class FlightSearcher:
     """통합 항공권 검색 엔진."""
 
     _cache_lock = threading.Lock()
-    _search_cache: "OrderedDict[tuple, tuple[float, List[Dict[str, Any]]]]" = OrderedDict()
+    _search_cache: "OrderedDict[tuple, tuple[float, List[Dict[str, Any]]]]" = (
+        OrderedDict()
+    )
 
-    def __init__(self, telemetry_callback: Optional[Callable[[Dict[str, Any]], None]] = None):
+    def __init__(
+        self, telemetry_callback: Optional[Callable[[Dict[str, Any]], None]] = None
+    ):
         self.source: SearchSourceProtocol = create_search_source(
             InterparkAirSource.source_id,
             telemetry_callback=telemetry_callback,
@@ -86,7 +90,9 @@ class FlightSearcher:
             self.last_results = cached_results
             if cached_results:
                 cheapest = cached_results[0]
-                emit(f"⚡ 캐시 사용: {len(cached_results)}개 결과, 최저가 {cheapest.price:,}원")
+                emit(
+                    f"⚡ 캐시 사용: {len(cached_results)}개 결과, 최저가 {cheapest.price:,}원"
+                )
             else:
                 emit("⚡ 캐시 사용: 결과 없음")
             return cached_results
@@ -121,7 +127,9 @@ class FlightSearcher:
             cheapest = results[0]
             emit(f"✅ 검색 완료: {len(results)}개 발견, 최저가 {cheapest.price:,}원")
         elif self.source.is_manual_mode():
-            emit("🖐️ 수동 모드 활성화 - 브라우저에서 결과 로딩 후 '추출' 버튼을 누르세요")
+            emit(
+                "🖐️ 수동 모드 활성화 - 브라우저에서 결과 로딩 후 '추출' 버튼을 누르세요"
+            )
         else:
             emit("❌ 검색 결과 없음")
 
@@ -222,10 +230,14 @@ class FlightSearcher:
     @classmethod
     def _prune_cache_locked(cls, now: float) -> None:
         ttl = cls._prune_cache_ttl_cap()
-        max_entries = max(1, int(getattr(scraper_config, "SEARCH_CACHE_MAX_ENTRIES", 64)))
+        max_entries = max(
+            1, int(getattr(scraper_config, "SEARCH_CACHE_MAX_ENTRIES", 64))
+        )
 
         expired_keys = [
-            key for key, (saved_at, _) in cls._search_cache.items() if now - saved_at > ttl
+            key
+            for key, (saved_at, _) in cls._search_cache.items()
+            if now - saved_at > ttl
         ]
         for key in expired_keys:
             cls._search_cache.pop(key, None)
@@ -234,7 +246,9 @@ class FlightSearcher:
             cls._search_cache.popitem(last=False)
 
     @staticmethod
-    def _deserialize_cached_results(payload: List[Dict[str, Any]]) -> List[FlightResult]:
+    def _deserialize_cached_results(
+        payload: List[Dict[str, Any]],
+    ) -> List[FlightResult]:
         restored = []
         for row in payload:
             try:
@@ -270,7 +284,9 @@ class FlightSearcher:
         return cls._deserialize_cached_results(payload)
 
     @classmethod
-    def _store_cached_results(cls, cache_key: tuple, results: List[FlightResult]) -> None:
+    def _store_cached_results(
+        cls, cache_key: tuple, results: List[FlightResult]
+    ) -> None:
         if not results or not getattr(scraper_config, "ENABLE_SEARCH_CACHE", True):
             return
 

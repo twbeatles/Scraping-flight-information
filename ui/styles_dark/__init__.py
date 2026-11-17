@@ -1,4 +1,4 @@
-""""Dark theme QSS" (package facade).
+""" "Dark theme QSS" (package facade).
 
 Split (SOLID/SRP): one QSS section per module; `DARK_THEME` is composed
 in the original order so the value stays byte-identical.
@@ -34,33 +34,33 @@ from ui.styles_dark.typography import TYPOGRAPHY
 
 DARK_THEME = "".join(
     [
-    BASE,
-    TYPOGRAPHY,
-    CARDS,
-    INPUT,
-    CHECKBOXES,
-    RADIO,
-    BUTTONS,
-    TABLE,
-    SCROLLBARS,
-    TAB,
-    LOG,
-    PROGRESS,
-    TOOLTIPS,
-    LIST,
-    MESSAGE,
-    STATUS,
-    GROUPBOX,
-    SECONDARY,
-    ICON,
-    SLIDER,
-    SEPARATOR,
-    SUCCESS_WARNING_ERROR,
-    PRICE,
-    BADGE,
-    ENHANCED,
-    ANIMATED,
-    STATS,
+        BASE,
+        TYPOGRAPHY,
+        CARDS,
+        INPUT,
+        CHECKBOXES,
+        RADIO,
+        BUTTONS,
+        TABLE,
+        SCROLLBARS,
+        TAB,
+        LOG,
+        PROGRESS,
+        TOOLTIPS,
+        LIST,
+        MESSAGE,
+        STATUS,
+        GROUPBOX,
+        SECONDARY,
+        ICON,
+        SLIDER,
+        SEPARATOR,
+        SUCCESS_WARNING_ERROR,
+        PRICE,
+        BADGE,
+        ENHANCED,
+        ANIMATED,
+        STATS,
     ]
 )
 

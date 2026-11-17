@@ -1,4 +1,5 @@
 """Dialogs for Flight Bot"""
+
 import logging
 from typing import Optional
 
@@ -7,6 +8,7 @@ from PySide6.QtWidgets import QMessageBox
 
 try:
     import openpyxl
+
     HAS_OPENPYXL = True
 except ImportError:
     openpyxl = None
@@ -18,7 +20,10 @@ logger = logging.getLogger(__name__)
 MAX_MULTI_DESTINATIONS = 5
 MAX_DATE_RANGE_DAYS = 30
 
-def _validate_route_and_dates(parent, origin: str, dest: str, dep_date: QDate, ret_date: Optional[QDate] = None) -> bool:
+
+def _validate_route_and_dates(
+    parent, origin: str, dest: str, dep_date: QDate, ret_date: Optional[QDate] = None
+) -> bool:
     """공통 노선/날짜 검증"""
     if origin == dest:
         QMessageBox.warning(parent, "입력 오류", "출발지와 도착지가 같습니다.")
@@ -34,5 +39,6 @@ def _validate_route_and_dates(parent, origin: str, dest: str, dep_date: QDate, r
         return False
 
     return True
+
 
 # --- Calendar View Dialog ---

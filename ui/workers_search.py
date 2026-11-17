@@ -1,4 +1,5 @@
 """Background Workers for Flight Bot"""
+
 import logging
 import threading
 import traceback
@@ -25,6 +26,7 @@ def _searcher_cls():
         return getattr(workers_module, "FlightSearcher", FlightSearcher)
     except Exception:
         return FlightSearcher
+
 
 class SearchWorker(QThread):
     progress = Signal(str)
@@ -81,7 +83,7 @@ class SearchWorker(QThread):
                 self.error.emit(f"수동 모드 전환 실패:\n{e.message}")
         except Exception as e:
             logger.debug("검색 취소 중 브라우저 정리 오류 (무시됨): %s", e)
-    
+
     def is_cancelled(self) -> bool:
         """스레드 안전하게 취소 상태 확인"""
         with self._cancel_lock:
@@ -94,8 +96,12 @@ class SearchWorker(QThread):
                 return
 
             results = self.searcher.search(
-                self.origin, self.destination, self.date, 
-                self.return_date, self.adults, self.cabin_class,
+                self.origin,
+                self.destination,
+                self.date,
+                self.return_date,
+                self.adults,
+                self.cabin_class,
                 max_results=self.max_results,
                 progress_callback=lambda msg: self.progress.emit(msg),
                 background_mode=False,
@@ -104,11 +110,11 @@ class SearchWorker(QThread):
                 child=self.child,
                 infant=self.infant,
             )
-            
+
             if self.is_cancelled():
                 self.progress.emit("검색이 취소되었습니다.")
                 return
-            
+
             if not results and self.searcher.is_manual_mode():
                 self.manual_mode_signal.emit(self.searcher)
             else:

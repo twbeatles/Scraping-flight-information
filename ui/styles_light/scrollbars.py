@@ -1,4 +1,4 @@
-""""Scrollbars" section of the styles_light theme (SRP: one QSS section per module)."""
+""" "Scrollbars" section of the styles_light theme (SRP: one QSS section per module)."""
 
 SCROLLBARS = """/* ===== Scrollbars ===== */
 QScrollBar:vertical {

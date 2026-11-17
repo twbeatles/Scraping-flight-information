@@ -62,7 +62,9 @@ def test_config_facade_still_exports_core_contracts():
 
     assert config.PreferenceManager is CorePreferenceManager
     assert config.AIRPORTS is CORE_AIRPORTS
-    assert config.normalize_search_params(params) == core_normalize_search_params(params)
+    assert config.normalize_search_params(params) == core_normalize_search_params(
+        params
+    )
     assert config._extract_airport_code("ICN 인천") == "ICN"
 
 
@@ -87,9 +89,14 @@ def test_scraper_config_facade_still_exports_interpark_contracts():
 
     assert scraper_config.ScraperScripts is InterparkScraperScripts
     assert scraper_config.REGEX_TIME == INTERPARK_REGEX_TIME
-    assert scraper_config.build_interpark_search_url(*args) == interpark_build_search_url(*args)
+    assert scraper_config.build_interpark_search_url(
+        *args
+    ) == interpark_build_search_url(*args)
 
 
 def test_split_scraping_modules_keep_private_helper_compatibility():
-    assert facade_normalize_international_api_item is direct_normalize_international_api_item
+    assert (
+        facade_normalize_international_api_item
+        is direct_normalize_international_api_item
+    )
     assert combine_domestic_round_trip is domestic_combine_round_trip

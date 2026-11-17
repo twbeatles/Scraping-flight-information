@@ -1,4 +1,4 @@
-""""Price Highlight" section of the styles_dark theme (SRP: one QSS section per module)."""
+""" "Price Highlight" section of the styles_dark theme (SRP: one QSS section per module)."""
 
 PRICE = """/* ===== Price Highlight ===== */
 QLabel#price_highlight {

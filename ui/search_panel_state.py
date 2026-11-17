@@ -21,11 +21,15 @@ class SearchPanelStateMixin(SearchPanelMixinBase):
         self.cb_profiles.blockSignals(False)
 
     def _save_current_profile(self) -> None:
-        name, ok = QInputDialog.getText(self, "프로필 저장", "프로필 이름 (예: 제주 가족여행):")
+        name, ok = QInputDialog.getText(
+            self, "프로필 저장", "프로필 이름 (예: 제주 가족여행):"
+        )
         if ok and name:
             self.prefs.save_profile(name, self.get_search_params())
             self._refresh_profiles()
-            QMessageBox.information(self, "저장 완료", f"'{name}' 프로필이 저장되었습니다.")
+            QMessageBox.information(
+                self, "저장 완료", f"'{name}' 프로필이 저장되었습니다."
+            )
 
     def _load_selected_profile(self) -> None:
         name = self.cb_profiles.currentData()
@@ -35,7 +39,7 @@ class SearchPanelStateMixin(SearchPanelMixinBase):
         data = self.prefs.get_profile(name)
         if not data:
             return
-        
+
         try:
             self.apply_search_params(data)
         except Exception as e:
@@ -43,6 +47,7 @@ class SearchPanelStateMixin(SearchPanelMixinBase):
 
     def _open_settings(self) -> None:
         from ui.dialogs import SettingsDialog
+
         top = self.window()
         dlg = SettingsDialog(self, self.prefs, getattr(top, "db", None))
         dlg.exec()
@@ -67,7 +72,7 @@ class SearchPanelStateMixin(SearchPanelMixinBase):
 
     def apply_search_params(self, params: dict[str, Any] | None) -> dict[str, Any]:
         return apply_search_params_to_panel(self, params)
-    
+
     def save_settings(self) -> None:
         """입력값을 QSettings에 저장 (프로그램 종료 시 호출)"""
         settings = QSettings("FlightBot", "FlightComparisonBot")
@@ -82,7 +87,7 @@ class SearchPanelStateMixin(SearchPanelMixinBase):
         settings.setValue("is_roundtrip", bool(params.get("ret")))
         settings.setValue("is_domestic", params.get("is_domestic", False))
         settings.sync()
-    
+
     def restore_settings(self) -> None:
         """저장된 입력값 복원 (프로그램 시작 시 호출)"""
         settings = QSettings("FlightBot", "FlightComparisonBot")
@@ -100,6 +105,10 @@ class SearchPanelStateMixin(SearchPanelMixinBase):
             ),
         }
         normalized = config.normalize_search_params(payload)
-        if not normalized.get("origin") or not normalized.get("dest") or not normalized.get("dep"):
+        if (
+            not normalized.get("origin")
+            or not normalized.get("dest")
+            or not normalized.get("dep")
+        ):
             return
         self.apply_search_params(normalized)

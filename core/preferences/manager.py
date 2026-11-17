@@ -45,7 +45,9 @@ class PreferenceManager(PresetsMixin, HistoryMixin, ProfilesMixin, SettingsMixin
     def _history_key(params: Dict[str, Any]) -> tuple[Any, ...]:
         return history_key(params)
 
-    def _normalize_preferences_payload(self, raw: Dict[str, Any] | None) -> Dict[str, Any]:
+    def _normalize_preferences_payload(
+        self, raw: Dict[str, Any] | None
+    ) -> Dict[str, Any]:
         return normalize_preferences_payload(raw)
 
     def _load(self) -> Dict[str, Any]:

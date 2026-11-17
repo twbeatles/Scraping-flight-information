@@ -1,4 +1,5 @@
 """Background Workers for Flight Bot"""
+
 import logging
 import threading
 
@@ -21,13 +22,17 @@ def _searcher_cls():
     except Exception:
         return FlightSearcher
 
+
 class AlertAutoCheckWorker(QThread):
     """가격 알림 자동 점검 워커"""
+
     progress = Signal(str)
     alert_checked = Signal(int, int)  # alert_id, current_price
     alert_check_failed = Signal(int, str, str, str)  # alert_id, origin, dest, error
     alert_no_result = Signal(int, str, str)  # alert_id, origin, dest
-    alert_hit = Signal(int, int, int, str, str, str)  # alert_id, price, target, origin, dest, cabin
+    alert_hit = Signal(
+        int, int, int, str, str, str
+    )  # alert_id, price, target, origin, dest, cabin
     done = Signal(int, int)  # checked_count, hit_count
 
     def __init__(self, alerts, max_results=50, telemetry_callback=None):
@@ -77,10 +82,14 @@ class AlertAutoCheckWorker(QThread):
             ret_date = getattr(alert, "return_date", None)
             target_price = int(getattr(alert, "target_price", 0) or 0)
             adults = int(getattr(alert, "adults", 1) or 1)
-            cabin_class = (getattr(alert, "cabin_class", "ECONOMY") or "ECONOMY").upper()
+            cabin_class = (
+                getattr(alert, "cabin_class", "ECONOMY") or "ECONOMY"
+            ).upper()
             alert_id = int(getattr(alert, "id", 0) or 0)
 
-            self.progress.emit(f"🔔 자동점검: {origin}->{dest} {dep_date} ({cabin_class}, 성인 {adults}명)")
+            self.progress.emit(
+                f"🔔 자동점검: {origin}->{dest} {dep_date} ({cabin_class}, 성인 {adults}명)"
+            )
             searcher_cls = _searcher_cls()
             try:
                 searcher = searcher_cls(telemetry_callback=self.telemetry_callback)
@@ -114,7 +123,9 @@ class AlertAutoCheckWorker(QThread):
             finally:
                 checked += 1
                 if failure_message:
-                    self.alert_check_failed.emit(alert_id, origin, dest, failure_message)
+                    self.alert_check_failed.emit(
+                        alert_id, origin, dest, failure_message
+                    )
                 elif no_result:
                     self.alert_no_result.emit(alert_id, origin, dest)
                 else:
@@ -129,6 +140,8 @@ class AlertAutoCheckWorker(QThread):
                 break
             if current_price > 0 and target_price > 0 and current_price <= target_price:
                 hits += 1
-                self.alert_hit.emit(alert_id, current_price, target_price, origin, dest, cabin_class)
+                self.alert_hit.emit(
+                    alert_id, current_price, target_price, origin, dest, cabin_class
+                )
 
         self.done.emit(checked, hits)

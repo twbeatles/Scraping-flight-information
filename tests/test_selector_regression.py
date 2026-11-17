@@ -25,7 +25,9 @@ def test_selector_candidates_exist_for_domestic_and_international():
 
 
 def test_regex_patterns_match_fixture_sample():
-    fixture = Path(__file__).resolve().parent / "fixtures" / "interpark_sample_result.html"
+    fixture = (
+        Path(__file__).resolve().parent / "fixtures" / "interpark_sample_result.html"
+    )
     html = fixture.read_text(encoding="utf-8")
 
     time_matches = re.findall(scraper_config.REGEX_TIME, html)
@@ -38,7 +40,9 @@ def test_regex_patterns_match_fixture_sample():
 
 
 def test_price_regex_avoids_time_digit_prefix_regression():
-    fixture = Path(__file__).resolve().parent / "fixtures" / "interpark_domestic_card.html"
+    fixture = (
+        Path(__file__).resolve().parent / "fixtures" / "interpark_domestic_card.html"
+    )
     html = fixture.read_text(encoding="utf-8")
 
     price_matches = re.findall(scraper_config.REGEX_PRICE, html)
@@ -71,10 +75,16 @@ def test_wait_for_results_returns_selected_selector():
 
 
 def test_international_script_handles_live_like_fixture_and_ignores_crossselling():
-    fixture = Path(__file__).resolve().parent / "fixtures" / "interpark_international_live_like.html"
+    fixture = (
+        Path(__file__).resolve().parent
+        / "fixtures"
+        / "interpark_international_live_like.html"
+    )
     html = fixture.read_text(encoding="utf-8")
 
-    results = _evaluate_script_on_fixture(html, ScraperScripts.get_international_prices_script())
+    results = _evaluate_script_on_fixture(
+        html, ScraperScripts.get_international_prices_script()
+    )
 
     assert results
     assert results[0]["airline"] == "제주항공"
@@ -83,12 +93,16 @@ def test_international_script_handles_live_like_fixture_and_ignores_crossselling
 
 
 def test_domestic_script_extracts_base_and_benefit_price_from_fixture():
-    fixture = Path(__file__).resolve().parent / "fixtures" / "interpark_domestic_card.html"
+    fixture = (
+        Path(__file__).resolve().parent / "fixtures" / "interpark_domestic_card.html"
+    )
     html = fixture.read_text(encoding="utf-8")
 
     results = _evaluate_script_on_fixture(
         html,
-        ScraperScripts.get_domestic_list_script(str(PlaywrightScraper.DOMESTIC_AIRLINES)),
+        ScraperScripts.get_domestic_list_script(
+            str(PlaywrightScraper.DOMESTIC_AIRLINES)
+        ),
     )
 
     assert results

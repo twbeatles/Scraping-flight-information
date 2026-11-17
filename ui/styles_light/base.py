@@ -1,4 +1,4 @@
-""""Base Application" section of the styles_light theme (SRP: one QSS section per module)."""
+""" "Base Application" section of the styles_light theme (SRP: one QSS section per module)."""
 
 BASE = """
 /* ===== Base Application ===== */

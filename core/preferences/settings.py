@@ -13,11 +13,16 @@ logger = logging.getLogger(__name__)
 
 class SettingsMixin(PreferenceStoreBase):
     def set_preferred_time(self, start: int, end: int):
-        self.preferences["preferred_times"] = {"departure_start": start, "departure_end": end}
+        self.preferences["preferred_times"] = {
+            "departure_start": start,
+            "departure_end": end,
+        }
         self.save()
 
     def get_preferred_time(self) -> Dict[str, int]:
-        return self.preferences.get("preferred_times", {"departure_start": 0, "departure_end": 24})
+        return self.preferences.get(
+            "preferred_times", {"departure_start": 0, "departure_end": 24}
+        )
 
     def set_max_results(self, limit: int):
         self.preferences["max_results"] = limit
@@ -49,7 +54,9 @@ class SettingsMixin(PreferenceStoreBase):
         return {
             "enabled": bool(self.preferences.get("alert_auto_check_enabled", False)),
             "interval_min": max(5, min(interval_min, 1440)),
-            "hit_modal_enabled": bool(self.preferences.get("alert_hit_modal_enabled", True)),
+            "hit_modal_enabled": bool(
+                self.preferences.get("alert_hit_modal_enabled", True)
+            ),
         }
 
     def set_alert_hit_modal_enabled(self, enabled: bool) -> None:
@@ -82,11 +89,17 @@ class SettingsMixin(PreferenceStoreBase):
             merged = dict(self.preferences)
             imported_presets = imported.get("custom_presets")
             if isinstance(imported_presets, dict):
-                merged["custom_presets"] = {**self.preferences.get("custom_presets", {}), **imported_presets}
+                merged["custom_presets"] = {
+                    **self.preferences.get("custom_presets", {}),
+                    **imported_presets,
+                }
 
             imported_profiles = imported.get("saved_profiles")
             if isinstance(imported_profiles, dict):
-                merged["saved_profiles"] = {**self.preferences.get("saved_profiles", {}), **imported_profiles}
+                merged["saved_profiles"] = {
+                    **self.preferences.get("saved_profiles", {}),
+                    **imported_profiles,
+                }
 
             imported_last_search = imported.get("last_search")
             if isinstance(imported_last_search, dict):
@@ -94,7 +107,9 @@ class SettingsMixin(PreferenceStoreBase):
 
             imported_history = imported.get("search_history")
             if isinstance(imported_history, list):
-                merged["search_history"] = imported_history + list(self.preferences.get("search_history", []))
+                merged["search_history"] = imported_history + list(
+                    self.preferences.get("search_history", [])
+                )
 
             imported_advanced_history = imported.get("advanced_search_history")
             if isinstance(imported_advanced_history, list):

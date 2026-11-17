@@ -27,7 +27,9 @@ def test_default_alert_auto_check_is_disabled(tmp_path: Path):
     assert cfg["interval_min"] == 30
 
 
-def test_write_text_atomic_keeps_existing_file_when_replace_fails(tmp_path: Path, monkeypatch):
+def test_write_text_atomic_keeps_existing_file_when_replace_fails(
+    tmp_path: Path, monkeypatch
+):
     target = tmp_path / "prefs.json"
     target.write_text("old", encoding="utf-8")
 
@@ -101,9 +103,15 @@ def test_add_price_history_batch_accepts_flight_results(tmp_path: Path):
 
     dep_date = "20260301"
     results = [
-        FlightResult(airline="A", price=210000, departure_time="10:00", arrival_time="12:00"),
-        FlightResult(airline="B", price=190000, departure_time="11:00", arrival_time="13:00"),
-        FlightResult(airline="C", price=230000, departure_time="12:00", arrival_time="14:00"),
+        FlightResult(
+            airline="A", price=210000, departure_time="10:00", arrival_time="12:00"
+        ),
+        FlightResult(
+            airline="B", price=190000, departure_time="11:00", arrival_time="13:00"
+        ),
+        FlightResult(
+            airline="C", price=230000, departure_time="12:00", arrival_time="14:00"
+        ),
     ]
 
     db.add_price_history_batch("ICN", "NRT", dep_date, results)
@@ -162,7 +170,14 @@ def test_last_search_metadata_persists_sel_domestic_route(tmp_path: Path):
     }
     db.save_last_search_results(
         search_params,
-        [FlightResult(airline="Domestic", price=111000, departure_time="10:00", arrival_time="11:00")],
+        [
+            FlightResult(
+                airline="Domestic",
+                price=111000,
+                departure_time="10:00",
+                arrival_time="11:00",
+            )
+        ],
     )
 
     restored_params, _, _, _ = db.get_last_search_results()
@@ -314,9 +329,13 @@ def test_cleanup_old_data_removes_stale_telemetry_rows(tmp_path: Path):
 
     with db._get_connection() as conn:
         cur = conn.cursor()
-        cur.execute("SELECT COUNT(*) FROM telemetry_events WHERE event_type = 'old_event'")
+        cur.execute(
+            "SELECT COUNT(*) FROM telemetry_events WHERE event_type = 'old_event'"
+        )
         old_count = cur.fetchone()[0]
-        cur.execute("SELECT COUNT(*) FROM telemetry_events WHERE event_type = 'recent_event'")
+        cur.execute(
+            "SELECT COUNT(*) FROM telemetry_events WHERE event_type = 'recent_event'"
+        )
         recent_count = cur.fetchone()[0]
 
     assert old_count == 0
@@ -349,11 +368,18 @@ def test_import_settings_trims_search_history_to_20(tmp_path: Path):
 
     prefs = PreferenceManager(filepath=str(pref_path))
     big_history = [
-        {"origin": "ICN", "dest": "NRT", "dep": f"202603{(i % 28) + 1:02d}", "timestamp": f"2026-03-{(i % 28) + 1:02d} 10:00"}
+        {
+            "origin": "ICN",
+            "dest": "NRT",
+            "dep": f"202603{(i % 28) + 1:02d}",
+            "timestamp": f"2026-03-{(i % 28) + 1:02d} 10:00",
+        }
         for i in range(35)
     ]
     import_payload = {"search_history": big_history}
-    import_path.write_text(json.dumps(import_payload, ensure_ascii=False), encoding="utf-8")
+    import_path.write_text(
+        json.dumps(import_payload, ensure_ascii=False), encoding="utf-8"
+    )
 
     ok = prefs.import_settings(str(import_path))
 
@@ -487,7 +513,12 @@ def test_session_manager_load_normalizes_legacy_session_payload(tmp_path: Path):
 
 def test_session_manager_round_trips_benefit_fields(tmp_path: Path):
     session_path = tmp_path / "benefit_session.json"
-    search_params = {"origin": "GMP", "dest": "CJU", "dep": "20260415", "is_domestic": True}
+    search_params = {
+        "origin": "GMP",
+        "dest": "CJU",
+        "dep": "20260415",
+        "is_domestic": True,
+    }
     results = [
         FlightResult(
             airline="제주항공",
@@ -499,9 +530,13 @@ def test_session_manager_round_trips_benefit_fields(tmp_path: Path):
         )
     ]
 
-    assert SessionManager.save_session(str(session_path), search_params, results) is True
+    assert (
+        SessionManager.save_session(str(session_path), search_params, results) is True
+    )
 
-    restored_params, restored_results, _ = SessionManager.load_session(str(session_path))
+    restored_params, restored_results, _ = SessionManager.load_session(
+        str(session_path)
+    )
 
     assert restored_params["origin"] == "GMP"
     assert len(restored_results) == 1

@@ -25,10 +25,10 @@ class SearchPanelBuildMixin(SearchPanelMixinBase):
         layout = QGridLayout(self)
         layout.setSpacing(15)
         layout.setContentsMargins(20, 20, 20, 20)
-        
+
         # --- Row 0: Header & Controls ---
         head_layout = QHBoxLayout()
-        
+
         # Trip Type
         self.rb_round = QRadioButton("왕복")
         self.rb_oneway = QRadioButton("편도")
@@ -37,17 +37,17 @@ class SearchPanelBuildMixin(SearchPanelMixinBase):
         self.rb_group.addButton(self.rb_round)
         self.rb_group.addButton(self.rb_oneway)
         self.rb_group.buttonClicked.connect(self._toggle_return_date)
-        
+
         head_layout.addWidget(QLabel("여정:"))
         head_layout.addWidget(self.rb_round)
         head_layout.addWidget(self.rb_oneway)
-        
+
         # Separator
         sep = QFrame()
         sep.setFrameShape(QFrame.Shape.VLine)
         sep.setStyleSheet("color: #30475e; margin: 0 10px;")
         head_layout.addWidget(sep)
-        
+
         # Flight Type (Domestic/International)
         self.rb_domestic = QRadioButton("🇰🇷 국내선")
         self.rb_intl = QRadioButton("✈️ 국제선")
@@ -56,37 +56,36 @@ class SearchPanelBuildMixin(SearchPanelMixinBase):
         self.flight_type_group.addButton(self.rb_domestic)
         self.flight_type_group.addButton(self.rb_intl)
         self.flight_type_group.buttonClicked.connect(self._on_flight_type_changed)
-        
+
         head_layout.addWidget(QLabel("노선:"))
         head_layout.addWidget(self.rb_domestic)
         head_layout.addWidget(self.rb_intl)
-        
+
         head_layout.addStretch()
 
-        
         # Profile Controls (Aligned Right)
         self.cb_profiles = NoWheelComboBox()
         self.cb_profiles.setPlaceholderText("프로필 선택")
         self.cb_profiles.setMinimumWidth(150)
         self.cb_profiles.currentIndexChanged.connect(self._load_selected_profile)
         self._refresh_profiles()
-        
+
         btn_save_profile = QPushButton("💾 저장")
         btn_save_profile.setToolTip("현재 검색 조건 프로필로 저장")
         btn_save_profile.setObjectName("tool_btn")
         btn_save_profile.clicked.connect(self._save_current_profile)
-        
+
         btn_settings = QPushButton("⚙️ 설정")
         btn_settings.setToolTip("설정 메뉴 열기")
         btn_settings.setObjectName("tool_btn")
         btn_settings.clicked.connect(self._open_settings)
-        
+
         head_layout.addWidget(self.cb_profiles)
         head_layout.addWidget(btn_save_profile)
         head_layout.addWidget(btn_settings)
-        
+
         layout.addLayout(head_layout, 0, 0, 1, 3)
-        
+
         # --- Row 1: Origin & Destination ---
         # Origin
         self.cb_origin = self._create_airport_combo(include_presets=True)
@@ -95,17 +94,19 @@ class SearchPanelBuildMixin(SearchPanelMixinBase):
         btn_preset_origin.setObjectName("tool_btn")
         btn_preset_origin.setFixedWidth(40)
         btn_preset_origin.clicked.connect(lambda: self._manage_preset(self.cb_origin))
-        
+
         origin_layout = QHBoxLayout()
-        origin_layout.setContentsMargins(0,0,0,0)
+        origin_layout.setContentsMargins(0, 0, 0, 0)
         origin_layout.setSpacing(5)
         origin_layout.addWidget(self.cb_origin)
         origin_layout.addWidget(btn_preset_origin)
         origin_container = QWidget()
         origin_container.setLayout(origin_layout)
-        
-        layout.addWidget(self._labeled_widget("출발지 (Origin)", origin_container), 1, 0)
-        
+
+        layout.addWidget(
+            self._labeled_widget("출발지 (Origin)", origin_container), 1, 0
+        )
+
         # Swap origin/destination
         self.btn_swap = QPushButton("⇄")
         self.btn_swap.setObjectName("tool_btn")
@@ -113,7 +114,7 @@ class SearchPanelBuildMixin(SearchPanelMixinBase):
         self.btn_swap.setFixedWidth(44)
         self.btn_swap.clicked.connect(self._swap_airports)
         layout.addWidget(self.btn_swap, 1, 1, Qt.AlignmentFlag.AlignBottom)
-        
+
         # Destination
         self.cb_dest = self._create_airport_combo("NRT", include_presets=True)
         btn_preset_dest = QPushButton("➕")
@@ -121,24 +122,28 @@ class SearchPanelBuildMixin(SearchPanelMixinBase):
         btn_preset_dest.setObjectName("tool_btn")
         btn_preset_dest.setFixedWidth(40)
         btn_preset_dest.clicked.connect(lambda: self._manage_preset(self.cb_dest))
-        
+
         dest_layout = QHBoxLayout()
-        dest_layout.setContentsMargins(0,0,0,0)
+        dest_layout.setContentsMargins(0, 0, 0, 0)
         dest_layout.setSpacing(5)
         dest_layout.addWidget(self.cb_dest)
         dest_layout.addWidget(btn_preset_dest)
         dest_container = QWidget()
         dest_container.setLayout(dest_layout)
-        
-        layout.addWidget(self._labeled_widget("도착지 (Destination)", dest_container), 1, 2)
-        
+
+        layout.addWidget(
+            self._labeled_widget("도착지 (Destination)", dest_container), 1, 2
+        )
+
         # --- Row 2: Dates ---
         self.date_dep = NoWheelDateEdit()
         self.date_dep.setCalendarPopup(True)
         self.date_dep.setDisplayFormat("yyyy-MM-dd")
         self.date_dep.setMinimumDate(QDate.currentDate())
         self.date_dep.setDate(QDate.currentDate().addDays(7))
-        layout.addWidget(self._labeled_widget("가는 날 (Departure)", self.date_dep), 2, 0)
+        layout.addWidget(
+            self._labeled_widget("가는 날 (Departure)", self.date_dep), 2, 0
+        )
 
         self.date_ret = NoWheelDateEdit()
         self.date_ret.setCalendarPopup(True)
@@ -169,8 +174,12 @@ class SearchPanelBuildMixin(SearchPanelMixinBase):
         passenger_layout.addWidget(self.spin_infant)
         passenger_container = QWidget()
         passenger_container.setLayout(passenger_layout)
-        layout.addWidget(self._labeled_widget("승객 (Adults/Child/Infant)", passenger_container), 3, 0)
-        
+        layout.addWidget(
+            self._labeled_widget("승객 (Adults/Child/Infant)", passenger_container),
+            3,
+            0,
+        )
+
         # Cabin Class (좌석등급)
         self.cb_cabin_class = NoWheelComboBox()
         self.cb_cabin_class.addItem("💺 이코노미", "ECONOMY")
@@ -236,7 +245,7 @@ class SearchPanelBuildMixin(SearchPanelMixinBase):
         include_presets: bool = False,
     ) -> QComboBox:
         cb = QComboBox()
-        cb.setEditable(True) 
+        cb.setEditable(True)
         populate_airport_combo(
             cb,
             self.prefs,

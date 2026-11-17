@@ -1,4 +1,4 @@
-""""Light theme QSS" (package facade).
+""" "Light theme QSS" (package facade).
 
 Split (SOLID/SRP): one QSS section per module; `LIGHT_THEME` is composed
 in the original order so the value stays byte-identical.
@@ -24,23 +24,23 @@ from ui.styles_light.typography import TYPOGRAPHY
 
 LIGHT_THEME = "".join(
     [
-    BASE,
-    TYPOGRAPHY,
-    CARDS,
-    INPUT,
-    CHECKBOXES,
-    RADIO,
-    BUTTONS,
-    TABLE,
-    SCROLLBARS,
-    TAB,
-    LOG,
-    PROGRESS,
-    TOOLTIPS,
-    LIST,
-    MESSAGE,
-    STATUS,
-    GROUPBOX,
+        BASE,
+        TYPOGRAPHY,
+        CARDS,
+        INPUT,
+        CHECKBOXES,
+        RADIO,
+        BUTTONS,
+        TABLE,
+        SCROLLBARS,
+        TAB,
+        LOG,
+        PROGRESS,
+        TOOLTIPS,
+        LIST,
+        MESSAGE,
+        STATUS,
+        GROUPBOX,
     ]
 )
 

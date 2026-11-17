@@ -1,4 +1,4 @@
-""""Status Bar" section of the styles_dark theme (SRP: one QSS section per module)."""
+""" "Status Bar" section of the styles_dark theme (SRP: one QSS section per module)."""
 
 STATUS = """/* ===== Status Bar ===== */
 QStatusBar {

@@ -80,7 +80,9 @@ def run_wait_and_extract_phase(
             log("🌍 국제선은 DOM 대기 실패 시에도 API 우선 추출을 시도합니다.")
         elif background_mode:
             log("백그라운드 모드에서는 수동 모드 전환 없이 종료합니다.")
-            scraper._search_metrics["background_failure_reason"] = "selector_wait_failed"
+            scraper._search_metrics["background_failure_reason"] = (
+                "selector_wait_failed"
+            )
             return []
 
     if is_domestic and normalized_return_date and found_data:
@@ -119,7 +121,9 @@ def run_wait_and_extract_phase(
         log("데이터가 충분히 로드되지 않았습니다.")
         if background_mode:
             return []
-        scraper._manual_reason = "international_api_failed" if not is_domestic else "domestic_api_failed"
+        scraper._manual_reason = (
+            "international_api_failed" if not is_domestic else "domestic_api_failed"
+        )
         _activate_manual_mode_or_raise(
             scraper,
             url=url,

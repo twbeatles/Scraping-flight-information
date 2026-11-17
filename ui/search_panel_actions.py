@@ -30,51 +30,69 @@ class SearchPanelActionsMixin(SearchPanelMixinBase):
     def _manage_preset(self, combo_widget: QComboBox | None = None) -> None:
         if not combo_widget:
             combo_widget = self.cb_dest
-            
+
         current_text = combo_widget.currentText()
-        
+
         menu = QMenu(self)
         add_action = menu.addAction("새로운 공항 추가 (Custom)")
         del_action = menu.addAction("선택된 공항 삭제 (Custom)")
-        
+
         action = menu.exec(combo_widget.mapToGlobal(combo_widget.rect().bottomRight()))
-        
+
         if action == add_action:
             # Default text: extract code if possible
             code = combo_widget.currentData() or ""
             if not code and " " in current_text:
-                code = current_text.split(' ')[0]
-                
-            code, ok = QInputDialog.getText(self, "공항 추가", "공항/도시 코드 (예: JFK):", text=code)
+                code = current_text.split(" ")[0]
+
+            code, ok = QInputDialog.getText(
+                self, "공항 추가", "공항/도시 코드 (예: JFK):", text=code
+            )
             if ok and code:
                 code = code.upper().strip()
                 if not config.validate_airport_code(code):
-                    QMessageBox.warning(self, "입력 오류", "공항/도시 코드는 3자리 영문이어야 합니다.")
+                    QMessageBox.warning(
+                        self, "입력 오류", "공항/도시 코드는 3자리 영문이어야 합니다."
+                    )
                     return
-                name, ok2 = QInputDialog.getText(self, "공항 추가", f"{code}의 한글 명칭:")
+                name, ok2 = QInputDialog.getText(
+                    self, "공항 추가", f"{code}의 한글 명칭:"
+                )
                 if ok2:
                     self.prefs.add_preset(code, name)
                     self._refresh_combos()
-                    QMessageBox.information(self, "추가 완료", f"{code} ({name}) 공항이 추가되었습니다.")
-                    
+                    QMessageBox.information(
+                        self, "추가 완료", f"{code} ({name}) 공항이 추가되었습니다."
+                    )
+
         elif action == del_action:
             code = combo_widget.currentData()
             if not code:
-                 QMessageBox.warning(self, "선택 없음", "삭제할 공항을 선택하세요.")
-                 return
+                QMessageBox.warning(self, "선택 없음", "삭제할 공항을 선택하세요.")
+                return
 
             if code in config.AIRPORTS:
-                QMessageBox.warning(self, "삭제 불가", "기본 제공 공항은 삭제할 수 없습니다.\n사용자가 추가한 공항만 삭제 가능합니다.")
+                QMessageBox.warning(
+                    self,
+                    "삭제 불가",
+                    "기본 제공 공항은 삭제할 수 없습니다.\n사용자가 추가한 공항만 삭제 가능합니다.",
+                )
             else:
-                ret = QMessageBox.question(self, "삭제 확인", f"정말 {code} 공항을 목록에서 삭제하시겠습니까?", 
-                                          QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+                ret = QMessageBox.question(
+                    self,
+                    "삭제 확인",
+                    f"정말 {code} 공항을 목록에서 삭제하시겠습니까?",
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                )
                 if ret == QMessageBox.StandardButton.Yes:
                     self.prefs.remove_preset(code)
                     self._refresh_combos()
 
     def _refresh_combos(self) -> None:
         """출발/도착 콤보박스 모두 갱신"""
-        is_domestic = bool(getattr(self, "rb_domestic", None) and self.rb_domestic.isChecked())
+        is_domestic = bool(
+            getattr(self, "rb_domestic", None) and self.rb_domestic.isChecked()
+        )
         origin_default = "GMP" if is_domestic else "ICN"
         dest_default = "CJU" if is_domestic else "NRT"
         populate_airport_combo(
@@ -127,18 +145,22 @@ class SearchPanelActionsMixin(SearchPanelMixinBase):
         ret = params["ret"]
         adults = params["adults"]
         cabin_class = params["cabin_class"]
-        
+
         # 입력 유효성 검사
         if not origin_code or not dest_code:
             QMessageBox.warning(self, "입력 오류", "출발지와 도착지를 선택하세요.")
             return
-        
+
         if not config.validate_airport_code(origin_code):
-            QMessageBox.warning(self, "입력 오류", "출발지 코드가 올바르지 않습니다.\n예: ICN, GMP, SEL")
+            QMessageBox.warning(
+                self, "입력 오류", "출발지 코드가 올바르지 않습니다.\n예: ICN, GMP, SEL"
+            )
             return
 
         if not config.validate_airport_code(dest_code):
-            QMessageBox.warning(self, "입력 오류", "도착지 코드가 올바르지 않습니다.\n예: NRT, HND, TYO")
+            QMessageBox.warning(
+                self, "입력 오류", "도착지 코드가 올바르지 않습니다.\n예: NRT, HND, TYO"
+            )
             return
 
         if self.rb_domestic.isChecked():
@@ -157,13 +179,13 @@ class SearchPanelActionsMixin(SearchPanelMixinBase):
         if origin_code == dest_code:
             QMessageBox.warning(self, "입력 오류", "출발지와 도착지가 같습니다.")
             return
-        
+
         # 날짜 유효성 검사
         today = QDate.currentDate()
         if dep_date < today:
             QMessageBox.warning(self, "날짜 오류", "출발일이 오늘보다 이전입니다.")
             return
-        
+
         if ret_date is not None and ret_date < dep_date:
             QMessageBox.warning(self, "날짜 오류", "오는 날이 가는 날보다 이전입니다.")
             return
@@ -187,7 +209,9 @@ class SearchPanelActionsMixin(SearchPanelMixinBase):
             )
             return
 
-        self.search_requested.emit(origin_code, dest_code, dep, ret, adults, cabin_class)
+        self.search_requested.emit(
+            origin_code, dest_code, dep, ret, adults, cabin_class
+        )
 
     def _on_force_refresh_search(self) -> None:
         self._force_refresh_requested = True
@@ -200,9 +224,10 @@ class SearchPanelActionsMixin(SearchPanelMixinBase):
         self._force_refresh_requested = False
         return requested
 
-
     def set_searching(self, searching: bool) -> None:
-        self.btn_search.setText(SEARCHING_BUTTON_TEXT if searching else SEARCH_BUTTON_TEXT)
+        self.btn_search.setText(
+            SEARCHING_BUTTON_TEXT if searching else SEARCH_BUTTON_TEXT
+        )
         self.btn_search.setEnabled(not searching)
         if hasattr(self, "btn_force_refresh"):
             self.btn_force_refresh.setEnabled(not searching)
@@ -210,11 +235,11 @@ class SearchPanelActionsMixin(SearchPanelMixinBase):
         self.cb_dest.setEnabled(not searching)
         if hasattr(self, "btn_swap"):
             self.btn_swap.setEnabled(not searching)
-    
+
     def _on_flight_type_changed(self) -> None:
         """국내선/국제선 전환시 공항 목록 업데이트"""
         is_domestic = self.rb_domestic.isChecked()
-        
+
         # 현재 선택 기억
         current_origin = self.cb_origin.currentData()
         current_dest = self.cb_dest.currentData()

@@ -16,7 +16,9 @@ if TYPE_CHECKING:
 logger = logging.getLogger("ScraperV2")
 
 
-def _extract_international_prices_from_dom(scraper: "PlaywrightScraper") -> List[FlightResult]:
+def _extract_international_prices_from_dom(
+    scraper: "PlaywrightScraper",
+) -> List[FlightResult]:
     if not scraper.page:
         return []
 
@@ -29,7 +31,9 @@ def _extract_international_prices_from_dom(scraper: "PlaywrightScraper") -> List
 
     try:
         for index in range(max_scrolls):
-            step_results = scraper.page.evaluate(ScraperScripts.get_international_prices_script())
+            step_results = scraper.page.evaluate(
+                ScraperScripts.get_international_prices_script()
+            )
             step_source = "international_primary"
             step_confidence = 0.9
 
@@ -74,14 +78,18 @@ def _extract_international_prices_from_dom(scraper: "PlaywrightScraper") -> List
             else:
                 stalled_iterations = 0
 
-            if (not scroll_state.get("advanced", False) and stalled_iterations >= 2) or stalled_iterations >= 4:
+            if (
+                not scroll_state.get("advanced", False) and stalled_iterations >= 2
+            ) or stalled_iterations >= 4:
                 logger.info("🧭 더 이상 새 콘텐츠가 로드되지 않습니다.")
                 break
     except Exception as exc:
         logger.error("Extraction error: %s", exc, exc_info=True)
 
     if not all_results_dict and scraper.page:
-        fallback_results = scraper.page.evaluate(ScraperScripts.get_international_prices_fallback_script())
+        fallback_results = scraper.page.evaluate(
+            ScraperScripts.get_international_prices_fallback_script()
+        )
         for item in fallback_results or []:
             item.setdefault("extraction_source", "international_fallback")
             item.setdefault("confidence", 0.6)

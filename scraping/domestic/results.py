@@ -33,7 +33,9 @@ def extract_domestic_flights_data(scraper: "PlaywrightScraper") -> list:
                 "api_fetched_pages": _coerce_int(metadata.get("fetched_pages")),
                 "api_page_cap": _coerce_int(metadata.get("page_cap")),
                 "api_pages_truncated": bool(metadata.get("pages_truncated")),
-                "api_total_pages_estimated": _coerce_int(metadata.get("total_pages_estimated")),
+                "api_total_pages_estimated": _coerce_int(
+                    metadata.get("total_pages_estimated")
+                ),
                 "api_item_count": len(items),
             }
         )
@@ -127,8 +129,12 @@ def extract_domestic_prices(scraper: "PlaywrightScraper") -> List[FlightResult]:
         results = build_domestic_results(
             extracted,
             source="Interpark (국내선)",
-            extraction_source="domestic_api" if any(item.get("flightNumber") for item in extracted) else "domestic_scroll",
-            confidence=0.9 if any(item.get("flightNumber") for item in extracted) else 0.75,
+            extraction_source="domestic_api"
+            if any(item.get("flightNumber") for item in extracted)
+            else "domestic_scroll",
+            confidence=0.9
+            if any(item.get("flightNumber") for item in extracted)
+            else 0.75,
         )
         logger.info("🇰🇷 국내선 추출 완료: %s개", len(results))
         return results

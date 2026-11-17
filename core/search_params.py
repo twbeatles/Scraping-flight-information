@@ -47,8 +47,12 @@ def normalize_search_params(params: Dict[str, Any] | None) -> Dict[str, Any]:
 
     origin = _extract_airport_code(raw.get("origin", ""))
     dest = _extract_airport_code(raw.get("dest", raw.get("destination", "")))
-    dep = normalize_search_date(raw.get("dep", raw.get("departure_date", raw.get("dep_date"))))
-    ret = normalize_search_date(raw.get("ret", raw.get("return_date", raw.get("ret_date"))))
+    dep = normalize_search_date(
+        raw.get("dep", raw.get("departure_date", raw.get("dep_date")))
+    )
+    ret = normalize_search_date(
+        raw.get("ret", raw.get("return_date", raw.get("ret_date")))
+    )
 
     try:
         adults = int(raw.get("adults", 1) or 1)
@@ -65,7 +69,9 @@ def normalize_search_params(params: Dict[str, Any] | None) -> Dict[str, Any]:
     except Exception:
         infant = 0
 
-    cabin_class = str(raw.get("cabin_class", raw.get("cabin", "ECONOMY")) or "ECONOMY").upper()
+    cabin_class = str(
+        raw.get("cabin_class", raw.get("cabin", "ECONOMY")) or "ECONOMY"
+    ).upper()
     if cabin_class not in VALID_CABIN_CLASSES:
         cabin_class = "ECONOMY"
 

@@ -49,6 +49,7 @@ def test_date_range_worker_closes_searcher_when_cancelled_after_init(monkeypatch
         assert all(instance.closed is True for instance in _FakeSearcher.instances)
     assert worker._active_searchers == set()
 
+
 def test_search_worker_cancel_before_run_does_not_search(monkeypatch):
     calls = {"search": 0, "close": 0}
 
@@ -74,6 +75,7 @@ def test_search_worker_cancel_before_run_does_not_search(monkeypatch):
 
     assert calls["search"] == 0
     assert calls["close"] >= 1
+
 
 def test_multi_search_worker_runs_with_parallelism(monkeypatch):
     lock = threading.Lock()
@@ -112,6 +114,7 @@ def test_multi_search_worker_runs_with_parallelism(monkeypatch):
 
     assert len(captured) == 4
     assert state["max_active"] >= 2
+
 
 def test_multi_search_worker_cancel_cancels_pending_futures(monkeypatch):
     state = {"started": 0}
@@ -162,13 +165,16 @@ def test_multi_search_worker_cancel_cancels_pending_futures(monkeypatch):
     assert state["started"] < len(worker.destinations)
     assert any(instance.closed for instance in _FakeSearcher.instances)
 
+
 def test_multi_search_worker_passes_cabin_class(monkeypatch):
     observed = []
     background_modes = []
 
     class _FakeSearcher:
         def search(self, *args, **kwargs):
-            observed.append(kwargs.get("cabin_class") or (args[5] if len(args) > 5 else None))
+            observed.append(
+                kwargs.get("cabin_class") or (args[5] if len(args) > 5 else None)
+            )
             background_modes.append(kwargs.get("background_mode"))
             return []
 
@@ -194,13 +200,16 @@ def test_multi_search_worker_passes_cabin_class(monkeypatch):
     assert set(observed) == {"BUSINESS"}
     assert set(background_modes) == {True}
 
+
 def test_date_range_worker_passes_cabin_class(monkeypatch):
     observed = []
     background_modes = []
 
     class _FakeSearcher:
         def search(self, *args, **kwargs):
-            observed.append(kwargs.get("cabin_class") or (args[5] if len(args) > 5 else None))
+            observed.append(
+                kwargs.get("cabin_class") or (args[5] if len(args) > 5 else None)
+            )
             background_modes.append(kwargs.get("background_mode"))
             return []
 
@@ -216,6 +225,7 @@ def test_date_range_worker_passes_cabin_class(monkeypatch):
     worker.run()
     assert observed == ["FIRST"]
     assert background_modes == [True]
+
 
 def test_date_range_worker_cancel_cancels_pending_futures(monkeypatch):
     state = {"started": 0}
@@ -261,13 +271,16 @@ def test_date_range_worker_cancel_cancels_pending_futures(monkeypatch):
     assert state["started"] < len(dates)
     assert any(instance.closed for instance in _FakeSearcher.instances)
 
+
 def test_alert_auto_check_worker_uses_alert_cabin_and_emits_hit(monkeypatch):
     class _Alert:
         def __init__(self):
             self.id = 1
             self.origin = "ICN"
             self.destination = "NRT"
-            self.departure_date = (datetime.now() + timedelta(days=7)).strftime("%Y%m%d")
+            self.departure_date = (datetime.now() + timedelta(days=7)).strftime(
+                "%Y%m%d"
+            )
             self.return_date = None
             self.target_price = 150000
             self.cabin_class = "BUSINESS"
@@ -284,7 +297,14 @@ def test_alert_auto_check_worker_uses_alert_cabin_and_emits_hit(monkeypatch):
             observed_adults.append(kwargs.get("adults"))
             background_modes.append(kwargs.get("background_mode"))
             cache_modes.append(kwargs.get("cache_mode"))
-            return [FlightResult(airline="A", price=120000, departure_time="10:00", arrival_time="12:00")]
+            return [
+                FlightResult(
+                    airline="A",
+                    price=120000,
+                    departure_time="10:00",
+                    arrival_time="12:00",
+                )
+            ]
 
         def close(self):
             return None
@@ -305,13 +325,16 @@ def test_alert_auto_check_worker_uses_alert_cabin_and_emits_hit(monkeypatch):
     assert cache_modes == ["alert"]
     assert len(hits) == 1
 
+
 def test_alert_auto_check_worker_emits_failure_signal(monkeypatch):
     class _Alert:
         def __init__(self):
             self.id = 9
             self.origin = "ICN"
             self.destination = "NRT"
-            self.departure_date = (datetime.now() + timedelta(days=7)).strftime("%Y%m%d")
+            self.departure_date = (datetime.now() + timedelta(days=7)).strftime(
+                "%Y%m%d"
+            )
             self.return_date = None
             self.target_price = 150000
             self.cabin_class = "ECONOMY"
@@ -341,13 +364,16 @@ def test_alert_auto_check_worker_emits_failure_signal(monkeypatch):
     assert failures[0][0] == 9
     assert failures[0][1] == "ICN"
 
+
 def test_alert_auto_check_worker_emits_no_result_signal(monkeypatch):
     class _Alert:
         def __init__(self):
             self.id = 10
             self.origin = "ICN"
             self.destination = "NRT"
-            self.departure_date = (datetime.now() + timedelta(days=7)).strftime("%Y%m%d")
+            self.departure_date = (datetime.now() + timedelta(days=7)).strftime(
+                "%Y%m%d"
+            )
             self.return_date = None
             self.target_price = 150000
             self.cabin_class = "ECONOMY"
@@ -375,6 +401,7 @@ def test_alert_auto_check_worker_emits_no_result_signal(monkeypatch):
     assert checked == []
     assert no_results == [(10, "ICN", "NRT")]
 
+
 def test_alert_auto_check_worker_cancel_closes_active_searcher():
     class _FakeSearcher:
         def __init__(self):
@@ -388,6 +415,7 @@ def test_alert_auto_check_worker_cancel_closes_active_searcher():
     worker._set_active_searcher(fake)
     worker.cancel()
     assert fake.closed is True
+
 
 def test_parallel_searcher_smoke_runs_without_nameerror(monkeypatch):
     class _FakeScraper:
@@ -414,4 +442,3 @@ def test_parallel_searcher_smoke_runs_without_nameerror(monkeypatch):
     )
 
     assert result == {"NRT": []}
-

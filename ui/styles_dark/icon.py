@@ -1,4 +1,4 @@
-""""Icon Button (Modern Circle-ish)" section of the styles_dark theme (SRP: one QSS section per module)."""
+""" "Icon Button (Modern Circle-ish)" section of the styles_dark theme (SRP: one QSS section per module)."""
 
 ICON = """/* ===== Icon Button (Modern Circle-ish) ===== */
 QPushButton#icon_btn {

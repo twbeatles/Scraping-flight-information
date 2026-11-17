@@ -1,4 +1,4 @@
-""""Checkboxes" section of the styles_light theme (SRP: one QSS section per module)."""
+""" "Checkboxes" section of the styles_light theme (SRP: one QSS section per module)."""
 
 CHECKBOXES = """/* ===== Checkboxes ===== */
 QCheckBox {

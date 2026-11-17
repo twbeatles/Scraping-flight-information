@@ -1,4 +1,4 @@
-""""Typography" section of the styles_dark theme (SRP: one QSS section per module)."""
+""" "Typography" section of the styles_dark theme (SRP: one QSS section per module)."""
 
 TYPOGRAPHY = """/* ===== Typography ===== */
 QLabel#title {

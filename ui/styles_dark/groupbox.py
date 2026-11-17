@@ -1,4 +1,4 @@
-""""GroupBox (Enhanced Sections)" section of the styles_dark theme (SRP: one QSS section per module)."""
+""" "GroupBox (Enhanced Sections)" section of the styles_dark theme (SRP: one QSS section per module)."""
 
 GROUPBOX = """/* ===== GroupBox (Enhanced Sections) ===== */
 QGroupBox {

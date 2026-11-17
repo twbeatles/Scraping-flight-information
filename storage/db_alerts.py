@@ -37,22 +37,26 @@ class AlertsMixin:
         )
         with self._get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute("""
+            cursor.execute(
+                """
                 INSERT INTO price_alerts 
                 (origin, destination, departure_date, return_date, target_price, cabin_class, adults, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                normalized_params.get("origin", ""),
-                normalized_params.get("dest", ""),
-                normalized_params.get("dep", ""),
-                normalized_params.get("ret"),
-                target_price,
-                normalized_params.get("cabin_class", "ECONOMY"),
-                normalized_params.get("adults", 1),
-                datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            ))
+            """,
+                (
+                    normalized_params.get("origin", ""),
+                    normalized_params.get("dest", ""),
+                    normalized_params.get("dep", ""),
+                    normalized_params.get("ret"),
+                    target_price,
+                    normalized_params.get("cabin_class", "ECONOMY"),
+                    normalized_params.get("adults", 1),
+                    datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                ),
+            )
             conn.commit()
             return cursor.lastrowid
+
     def get_active_alerts(self: Any) -> List[PriceAlert]:
         """활성화된 가격 알림 조회"""
         with self._get_connection() as conn:
@@ -65,6 +69,7 @@ class AlertsMixin:
             """)
             rows = cursor.fetchall()
             return [PriceAlert(**dict(row)) for row in rows]
+
     def get_all_alerts(self: Any) -> List[PriceAlert]:
         """모든 가격 알림 조회"""
         with self._get_connection() as conn:
@@ -83,7 +88,10 @@ class AlertsMixin:
         latest_checked = max((str(alert.last_checked) for alert in checked), default="")
         latest_error = ""
         if failed:
-            failed.sort(key=lambda alert: str(alert.last_checked or alert.created_at or ""), reverse=True)
+            failed.sort(
+                key=lambda alert: str(alert.last_checked or alert.created_at or ""),
+                reverse=True,
+            )
             latest = failed[0]
             latest_error = f"{latest.origin}->{latest.destination}: {latest.last_error}"
         return {
@@ -123,17 +131,22 @@ class AlertsMixin:
                 )
             conn.commit()
             return cursor.rowcount > 0
+
     def mark_alert_triggered(self: Any, alert_id: int) -> bool:
         """알림 발동 상태로 표시"""
         with self._get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute("""
+            cursor.execute(
+                """
                 UPDATE price_alerts 
                 SET triggered = 1, is_active = 0, last_error = ''
                 WHERE id = ?
-            """, (alert_id,))
+            """,
+                (alert_id,),
+            )
             conn.commit()
             return cursor.rowcount > 0
+
     def delete_alert(self: Any, alert_id: int) -> bool:
         """가격 알림 삭제"""
         with self._get_connection() as conn:
@@ -141,18 +154,21 @@ class AlertsMixin:
             cursor.execute("DELETE FROM price_alerts WHERE id = ?", (alert_id,))
             conn.commit()
             return cursor.rowcount > 0
+
     def toggle_alert_active(self: Any, alert_id: int, is_active: bool) -> bool:
         """가격 알림 활성화/비활성화"""
         with self._get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute("""
+            cursor.execute(
+                """
                 UPDATE price_alerts SET is_active = ? WHERE id = ?
-            """, (1 if is_active else 0, alert_id))
+            """,
+                (1 if is_active else 0, alert_id),
+            )
             conn.commit()
             return cursor.rowcount > 0
 
     # ===== 마지막 검색 결과 저장/복원 =====
 
+
 __all__ = ["AlertsMixin"]
-
-

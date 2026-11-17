@@ -1,4 +1,4 @@
-""""Cards (Enhanced Glassmorphism with Shadow)" section of the styles_dark theme (SRP: one QSS section per module)."""
+""" "Cards (Enhanced Glassmorphism with Shadow)" section of the styles_dark theme (SRP: one QSS section per module)."""
 
 CARDS = """/* ===== Cards (Enhanced Glassmorphism with Shadow) ===== */
 QFrame#card {

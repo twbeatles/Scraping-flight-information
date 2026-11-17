@@ -61,7 +61,9 @@ def _record_domestic_api_failure(
     adapter = get_interpark_adapter()
     meta = get_api_meta(payload) if isinstance(payload, dict) else {}
     metrics["api_failure_reason"] = reason
-    metrics["api_failure_payload_keys"] = list(payload.keys())[:20] if isinstance(payload, dict) else []
+    metrics["api_failure_payload_keys"] = (
+        list(payload.keys())[:20] if isinstance(payload, dict) else []
+    )
     if isinstance(payload, dict):
         code = payload.get(adapter.error_code_field)
         if code:

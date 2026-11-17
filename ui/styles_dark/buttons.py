@@ -1,4 +1,4 @@
-""""Buttons (Premium Gradient + Glow)" section of the styles_dark theme (SRP: one QSS section per module)."""
+""" "Buttons (Premium Gradient + Glow)" section of the styles_dark theme (SRP: one QSS section per module)."""
 
 BUTTONS = """/* ===== Buttons (Premium Gradient + Glow) ===== */
 QPushButton {

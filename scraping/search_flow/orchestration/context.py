@@ -34,7 +34,8 @@ def classify_route(origin: str, destination: str) -> tuple[str, str, bool]:
     )
     dest_domestic = (
         destination_upper in domestic_airports
-        or config.CITY_CODES_MAP.get(destination_upper, destination_upper) in domestic_airports
+        or config.CITY_CODES_MAP.get(destination_upper, destination_upper)
+        in domestic_airports
     )
     return origin_upper, destination_upper, bool(origin_domestic and dest_domestic)
 
@@ -70,7 +71,9 @@ def prepare_search(
 ) -> tuple[PreparedSearch, Dict[str, Any]]:
     origin_upper, destination_upper, is_domestic = classify_route(origin, destination)
     cabin = normalize_cabin(cabin_class)
-    normalized_departure, normalized_return = normalize_dates(departure_date, return_date)
+    normalized_departure, normalized_return = normalize_dates(
+        departure_date, return_date
+    )
     prepared = PreparedSearch(
         origin_upper=origin_upper,
         destination_upper=destination_upper,

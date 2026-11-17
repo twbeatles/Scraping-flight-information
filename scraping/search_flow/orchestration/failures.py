@@ -50,13 +50,17 @@ def handle_network_error(
     scraper.manual_mode = False
     if attempt_idx + 1 < max_attempts:
         delay = scraper_config.RETRY_DELAY_SECONDS * (2**attempt_idx)
-        log(f"🔁 네트워크 오류로 재시도합니다... ({attempt_no}/{max_attempts}, {delay}s 대기)")
+        log(
+            f"🔁 네트워크 오류로 재시도합니다... ({attempt_no}/{max_attempts}, {delay}s 대기)"
+        )
         time_module.sleep(delay)
         return True
     return False
 
 
-def handle_search_cancelled(scraper: "PlaywrightScraper", log: Callable[[str], None]) -> None:
+def handle_search_cancelled(
+    scraper: "PlaywrightScraper", log: Callable[[str], None]
+) -> None:
     log("검색이 취소되었습니다.")
     scraper.manual_mode = False
     scraper._search_metrics["cancelled"] = True
@@ -125,4 +129,3 @@ def handle_unexpected_error(
             auto_headless=auto_headless,
             message="오류 복구 중 수동 모드 전환에 실패했습니다.",
         )
-

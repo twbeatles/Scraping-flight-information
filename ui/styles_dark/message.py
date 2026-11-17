@@ -1,4 +1,4 @@
-""""Message Boxes" section of the styles_dark theme (SRP: one QSS section per module)."""
+""" "Message Boxes" section of the styles_dark theme (SRP: one QSS section per module)."""
 
 MESSAGE = """/* ===== Message Boxes ===== */
 QMessageBox {

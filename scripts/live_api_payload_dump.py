@@ -98,7 +98,9 @@ def dump_route(origin: str, dest: str, *, is_domestic: bool) -> dict:
             )
         else:
             for _ in range(20):
-                status = page_fetch_json(scraper, adapter.build_international_status_url(key))
+                status = page_fetch_json(
+                    scraper, adapter.build_international_status_url(key)
+                )
                 out["status"] = str(status.get("status") or "")
                 if out["status"].upper() == "COMPLETE":
                     break
@@ -107,17 +109,28 @@ def dump_route(origin: str, dest: str, *, is_domestic: bool) -> dict:
                 scraper,
                 adapter.build_international_result_url(key),
                 method="POST",
-                body=adapter.international_result_request_body(page_number=1, page_size=5),
+                body=adapter.international_result_request_body(
+                    page_number=1, page_size=5
+                ),
             )
 
-        clean = {k: v for k, v in (payload or {}).items() if not str(k).startswith("__")}
+        clean = {
+            k: v for k, v in (payload or {}).items() if not str(k).startswith("__")
+        }
         out["top_keys"] = list(clean.keys())
         out["page"] = clean.get("page")
         out["filter"] = _typeish(clean.get("filter"))
         out["sort"] = _typeish(clean.get("sort"))
         if "tripType" in clean:
             out["tripType"] = clean.get("tripType")
-        for bucket in ("items", "bestItems", "bestFares", "contents", "airlines", "locations"):
+        for bucket in (
+            "items",
+            "bestItems",
+            "bestFares",
+            "contents",
+            "airlines",
+            "locations",
+        ):
             value = clean.get(bucket)
             if not isinstance(value, list):
                 continue

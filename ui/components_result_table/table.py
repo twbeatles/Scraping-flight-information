@@ -149,7 +149,9 @@ class ResultTable(QTableWidget):
             self.setItem(
                 i,
                 COL_PRICE,
-                build_price_item(flight, eff_price, min_price, price_range, self._palette),
+                build_price_item(
+                    flight, eff_price, min_price, price_range, self._palette
+                ),
             )
 
             # Outbound
@@ -163,7 +165,7 @@ class ResultTable(QTableWidget):
             self.setItem(i, COL_STOPS, build_stops_item(flight.stops, self._palette))
 
             # Inbound
-            if hasattr(flight, 'is_round_trip') and flight.is_round_trip:
+            if hasattr(flight, "is_round_trip") and flight.is_round_trip:
                 self._set_time_item(i, COL_RET_DEP, flight.return_departure_time)
                 ret_arr = format_arrival_text(
                     flight.return_arrival_time,
@@ -171,7 +173,9 @@ class ResultTable(QTableWidget):
                 )
                 self._set_time_item(i, COL_RET_ARR, ret_arr)
                 self.setItem(
-                    i, COL_RET_STOPS, build_stops_item(flight.return_stops, self._palette)
+                    i,
+                    COL_RET_STOPS,
+                    build_stops_item(flight.return_stops, self._palette),
                 )
             else:
                 self.setItem(i, COL_RET_DEP, build_empty_item())

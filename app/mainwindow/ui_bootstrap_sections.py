@@ -242,7 +242,9 @@ def add_results_section(window: Any, main_layout: QVBoxLayout) -> None:
     main_layout.addWidget(result_header)
 
     # 조회 조건 · 표시/전체 건수 · 최저가 · 누락 경고를 표 바로 위에 보여준다
-    window.result_summary_label = QLabel("검색을 실행하면 결과 요약이 여기에 표시됩니다.")
+    window.result_summary_label = QLabel(
+        "검색을 실행하면 결과 요약이 여기에 표시됩니다."
+    )
     window.result_summary_label.setObjectName("subtitle")
     window.result_summary_label.setWordWrap(True)
     window.result_summary_label.setToolTip(
@@ -295,7 +297,9 @@ def add_manual_mode_section(window: Any, main_layout: QVBoxLayout) -> None:
     main_layout.addWidget(window.manual_frame)
 
 
-def finalize_window_layout(window: Any, scroll: QScrollArea, container: QWidget) -> None:
+def finalize_window_layout(
+    window: Any, scroll: QScrollArea, container: QWidget
+) -> None:
     scroll.setWidget(container)
     window.setCentralWidget(scroll)
 

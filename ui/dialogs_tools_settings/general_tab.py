@@ -87,7 +87,9 @@ def build_general_tab(dialog: Any) -> QWidget:
     ga_layout.addLayout(row_alert)
     dialog.chk_alert_hit_modal = QCheckBox("알림 발동 시 모달 표시")
     dialog.chk_alert_hit_modal.setChecked(bool(auto_cfg.get("hit_modal_enabled", True)))
-    dialog.chk_alert_hit_modal.setToolTip("끄면 로그/목록 상태만 갱신하고 팝업을 띄우지 않습니다.")
+    dialog.chk_alert_hit_modal.setToolTip(
+        "끄면 로그/목록 상태만 갱신하고 팝업을 띄우지 않습니다."
+    )
     ga_layout.addWidget(dialog.chk_alert_hit_modal)
     layout.addWidget(grp_alert)
 

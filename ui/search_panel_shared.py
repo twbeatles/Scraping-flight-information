@@ -35,6 +35,7 @@ class SearchPanelPrefs(Protocol):
 
 
 if TYPE_CHECKING:
+
     class SearchPanelType(QFrame):
         prefs: SearchPanelPrefs
         search_requested: Any
@@ -81,10 +82,13 @@ if TYPE_CHECKING:
         def get_search_params(
             self, *, include_timestamp: bool = False, timestamp: str | None = None
         ) -> dict[str, Any]: ...
-        def apply_search_params(self, params: dict[str, Any] | None) -> dict[str, Any]: ...
+        def apply_search_params(
+            self, params: dict[str, Any] | None
+        ) -> dict[str, Any]: ...
         def save_settings(self) -> None: ...
         def restore_settings(self) -> None: ...
 else:
+
     class SearchPanelType(QFrame):
         pass
 

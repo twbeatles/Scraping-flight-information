@@ -1,4 +1,4 @@
-""""Enhanced Progress States" section of the styles_dark theme (SRP: one QSS section per module)."""
+""" "Enhanced Progress States" section of the styles_dark theme (SRP: one QSS section per module)."""
 
 ENHANCED = """/* ===== Enhanced Progress States ===== */
 QProgressBar#progress_success {

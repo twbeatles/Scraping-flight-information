@@ -28,7 +28,11 @@ def extract_search_key_from_url(
 
     for trip_kind, prefix, path in (
         ("domestic", config.domestic_key_prefix, config.domestic_search_api_path),
-        ("international", config.international_key_prefix, config.international_search_api_path),
+        (
+            "international",
+            config.international_key_prefix,
+            config.international_search_api_path,
+        ),
     ):
         if prefix in text:
             start = text.index(prefix)
@@ -82,7 +86,11 @@ def find_search_keys_from_performance(
         return []
 
     adapter = get_interpark_adapter()
-    prefix = adapter.domestic_key_prefix if trip_kind == "domestic" else adapter.international_key_prefix
+    prefix = (
+        adapter.domestic_key_prefix
+        if trip_kind == "domestic"
+        else adapter.international_key_prefix
+    )
     pattern = (
         adapter.domestic_search_api_path
         if trip_kind == "domestic"
@@ -198,7 +206,9 @@ def _normalize_exclude_keys(exclude_keys: Iterable[str] | None) -> Set[str]:
     return {str(item).strip() for item in exclude_keys if str(item or "").strip()}
 
 
-def _record_key_wait(scraper: "PlaywrightScraper", *, trip_kind: str, source: str) -> None:
+def _record_key_wait(
+    scraper: "PlaywrightScraper", *, trip_kind: str, source: str
+) -> None:
     metrics = getattr(scraper, "_search_metrics", None)
     if not isinstance(metrics, dict):
         return

@@ -34,6 +34,6 @@ def refresh_presets(dialog: Any) -> None:
 def delete_selected_preset(dialog: Any) -> None:
     item = dialog.list_presets.currentItem()
     if item:
-        code = item.text().split(' - ')[0]
+        code = item.text().split(" - ")[0]
         dialog.prefs.remove_preset(code)
         refresh_presets(dialog)

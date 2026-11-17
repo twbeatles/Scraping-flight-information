@@ -22,9 +22,35 @@ def test_price_alert_matching_respects_return_date(monkeypatch):
             self.updated = []
             self.triggered = []
             self.alerts = [
-                PriceAlert(1, "ICN", "NRT", "20260301", "20260305", 300000, 1, None, None, 0, "now"),
-                PriceAlert(2, "ICN", "NRT", "20260301", "20260306", 300000, 1, None, None, 0, "now"),
-                PriceAlert(3, "ICN", "NRT", "20260301", None, 300000, 1, None, None, 0, "now"),
+                PriceAlert(
+                    1,
+                    "ICN",
+                    "NRT",
+                    "20260301",
+                    "20260305",
+                    300000,
+                    1,
+                    None,
+                    None,
+                    0,
+                    "now",
+                ),
+                PriceAlert(
+                    2,
+                    "ICN",
+                    "NRT",
+                    "20260301",
+                    "20260306",
+                    300000,
+                    1,
+                    None,
+                    None,
+                    0,
+                    "now",
+                ),
+                PriceAlert(
+                    3, "ICN", "NRT", "20260301", None, 300000, 1, None, None, 0, "now"
+                ),
             ]
 
         def get_active_alerts(self):
@@ -50,9 +76,17 @@ def test_price_alert_matching_respects_return_date(monkeypatch):
             }
 
     ctx = _DummyContext()
-    results = [FlightResult(airline="Test", price=250000, departure_time="10:00", arrival_time="12:00")]
+    results = [
+        FlightResult(
+            airline="Test", price=250000, departure_time="10:00", arrival_time="12:00"
+        )
+    ]
 
-    monkeypatch.setattr(QMessageBox, "information", lambda *args, **kwargs: QMessageBox.StandardButton.Ok)
+    monkeypatch.setattr(
+        QMessageBox,
+        "information",
+        lambda *args, **kwargs: QMessageBox.StandardButton.Ok,
+    )
 
     MainWindow._check_price_alerts(ctx, results)
 
@@ -61,14 +95,41 @@ def test_price_alert_matching_respects_return_date(monkeypatch):
     assert 2 not in ctx.db.triggered
     assert all(alert_id != 2 for alert_id, _ in ctx.db.updated)
 
+
 def test_price_alert_matching_requires_adults(monkeypatch):
     class _DummyDB:
         def __init__(self):
             self.updated = []
             self.triggered = []
             self.alerts = [
-                PriceAlert(1, "ICN", "NRT", "20260301", "20260305", 300000, 1, None, None, 0, "now", adults=1),
-                PriceAlert(2, "ICN", "NRT", "20260301", "20260305", 300000, 1, None, None, 0, "now", adults=2),
+                PriceAlert(
+                    1,
+                    "ICN",
+                    "NRT",
+                    "20260301",
+                    "20260305",
+                    300000,
+                    1,
+                    None,
+                    None,
+                    0,
+                    "now",
+                    adults=1,
+                ),
+                PriceAlert(
+                    2,
+                    "ICN",
+                    "NRT",
+                    "20260301",
+                    "20260305",
+                    300000,
+                    1,
+                    None,
+                    None,
+                    0,
+                    "now",
+                    adults=2,
+                ),
             ]
 
         def get_active_alerts(self):
@@ -96,14 +157,23 @@ def test_price_alert_matching_requires_adults(monkeypatch):
             }
 
     ctx = _DummyContext()
-    results = [FlightResult(airline="Test", price=250000, departure_time="10:00", arrival_time="12:00")]
+    results = [
+        FlightResult(
+            airline="Test", price=250000, departure_time="10:00", arrival_time="12:00"
+        )
+    ]
 
-    monkeypatch.setattr(QMessageBox, "information", lambda *args, **kwargs: QMessageBox.StandardButton.Ok)
+    monkeypatch.setattr(
+        QMessageBox,
+        "information",
+        lambda *args, **kwargs: QMessageBox.StandardButton.Ok,
+    )
 
     MainWindow._check_price_alerts(ctx, results)
 
     assert ctx.db.triggered == [2]
     assert ctx.db.updated == [(2, 250000)]
+
 
 def test_auto_alert_db_read_failure_is_logged_without_worker():
     class _FailingDb:
@@ -132,6 +202,7 @@ def test_auto_alert_db_read_failure_is_logged_without_worker():
     assert any("DB 조회 실패" in log for log in ctx.log_viewer.logs)
     assert ctx.events[0]["error_code"] == "AUTO_ALERT_DB_READ_FAILED"
 
+
 def test_auto_alert_failure_logs_and_stores_error():
     class _DummyDB:
         def __init__(self):
@@ -152,6 +223,7 @@ def test_auto_alert_failure_logs_and_stores_error():
     assert ctx.db.update_calls == [(7, None, "boom")]
     assert any("자동 알림 점검 실패" in log for log in ctx.log_viewer.logs)
 
+
 def test_auto_alert_no_result_stores_no_result_status():
     class _DummyDB:
         def __init__(self):
@@ -171,6 +243,7 @@ def test_auto_alert_no_result_stores_no_result_status():
 
     assert ctx.db.update_calls == [(8, None, "NO_RESULT: 검색 결과 없음")]
     assert any("결과 없음" in log for log in ctx.log_viewer.logs)
+
 
 def test_main_csv_export_uses_shared_benefit_columns(tmp_path, monkeypatch):
     class _DummyContext:
@@ -207,6 +280,7 @@ def test_main_csv_export_uses_shared_benefit_columns(tmp_path, monkeypatch):
     assert "혜택 정보" in content
     assert "38930" in content
 
+
 def test_export_helper_contains_benefit_and_split_price_fields():
     flight = FlightResult(
         airline="제주항공",
@@ -230,9 +304,10 @@ def test_export_helper_contains_benefit_and_split_price_fields():
     assert data["가는편 가격"] == 40000
     assert data["오는편 가격"] == 60000
 
+
 def test_export_rows_neutralize_formula_like_text():
     flight = FlightResult(
-        airline="=HYPERLINK(\"http://example.test\")",
+        airline='=HYPERLINK("http://example.test")',
         return_airline="+SUM(1,1)",
         price=100000,
         benefit_label="@cmd",
@@ -248,6 +323,7 @@ def test_export_rows_neutralize_formula_like_text():
     assert row[4].startswith("'@")
     assert row[11].startswith("'-")
     assert row[2] == 100000
+
 
 def test_csv_and_xlsx_exports_neutralize_formula_like_text(tmp_path):
     import openpyxl
@@ -277,4 +353,3 @@ def test_csv_and_xlsx_exports_neutralize_formula_like_text(tmp_path):
     assert worksheet["A2"].value == "'=cmd"
     assert worksheet["E2"].value == "'+promo"
     assert worksheet["L2"].value == "'@source"
-

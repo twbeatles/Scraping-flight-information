@@ -15,6 +15,7 @@ class _PlaywrightPageStubMixin:
     def on(self, _event, _handler):
         return None
 
+
 def test_enter_manual_mode_reinitializes_when_session_missing(monkeypatch):
     scraper = PlaywrightScraper()
     scraper.page = None
@@ -37,7 +38,9 @@ def test_enter_manual_mode_reinitializes_when_session_missing(monkeypatch):
         cast(Any, scraper).browser = object()
 
     monkeypatch.setattr(scraper, "_init_browser", _fake_init_browser)
-    monkeypatch.setattr(scraper, "_wait_for_results", lambda *args, **kwargs: {"found": True})
+    monkeypatch.setattr(
+        scraper, "_wait_for_results", lambda *args, **kwargs: {"found": True}
+    )
     monkeypatch.setattr(scraper, "close", lambda: None)
 
     entered = scraper._enter_manual_mode(
@@ -52,6 +55,7 @@ def test_enter_manual_mode_reinitializes_when_session_missing(monkeypatch):
     assert scraper.manual_mode is True
     assert calls["init"] == 1
     assert calls["goto"] == 1
+
 
 def test_flight_searcher_uses_cache_for_same_query(monkeypatch):
     monkeypatch.setattr(scraper_config, "ENABLE_SEARCH_CACHE", True)
@@ -69,7 +73,14 @@ def test_flight_searcher_uses_cache_for_same_query(monkeypatch):
 
         def search(self, *args, **kwargs):
             self.calls += 1
-            return [FlightResult(airline="CacheAir", price=150000, departure_time="10:00", arrival_time="12:00")]
+            return [
+                FlightResult(
+                    airline="CacheAir",
+                    price=150000,
+                    departure_time="10:00",
+                    arrival_time="12:00",
+                )
+            ]
 
         def extract_manual(self):
             return []
@@ -85,14 +96,19 @@ def test_flight_searcher_uses_cache_for_same_query(monkeypatch):
     searcher.source = fake_source
     dep = (datetime.now() + timedelta(days=7)).strftime("%Y%m%d")
 
-    first = searcher.search("ICN", "NRT", dep, None, 1, "ECONOMY", max_results=20, progress_callback=None)
-    second = searcher.search("ICN", "NRT", dep, None, 1, "ECONOMY", max_results=20, progress_callback=None)
+    first = searcher.search(
+        "ICN", "NRT", dep, None, 1, "ECONOMY", max_results=20, progress_callback=None
+    )
+    second = searcher.search(
+        "ICN", "NRT", dep, None, 1, "ECONOMY", max_results=20, progress_callback=None
+    )
 
     assert first and second
     assert fake_source.calls == 1
     assert second[0].price == first[0].price
 
     FlightSearcher.clear_cache()
+
 
 def test_flight_searcher_cache_expires_after_ttl(monkeypatch):
     monkeypatch.setattr(scraper_config, "ENABLE_SEARCH_CACHE", True)
@@ -134,19 +150,24 @@ def test_flight_searcher_cache_expires_after_ttl(monkeypatch):
     searcher.source = fake_source
     dep = (datetime.now() + timedelta(days=8)).strftime("%Y%m%d")
 
-    first = searcher.search("ICN", "NRT", dep, None, 1, "ECONOMY", max_results=20, progress_callback=None)
+    first = searcher.search(
+        "ICN", "NRT", dep, None, 1, "ECONOMY", max_results=20, progress_callback=None
+    )
 
     with FlightSearcher._cache_lock:
         for key, (saved_at, payload) in list(FlightSearcher._search_cache.items()):
             FlightSearcher._search_cache[key] = (saved_at - 5, payload)
 
-    second = searcher.search("ICN", "NRT", dep, None, 1, "ECONOMY", max_results=20, progress_callback=None)
+    second = searcher.search(
+        "ICN", "NRT", dep, None, 1, "ECONOMY", max_results=20, progress_callback=None
+    )
 
     assert first and second
     assert fake_source.calls == 2
     assert second[0].price != first[0].price
 
     FlightSearcher.clear_cache()
+
 
 def test_search_worker_passes_force_refresh(monkeypatch):
     calls = {"force_refresh": None}
@@ -164,10 +185,13 @@ def test_search_worker_passes_force_refresh(monkeypatch):
 
     monkeypatch.setattr("ui.workers.FlightSearcher", _FakeSearcher)
 
-    worker = SearchWorker("ICN", "NRT", "20260301", None, 1, max_results=10, force_refresh=True)
+    worker = SearchWorker(
+        "ICN", "NRT", "20260301", None, 1, max_results=10, force_refresh=True
+    )
     worker.run()
 
     assert calls["force_refresh"] is True
+
 
 def test_search_worker_emits_error_on_manual_mode_activation_failure(monkeypatch):
     class _FakeSearcher:
@@ -189,6 +213,7 @@ def test_search_worker_emits_error_on_manual_mode_activation_failure(monkeypatch
 
     assert errors
     assert "manual activation failed" in errors[0]
+
 
 def test_playwright_search_retries_on_network_error(monkeypatch):
     class _FakePage(_PlaywrightPageStubMixin):
@@ -217,19 +242,30 @@ def test_playwright_search_retries_on_network_error(monkeypatch):
         cast(Any, scraper).context = _FakeContext(page)
 
     monkeypatch.setattr(scraper, "_init_browser", _fake_init_browser)
-    monkeypatch.setattr(scraper, "_wait_for_results", lambda *_args, **_kwargs: {"found": True, "selector": "li[data-index]"})
+    monkeypatch.setattr(
+        scraper,
+        "_wait_for_results",
+        lambda *_args, **_kwargs: {"found": True, "selector": "li[data-index]"},
+    )
     monkeypatch.setattr(
         scraper,
         "_extract_prices",
-        lambda: [FlightResult(airline="A", price=100000, departure_time="10:00", arrival_time="12:00")],
+        lambda: [
+            FlightResult(
+                airline="A", price=100000, departure_time="10:00", arrival_time="12:00"
+            )
+        ],
     )
     monkeypatch.setattr(scraper, "close", lambda: None)
     monkeypatch.setattr("scraper_v2.time.sleep", lambda *_args, **_kwargs: None)
 
-    results = scraper.search("ICN", "NRT", "20260301", None, adults=1, cabin_class="ECONOMY", max_results=10)
+    results = scraper.search(
+        "ICN", "NRT", "20260301", None, adults=1, cabin_class="ECONOMY", max_results=10
+    )
 
     assert len(results) == 1
     assert page.calls == 2
+
 
 def test_playwright_search_closes_between_network_retries(monkeypatch):
     class _FakePage(_PlaywrightPageStubMixin):
@@ -267,20 +303,31 @@ def test_playwright_search_closes_between_network_retries(monkeypatch):
         scraper.manual_mode = False
 
     monkeypatch.setattr(scraper, "_init_browser", _fake_init_browser)
-    monkeypatch.setattr(scraper, "_wait_for_results", lambda *_args, **_kwargs: {"found": True, "selector": "li[data-index]"})
+    monkeypatch.setattr(
+        scraper,
+        "_wait_for_results",
+        lambda *_args, **_kwargs: {"found": True, "selector": "li[data-index]"},
+    )
     monkeypatch.setattr(
         scraper,
         "_extract_prices",
-        lambda: [FlightResult(airline="A", price=100000, departure_time="10:00", arrival_time="12:00")],
+        lambda: [
+            FlightResult(
+                airline="A", price=100000, departure_time="10:00", arrival_time="12:00"
+            )
+        ],
     )
     monkeypatch.setattr(scraper, "close", _fake_close)
     monkeypatch.setattr("scraper_v2.time.sleep", lambda *_args, **_kwargs: None)
 
-    results = scraper.search("ICN", "NRT", "20260301", None, adults=1, cabin_class="ECONOMY", max_results=10)
+    results = scraper.search(
+        "ICN", "NRT", "20260301", None, adults=1, cabin_class="ECONOMY", max_results=10
+    )
 
     assert len(results) == 1
     assert page.calls == 2
     assert close_calls["count"] >= 2
+
 
 def test_playwright_background_mode_disables_manual_fallback(monkeypatch):
     class _FakePage:
@@ -303,7 +350,11 @@ def test_playwright_background_mode_disables_manual_fallback(monkeypatch):
         cast(Any, scraper).context = _FakeContext()
 
     monkeypatch.setattr(scraper, "_init_browser", _fake_init_browser)
-    monkeypatch.setattr(scraper, "_wait_for_results", lambda *_args, **_kwargs: {"found": False, "selector": ""})
+    monkeypatch.setattr(
+        scraper,
+        "_wait_for_results",
+        lambda *_args, **_kwargs: {"found": False, "selector": ""},
+    )
     monkeypatch.setattr(scraper, "close", lambda: None)
 
     results = scraper.search(
@@ -319,4 +370,3 @@ def test_playwright_background_mode_disables_manual_fallback(monkeypatch):
 
     assert results == []
     assert scraper.manual_mode is False
-

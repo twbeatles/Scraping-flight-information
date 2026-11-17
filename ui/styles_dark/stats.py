@@ -1,4 +1,4 @@
-""""Stats Card" section of the styles_dark theme (SRP: one QSS section per module)."""
+""" "Stats Card" section of the styles_dark theme (SRP: one QSS section per module)."""
 
 STATS = """/* ===== Stats Card ===== */
 QFrame#stats_card {

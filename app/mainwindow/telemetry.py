@@ -28,6 +28,3 @@ class TelemetryMixin:
             )
         except Exception as e:
             logger.debug(f"Telemetry logging failed: {e}")
-
-
-

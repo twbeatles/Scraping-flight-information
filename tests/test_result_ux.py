@@ -109,7 +109,9 @@ def _cell(table, row, col):
 def test_price_column_sorts_numerically_not_lexically(qapp):
     del qapp
     table = ResultTable()
-    table.update_data([_flight("Big", 1_200_000), _flight("Small", 200_000), _flight("Mid", 990_000)])
+    table.update_data(
+        [_flight("Big", 1_200_000), _flight("Small", 200_000), _flight("Mid", 990_000)]
+    )
 
     table.sortItems(COL_PRICE, Qt.SortOrder.AscendingOrder)
     assert [_cell(table, row, 0) for row in range(3)] == ["Small", "Mid", "Big"]
@@ -150,8 +152,12 @@ def test_stops_seats_and_duration_columns_sort_numerically(qapp):
     table = ResultTable()
     table.update_data(
         [
-            _flight("A", 100_000, stops=10, seat_availability=9, duration="10시간 05분"),
-            _flight("B", 100_000, stops=2, seat_availability=12, duration="02시간 30분"),
+            _flight(
+                "A", 100_000, stops=10, seat_availability=9, duration="10시간 05분"
+            ),
+            _flight(
+                "B", 100_000, stops=2, seat_availability=12, duration="02시간 30분"
+            ),
             _flight("C", 100_000, stops=0, seat_availability=0, duration=""),
         ]
     )
@@ -282,7 +288,9 @@ def test_filter_status_message_uses_user_facing_labels(qapp):
 
 def test_empty_search_clears_previous_results(qapp, monkeypatch):
     del qapp
-    monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: QMessageBox.StandardButton.Ok)
+    monkeypatch.setattr(
+        QMessageBox, "information", lambda *a, **k: QMessageBox.StandardButton.Ok
+    )
 
     class _Panel:
         def set_searching(self, _):
@@ -362,11 +370,19 @@ def test_stops_combo_derives_legacy_filter_keys(qapp):
 
     panel.cb_stops.setCurrentIndex(panel.cb_stops.findData(0))
     direct = panel.get_current_filters()
-    assert (direct["direct_only"], direct["include_layover"], direct["max_stops"]) == (True, False, 0)
+    assert (direct["direct_only"], direct["include_layover"], direct["max_stops"]) == (
+        True,
+        False,
+        0,
+    )
 
     panel.cb_stops.setCurrentIndex(panel.cb_stops.findData(1))
     one_stop = panel.get_current_filters()
-    assert (one_stop["direct_only"], one_stop["include_layover"], one_stop["max_stops"]) == (False, True, 1)
+    assert (
+        one_stop["direct_only"],
+        one_stop["include_layover"],
+        one_stop["max_stops"],
+    ) == (False, True, 1)
 
     panel._reset_filters()
     assert panel.get_current_filters() == DEFAULT_FILTERS
@@ -397,9 +413,13 @@ def test_stops_filter_limits_rows(qapp):
 
 def test_legacy_filter_dict_without_new_keys_still_works(qapp):
     del qapp
-    ctx = _FilterContext([_flight("Direct", 300_000, stops=0), _flight("One", 200_000, stops=1)])
+    ctx = _FilterContext(
+        [_flight("Direct", 300_000, stops=0), _flight("One", 200_000, stops=1)]
+    )
 
-    MainWindow._apply_filter(ctx, {"direct_only": True, "start_time": 0, "end_time": 24})
+    MainWindow._apply_filter(
+        ctx, {"direct_only": True, "start_time": 0, "end_time": 24}
+    )
 
     assert [f.airline for f in ctx.table.results_data] == ["Direct"]
 
@@ -491,7 +511,9 @@ def _capture_search(panel, monkeypatch):
     monkeypatch.setattr(
         QMessageBox,
         "warning",
-        lambda *args, **kwargs: warnings.append(args[2]) or QMessageBox.StandardButton.Ok,
+        lambda *args, **kwargs: (
+            warnings.append(args[2]) or QMessageBox.StandardButton.Ok
+        ),
     )
     return emitted, warnings
 

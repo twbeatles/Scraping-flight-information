@@ -1,4 +1,4 @@
-""""Separator Line" section of the styles_dark theme (SRP: one QSS section per module)."""
+""" "Separator Line" section of the styles_dark theme (SRP: one QSS section per module)."""
 
 SEPARATOR = """/* ===== Separator Line ===== */
 QFrame#separator {

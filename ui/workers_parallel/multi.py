@@ -71,7 +71,12 @@ class MultiSearchWorker(CancellableWorker):
                 if self.is_cancelled():
                     return index, dest, [], "cancelled"
                 results = searcher.search(
-                    self.origin, dest, self.date, self.return_date, self.adults, self.cabin_class,
+                    self.origin,
+                    dest,
+                    self.date,
+                    self.return_date,
+                    self.adults,
+                    self.cabin_class,
                     max_results=self.max_results,
                     progress_callback=lambda msg: self.progress.emit(f"[{dest}] {msg}"),
                     background_mode=True,
@@ -90,7 +95,9 @@ class MultiSearchWorker(CancellableWorker):
                     pass
 
         launch_delay = max(
-            float(getattr(scraper_config, "PARALLEL_SEARCH_LAUNCH_DELAY_SECONDS", 0.75)),
+            float(
+                getattr(scraper_config, "PARALLEL_SEARCH_LAUNCH_DELAY_SECONDS", 0.75)
+            ),
             0.0,
         )
         executor = ThreadPoolExecutor(max_workers=MAX_PARALLEL_WORKERS)
@@ -101,10 +108,16 @@ class MultiSearchWorker(CancellableWorker):
                 if self.is_cancelled():
                     self._close_all_active_searchers()
                     _cancel_and_shutdown_executor(executor, futures)
-                    self.progress.emit(f"⚠️ 다중 검색이 취소되었습니다. ({len(all_results)}/{total} 완료)")
+                    self.progress.emit(
+                        f"⚠️ 다중 검색이 취소되었습니다. ({len(all_results)}/{total} 완료)"
+                    )
                     return
 
-                while pending and len(futures) < MAX_PARALLEL_WORKERS and not self.is_cancelled():
+                while (
+                    pending
+                    and len(futures) < MAX_PARALLEL_WORKERS
+                    and not self.is_cancelled()
+                ):
                     index, dest = pending.pop(0)
                     self.progress.emit(f"🔍 [{index}/{total}] {dest} 검색 대기...")
                     futures[executor.submit(search_single, index, dest)] = dest
@@ -112,7 +125,9 @@ class MultiSearchWorker(CancellableWorker):
                 if not futures:
                     continue
 
-                done, _ = wait(list(futures.keys()), timeout=0.1, return_when=FIRST_COMPLETED)
+                done, _ = wait(
+                    list(futures.keys()), timeout=0.1, return_when=FIRST_COMPLETED
+                )
                 if not done:
                     continue
 
@@ -146,5 +161,7 @@ class MultiSearchWorker(CancellableWorker):
             else:
                 executor.shutdown(wait=False, cancel_futures=True)
 
-        ordered_results = {dest: all_results.get(dest, []) for dest in self.destinations}
+        ordered_results = {
+            dest: all_results.get(dest, []) for dest in self.destinations
+        }
         self.all_finished.emit(ordered_results)

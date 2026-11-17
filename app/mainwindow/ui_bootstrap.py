@@ -91,6 +91,8 @@ class UiBootstrapMixin:
         )
 
         webbrowser.open(url)
-        self.log_viewer.append_log(f"브라우저에서 현재 조건 검색 열기: {flight.airline}")
+        self.log_viewer.append_log(
+            f"브라우저에서 현재 조건 검색 열기: {flight.airline}"
+        )
 
     # --- Favorites Tab ---

@@ -65,9 +65,7 @@ def init_browser_session(
         scraper.context = scraper.browser.new_context(
             viewport={"width": 1400, "height": 900},
             locale="ko-KR",
-            user_agent=(
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-            ),
+            user_agent=("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"),
         )
         scraper._configure_resource_blocking(auto_headless)
 

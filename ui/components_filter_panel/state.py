@@ -34,7 +34,9 @@ def stops_limit_to_flags(max_stops: int) -> Tuple[bool, bool]:
     return direct_only, not direct_only
 
 
-def describe_stops_filter(direct_only: bool, include_layover: bool, max_stops: int) -> str:
+def describe_stops_filter(
+    direct_only: bool, include_layover: bool, max_stops: int
+) -> str:
     if direct_only or not include_layover or max_stops <= 0:
         return "직항만"
     if max_stops >= UNLIMITED_STOPS:

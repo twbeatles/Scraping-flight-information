@@ -26,13 +26,14 @@ def _is_invalid_cache_search_key(payload: Dict[str, Any]) -> bool:
     if code == INVALID_CACHE_SEARCH_KEY:
         return True
     message = " ".join(
-        str(payload.get(field) or "")
-        for field in adapter.error_message_fields
+        str(payload.get(field) or "") for field in adapter.error_message_fields
     )
     return "조회시간이 경과" in message or "INVALID_CACHE_SEARCH_KEY" in message.upper()
 
 
-def _refresh_domestic_search_key(scraper: "PlaywrightScraper", *, expired_key: str) -> str:
+def _refresh_domestic_search_key(
+    scraper: "PlaywrightScraper", *, expired_key: str
+) -> str:
     """Try to obtain a fresher domestic search key after expiry.
 
     Strategy:
@@ -62,7 +63,10 @@ def _refresh_domestic_search_key(scraper: "PlaywrightScraper", *, expired_key: s
             # Drop the expired key from in-memory cache so we do not reuse it.
             if expired_key:
                 drop_cached_search_key(scraper, trip_kind="domestic", key=expired_key)
-            page.reload(wait_until="domcontentloaded", timeout=scraper_config.PAGE_LOAD_TIMEOUT_MS)
+            page.reload(
+                wait_until="domcontentloaded",
+                timeout=scraper_config.PAGE_LOAD_TIMEOUT_MS,
+            )
             metrics = getattr(scraper, "_search_metrics", None)
             if isinstance(metrics, dict):
                 metrics["api_key_reload_attempted"] = True
@@ -77,5 +81,7 @@ def _refresh_domestic_search_key(scraper: "PlaywrightScraper", *, expired_key: s
     )
     if fresh and fresh not in exclude:
         return fresh
-    latest = api_package.resolve_search_key(scraper, trip_kind="domestic", exclude_keys=exclude)
+    latest = api_package.resolve_search_key(
+        scraper, trip_kind="domestic", exclude_keys=exclude
+    )
     return latest if latest and latest not in exclude else ""

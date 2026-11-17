@@ -18,7 +18,9 @@ def build_alert_auto_status_text(
     if enabled and last_checked and last_checked != "-":
         try:
             last_dt = datetime.strptime(last_checked, "%Y-%m-%d %H:%M:%S")
-            next_check = (last_dt + timedelta(minutes=interval_min)).strftime("%Y-%m-%d %H:%M:%S")
+            next_check = (last_dt + timedelta(minutes=interval_min)).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            )
         except Exception:
             next_check = "계산 불가"
     elif enabled:
@@ -31,11 +33,13 @@ def build_alert_auto_status_text(
     )
 
 
-def build_diagnostics_text(
-    summary: Dict[str, Any], selector: Dict[str, Any]
-) -> str:
+def build_diagnostics_text(summary: Dict[str, Any], selector: Dict[str, Any]) -> str:
     error_top = summary.get("top_errors", [])
-    top_text = ", ".join(f"{e['error_code']}({e['count']})" for e in error_top[:3]) if error_top else "없음"
+    top_text = (
+        ", ".join(f"{e['error_code']}({e['count']})" for e in error_top[:3])
+        if error_top
+        else "없음"
+    )
     return (
         f"성공률: {summary.get('success_rate', 0.0):.1f}% | "
         f"수동모드 전환률: {summary.get('manual_mode_rate', 0.0):.1f}%\n"

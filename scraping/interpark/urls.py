@@ -100,8 +100,12 @@ def build_interpark_search_url(
         if is_domestic is not None
         else infer_interpark_is_domestic(origin, destination)
     )
-    origin_prefix, origin_code = resolve_interpark_location(origin, is_domestic=domestic)
-    dest_prefix, dest_code = resolve_interpark_location(destination, is_domestic=domestic)
+    origin_prefix, origin_code = resolve_interpark_location(
+        origin, is_domestic=domestic
+    )
+    dest_prefix, dest_code = resolve_interpark_location(
+        destination, is_domestic=domestic
+    )
     departure = normalize_interpark_date(departure_date)
     returning = normalize_interpark_date(return_date) if return_date else ""
 

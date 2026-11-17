@@ -101,8 +101,11 @@ def _handle_domestic_round_trip(
                 + int(return_meta.get("fetched_pages", 0) or 0),
                 "api_page_cap": int(outbound_meta.get("page_cap", 0) or 0)
                 + int(return_meta.get("page_cap", 0) or 0),
-                "api_pages_truncated": outbound_pages_truncated or return_pages_truncated,
-                "api_total_pages_estimated": int(outbound_meta.get("total_pages_estimated", 0) or 0)
+                "api_pages_truncated": outbound_pages_truncated
+                or return_pages_truncated,
+                "api_total_pages_estimated": int(
+                    outbound_meta.get("total_pages_estimated", 0) or 0
+                )
                 + int(return_meta.get("total_pages_estimated", 0) or 0),
                 "api_item_count": len(outbound_flights) + len(return_flights),
             }
@@ -168,9 +171,7 @@ def _select_outbound_and_collect_return(
             break
 
         price_text = (
-            f"{candidate.get('price', 0):,}원"
-            if candidate.get("price")
-            else ""
+            f"{candidate.get('price', 0):,}원" if candidate.get("price") else ""
         )
         js_click = ScraperScripts.get_click_flight_by_details_script(
             candidate.get("airline", ""),
@@ -182,7 +183,9 @@ def _select_outbound_and_collect_return(
         clicked = scraper.page.evaluate(js_click)
         if not clicked and index == 0:
             # First failure: also try any airline-matching button as a last resort.
-            clicked = scraper.page.evaluate(ScraperScripts.get_click_flight_script(airlines_js))
+            clicked = scraper.page.evaluate(
+                ScraperScripts.get_click_flight_script(airlines_js)
+            )
         if not clicked:
             continue
 
@@ -220,7 +223,10 @@ def _select_outbound_and_collect_return(
 
         if not return_flights:
             return_flights = scraper._extract_domestic_dom_flights_data()
-            if return_flights and scraper._manual_reason == "domestic_return_key_missing":
+            if (
+                return_flights
+                and scraper._manual_reason == "domestic_return_key_missing"
+            ):
                 return_meta = {
                     "total_count": len(return_flights),
                     "fetched_pages": 0,

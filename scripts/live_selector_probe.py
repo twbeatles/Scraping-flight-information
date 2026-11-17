@@ -44,9 +44,7 @@ def _ensure_page(scraper: PlaywrightScraper, *, headless: bool) -> None:
         scraper.context = scraper.browser.new_context(
             viewport={"width": 1400, "height": 900},
             locale="ko-KR",
-            user_agent=(
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-            ),
+            user_agent=("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"),
         )
         scraper._configure_resource_blocking(headless)
     if scraper.page is None:
@@ -171,7 +169,9 @@ def _probe_selectors(
         trip_kind = "domestic" if is_domestic else "international"
         summary["search_key"] = resolve_search_key(scraper, trip_kind=trip_kind)
         metrics = getattr(scraper, "_search_metrics", {}) or {}
-        key_sources = metrics.get("api_key_sources", {}) if isinstance(metrics, dict) else {}
+        key_sources = (
+            metrics.get("api_key_sources", {}) if isinstance(metrics, dict) else {}
+        )
         if isinstance(key_sources, dict):
             summary["key_source"] = str(key_sources.get(trip_kind, "") or "")
         if check_api_shape and summary["search_key"]:

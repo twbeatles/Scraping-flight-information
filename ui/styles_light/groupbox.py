@@ -1,4 +1,4 @@
-""""GroupBox" section of the styles_light theme (SRP: one QSS section per module)."""
+""" "GroupBox" section of the styles_light theme (SRP: one QSS section per module)."""
 
 GROUPBOX = """/* ===== GroupBox ===== */
 QGroupBox {

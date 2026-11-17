@@ -79,7 +79,9 @@ class InterparkAirSource:
         "supports_runtime_search": True,
     }
 
-    def __init__(self, telemetry_callback: Optional[Callable[[Dict[str, Any]], None]] = None):
+    def __init__(
+        self, telemetry_callback: Optional[Callable[[Dict[str, Any]], None]] = None
+    ):
         self.scraper = PlaywrightScraper(telemetry_callback=telemetry_callback)
 
     def build_search_url(self, params: SearchParams) -> str:
@@ -148,10 +150,14 @@ class InterparkTicketSource:
         emit: ProgressEmitter = None,
         background_mode: bool = False,
     ) -> List[FlightResult]:
-        raise NotImplementedError("Interpark ticket search adapter is not implemented yet.")
+        raise NotImplementedError(
+            "Interpark ticket search adapter is not implemented yet."
+        )
 
     def extract_manual(self) -> List[FlightResult]:
-        raise NotImplementedError("Interpark ticket manual extraction is not implemented yet.")
+        raise NotImplementedError(
+            "Interpark ticket manual extraction is not implemented yet."
+        )
 
     def is_manual_mode(self) -> bool:
         return False

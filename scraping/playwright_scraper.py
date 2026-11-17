@@ -40,7 +40,9 @@ class PlaywrightScraper:
     # Shared with DOM scripts; source of truth is interpark.contract.carriers.
     DOMESTIC_AIRLINES = list(DOMESTIC_AIRLINE_NAMES)
 
-    def __init__(self, telemetry_callback: Optional[Callable[[Dict[str, Any]], None]] = None):
+    def __init__(
+        self, telemetry_callback: Optional[Callable[[Dict[str, Any]], None]] = None
+    ):
         self.playwright: Optional[Playwright] = None
         self.browser: Optional[Browser] = None
         self.page: Optional[Page] = None
@@ -110,7 +112,9 @@ class PlaywrightScraper:
         """Open or reuse a visible browser so the user can extract manually."""
         if not reopen_visible and self.page is not None:
             self.manual_mode = True
-            log_func("수동 모드 활성화 - 브라우저에서 결과 로딩 후 추출 버튼을 누르세요")
+            log_func(
+                "수동 모드 활성화 - 브라우저에서 결과 로딩 후 추출 버튼을 누르세요"
+            )
             return True
 
         if reopen_visible:
@@ -140,8 +144,7 @@ class PlaywrightScraper:
                     viewport={"width": 1400, "height": 900},
                     locale="ko-KR",
                     user_agent=(
-                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                        "AppleWebKit/537.36"
+                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
                     ),
                 )
             if self.context is None:
@@ -163,7 +166,9 @@ class PlaywrightScraper:
                     log_func(f"수동 모드 페이지 진입 실패: {exc}")
             self._wait_for_results(is_domestic, lambda _msg: None)
             self.manual_mode = True
-            log_func("수동 모드 활성화 - 브라우저에서 결과 로딩 후 추출 버튼을 누르세요")
+            log_func(
+                "수동 모드 활성화 - 브라우저에서 결과 로딩 후 추출 버튼을 누르세요"
+            )
             return True
         except Exception as exc:
             logger.error("Manual mode activation failed: %s", exc, exc_info=True)
@@ -195,7 +200,9 @@ class PlaywrightScraper:
         return_flights: List[Dict[str, Any]],
         max_results: int,
     ) -> List[FlightResult]:
-        return combine_domestic_round_trip(outbound_flights, return_flights, max_results)
+        return combine_domestic_round_trip(
+            outbound_flights, return_flights, max_results
+        )
 
     def search(
         self,

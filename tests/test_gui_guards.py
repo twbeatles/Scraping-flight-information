@@ -24,6 +24,7 @@ def test_manual_browser_guard_blocks_when_user_declines(monkeypatch):
     assert ctx.closed is False
     assert any("취소" in log for log in ctx.log_viewer.logs)
 
+
 def test_manual_browser_guard_closes_when_user_accepts(monkeypatch):
     ctx = _DummyGuardContext()
 
@@ -38,6 +39,7 @@ def test_manual_browser_guard_closes_when_user_accepts(monkeypatch):
     assert can_proceed is True
     assert ctx.closed is True
 
+
 def test_resolve_log_level_defaults_and_overrides(monkeypatch):
     monkeypatch.delenv("FLIGHTBOT_LOG_LEVEL", raising=False)
     assert resolve_log_level() == logging.INFO
@@ -48,13 +50,19 @@ def test_resolve_log_level_defaults_and_overrides(monkeypatch):
     monkeypatch.setenv("FLIGHTBOT_LOG_LEVEL", "NOT_A_LEVEL")
     assert resolve_log_level() == logging.INFO
 
+
 def test_double_click_url_includes_cabin_and_adults(monkeypatch):
     opened_urls = []
-    monkeypatch.setattr("app.mainwindow.ui_bootstrap.webbrowser.open", lambda url: opened_urls.append(url))
+    monkeypatch.setattr(
+        "app.mainwindow.ui_bootstrap.webbrowser.open",
+        lambda url: opened_urls.append(url),
+    )
 
     class _DummyTable:
         def get_flight_at_row(self, row):
-            return FlightResult(airline="A", price=120000, departure_time="10:00", arrival_time="12:00")
+            return FlightResult(
+                airline="A", price=120000, departure_time="10:00", arrival_time="12:00"
+            )
 
     class _DummyContext:
         def __init__(self):
@@ -76,6 +84,7 @@ def test_double_click_url_includes_cabin_and_adults(monkeypatch):
     assert "/c:SEL-c:TYO-20260301/c:TYO-c:SEL-20260305" in opened_urls[0]
     assert "?cabin=BUSINESS&infant=0&child=0&adult=2" in opened_urls[0]
     assert any("현재 조건 검색 열기" in log for log in ctx.log_viewer.logs)
+
 
 def test_start_search_passes_child_and_infant_to_worker(monkeypatch):
     captured: dict[str, object] = {}
@@ -190,6 +199,7 @@ def test_start_search_passes_child_and_infant_to_worker(monkeypatch):
     assert ctx.current_search_params["child"] == 2
     assert ctx.current_search_params["infant"] == 1
 
+
 def test_start_search_consumes_force_refresh_into_worker(monkeypatch):
     captured = {"force_refresh": None}
 
@@ -296,4 +306,3 @@ def test_start_search_consumes_force_refresh_into_worker(monkeypatch):
     MainWindow._start_search(ctx, "ICN", "NRT", "20260301", None, 1, "ECONOMY")
 
     assert captured["force_refresh"] is True
-

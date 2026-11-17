@@ -14,9 +14,9 @@ def _schedule_bounds(schedule: Optional[Dict[str, Any]]) -> tuple[str, str]:
     if isinstance(segments, list) and segments:
         first = segments[0] if isinstance(segments[0], dict) else {}
         last = segments[-1] if isinstance(segments[-1], dict) else {}
-        return _iso_timestamp_to_hhmm(_nested_get(first, "departure", "at")), _iso_timestamp_to_hhmm(
-            _nested_get(last, "arrival", "at")
-        )
+        return _iso_timestamp_to_hhmm(
+            _nested_get(first, "departure", "at")
+        ), _iso_timestamp_to_hhmm(_nested_get(last, "arrival", "at"))
     return "", ""
 
 
@@ -183,7 +183,14 @@ def _select_international_fare(item: Dict[str, Any]) -> Dict[str, Any]:
                 continue
             fare_price = _first_positive_int(
                 fare,
-                ("adultPrice", "totalPrice", "totalFare", "price", "sellPrice", "salePrice"),
+                (
+                    "adultPrice",
+                    "totalPrice",
+                    "totalFare",
+                    "price",
+                    "sellPrice",
+                    "salePrice",
+                ),
             )
             if fare_price <= 0:
                 fare_price = base_price
@@ -194,7 +201,9 @@ def _select_international_fare(item: Dict[str, Any]) -> Dict[str, Any]:
             if promo_label and not benefit_label:
                 benefit_label = promo_label
             elif promo_label and promo_label not in benefit_label:
-                benefit_label = f"{benefit_label} / {promo_label}" if benefit_label else promo_label
+                benefit_label = (
+                    f"{benefit_label} / {promo_label}" if benefit_label else promo_label
+                )
             candidates.append(
                 {
                     "price": fare_price,
@@ -243,7 +252,13 @@ def _promotion_label_from_fare(fare: Dict[str, Any]) -> str:
 def _extract_international_benefit(container: Dict[str, Any]) -> tuple[int, str]:
     best_price = _first_positive_int(
         container,
-        ("benefitPrice", "discountedPrice", "discountPrice", "paymentPrice", "finalPrice"),
+        (
+            "benefitPrice",
+            "discountedPrice",
+            "discountPrice",
+            "paymentPrice",
+            "finalPrice",
+        ),
     )
     label_parts = _benefit_label_parts(container)
 
@@ -265,7 +280,14 @@ def _extract_international_benefit(container: Dict[str, Any]) -> tuple[int, str]
         for node in _iter_benefit_nodes(value):
             node_price = _first_positive_int(
                 node,
-                ("discountedPrice", "benefitPrice", "discountPrice", "paymentPrice", "finalPrice", "amount"),
+                (
+                    "discountedPrice",
+                    "benefitPrice",
+                    "discountPrice",
+                    "paymentPrice",
+                    "finalPrice",
+                    "amount",
+                ),
             )
             if node_price > 0 and (best_price <= 0 or node_price < best_price):
                 best_price = node_price

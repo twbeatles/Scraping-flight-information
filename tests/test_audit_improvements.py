@@ -23,7 +23,9 @@ from scraping.search_sources import InterparkAirSource
 
 
 def test_normalize_search_params_rejects_invalid_date():
-    normalized = normalize_search_params({"origin": "ICN", "dest": "NRT", "dep": "not-a-date"})
+    normalized = normalize_search_params(
+        {"origin": "ICN", "dest": "NRT", "dep": "not-a-date"}
+    )
     assert normalized["dep"] == ""
 
 
@@ -69,18 +71,29 @@ def test_cache_search_key_merged_with_performance_keys():
 
     scraper = PlaywrightScraper()
     cast(Any, scraper).page = _FakePage()
-    cache_search_key(scraper, trip_kind="international", key="INTERNATIONAL::cached-key")
+    cache_search_key(
+        scraper, trip_kind="international", key="INTERNATIONAL::cached-key"
+    )
 
     assert find_search_keys(scraper, trip_kind="international") == [
         "INTERNATIONAL::cached-key",
         "INTERNATIONAL::perf-key",
     ]
-    assert resolve_search_key(scraper, trip_kind="international") == "INTERNATIONAL::perf-key"
+    assert (
+        resolve_search_key(scraper, trip_kind="international")
+        == "INTERNATIONAL::perf-key"
+    )
 
 
 def test_extract_search_key_from_payload_supports_common_fields():
-    assert extract_search_key_from_payload({"key": "INTERNATIONAL::abc"}) == "INTERNATIONAL::abc"
-    assert extract_search_key_from_payload({"searchKey": "DOMESTIC::xyz"}) == "DOMESTIC::xyz"
+    assert (
+        extract_search_key_from_payload({"key": "INTERNATIONAL::abc"})
+        == "INTERNATIONAL::abc"
+    )
+    assert (
+        extract_search_key_from_payload({"searchKey": "DOMESTIC::xyz"})
+        == "DOMESTIC::xyz"
+    )
 
 
 def test_raise_if_search_cancelled_raises():
@@ -160,21 +173,25 @@ def test_network_listener_caches_key_from_url_and_json_payload():
     attach_interpark_response_listener(scraper, cast(Any, page), adapter=adapter)
 
     url_key_url = (
-        f"{adapter.air_api_base}{adapter.domestic_search_api_path}"
-        "DOMESTIC::url-key"
+        f"{adapter.air_api_base}{adapter.domestic_search_api_path}DOMESTIC::url-key"
     )
     page.emit_response(_FakeNetworkResponse(url_key_url))
     assert resolve_search_key(scraper, trip_kind="domestic") == "DOMESTIC::url-key"
     assert scraper._search_metrics["api_key_sources"]["domestic"] == "network_url"
 
-    json_key_url = f"{adapter.air_api_base}{adapter.international_search_api_path}page-1"
+    json_key_url = (
+        f"{adapter.air_api_base}{adapter.international_search_api_path}page-1"
+    )
     page.emit_response(
         _FakeNetworkResponse(
             json_key_url,
             payload={"key": "INTERNATIONAL::json-key"},
         )
     )
-    assert resolve_search_key(scraper, trip_kind="international") == "INTERNATIONAL::json-key"
+    assert (
+        resolve_search_key(scraper, trip_kind="international")
+        == "INTERNATIONAL::json-key"
+    )
     assert scraper._search_metrics["api_key_sources"]["international"] == "network_json"
 
 
@@ -374,7 +391,9 @@ def test_resolve_cache_mode_maps_background_and_explicit_alert():
 
 
 def test_cache_key_includes_child_and_infant_counts():
-    base = FlightSearcher._build_cache_key("ICN", "NRT", "20260415", None, 1, "ECONOMY", 20)
+    base = FlightSearcher._build_cache_key(
+        "ICN", "NRT", "20260415", None, 1, "ECONOMY", 20
+    )
     with_child = FlightSearcher._build_cache_key(
         "ICN", "NRT", "20260415", None, 1, "ECONOMY", 20, child=1, infant=0
     )
@@ -391,15 +410,28 @@ def test_cache_ttl_policy_differs_by_mode(monkeypatch):
     cache_key = FlightSearcher._build_cache_key(
         "ICN", "NRT", "20260415", None, 1, "ECONOMY", 20, child=0, infant=0
     )
-    cached = [FlightResult(airline="CacheAir", price=150000, departure_time="10:00", arrival_time="12:00")]
+    cached = [
+        FlightResult(
+            airline="CacheAir",
+            price=150000,
+            departure_time="10:00",
+            arrival_time="12:00",
+        )
+    ]
     FlightSearcher._store_cached_results(cache_key, cached)
 
     with FlightSearcher._cache_lock:
         saved_at, payload = FlightSearcher._search_cache[cache_key]
         FlightSearcher._search_cache[cache_key] = (saved_at - 60, payload)
 
-    assert FlightSearcher._get_cached_results(cache_key, cache_mode="foreground") is not None
-    assert FlightSearcher._get_cached_results(cache_key, cache_mode="background") is not None
+    assert (
+        FlightSearcher._get_cached_results(cache_key, cache_mode="foreground")
+        is not None
+    )
+    assert (
+        FlightSearcher._get_cached_results(cache_key, cache_mode="background")
+        is not None
+    )
     assert FlightSearcher._get_cached_results(cache_key, cache_mode="alert") is None
     FlightSearcher.clear_cache()
 

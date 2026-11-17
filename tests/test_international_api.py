@@ -12,13 +12,16 @@ class _PlaywrightPageStubMixin:
     def on(self, _event, _handler):
         return None
 
+
 def test_international_api_pagination_respects_page_cap(monkeypatch):
     calls = []
     scraper = PlaywrightScraper()
     cast(Any, scraper).page = object()
     scraper._search_metrics = {}
 
-    monkeypatch.setattr("scraping.international.api.scraper_config.INTERNATIONAL_API_MAX_PAGES", 3)
+    monkeypatch.setattr(
+        "scraping.international.api.scraper_config.INTERNATIONAL_API_MAX_PAGES", 3
+    )
 
     def _fake_fetch(_scraper, _url, *, method="GET", body=None):
         page_number = int((body or {}).get("pageNumber", 1))
@@ -38,6 +41,7 @@ def test_international_api_pagination_respects_page_cap(monkeypatch):
     assert scraper._search_metrics["api_page_cap"] == 3
     assert scraper._search_metrics["api_total_pages_estimated"] == 6
 
+
 def test_international_dedup_key_preserves_distinct_return_details():
     class _FakePage:
         def evaluate(self, script):
@@ -45,7 +49,10 @@ def test_international_dedup_key_preserves_distinct_return_details():
                 return 100
             if script.startswith("window.scrollTo("):
                 return None
-            if "const cards = document.querySelectorAll('li[data-index], div[data-index]');" in script:
+            if (
+                "const cards = document.querySelectorAll('li[data-index], div[data-index]');"
+                in script
+            ):
                 return [
                     {
                         "airline": "TestAir",
@@ -86,6 +93,7 @@ def test_international_dedup_key_preserves_distinct_return_details():
     assert len(results) == 2
     assert sorted(r.return_stops for r in results) == [0, 1]
 
+
 def test_international_api_path_paginates_and_builds_results_without_dom_fallback():
     class _FakePage:
         def __init__(self):
@@ -93,12 +101,21 @@ def test_international_api_path_paginates_and_builds_results_without_dom_fallbac
             self.result_calls = 0
 
         def evaluate(self, script):
-            if "performance.getEntriesByType('resource')" in script and "INTERNATIONAL::" in script:
+            if (
+                "performance.getEntriesByType('resource')" in script
+                and "INTERNATIONAL::" in script
+            ):
                 return ["INTERNATIONAL::abc"]
             if "fetch(" in script and "/status" in script:
                 self.fetch_calls.append("status")
-                return {"status": "COMPLETE", "content": {"listKey": "INTERNATIONAL::abc"}}
-            if "fetch(" in script and '/international/flights/search/v2/INTERNATIONAL::abc' in script:
+                return {
+                    "status": "COMPLETE",
+                    "content": {"listKey": "INTERNATIONAL::abc"},
+                }
+            if (
+                "fetch(" in script
+                and "/international/flights/search/v2/INTERNATIONAL::abc" in script
+            ):
                 self.result_calls += 1
                 self.fetch_calls.append(f"final-{self.result_calls}")
                 assert '"POST"' in script
@@ -174,12 +191,23 @@ def test_international_api_path_paginates_and_builds_results_without_dom_fallbac
                         }
                     ],
                 }
-            if "fetch(" in script and "/flights/search/CITY:SEL-CITY:TYO/2026-04-15/CITY:TYO-CITY:SEL/2026-04-18" in script:
-                raise AssertionError("existing search key should prevent rebuilding the initial search request")
-            if "const cards = document.querySelectorAll('li[data-index], div[data-index]');" in script:
+            if (
+                "fetch(" in script
+                and "/flights/search/CITY:SEL-CITY:TYO/2026-04-15/CITY:TYO-CITY:SEL/2026-04-18"
+                in script
+            ):
+                raise AssertionError(
+                    "existing search key should prevent rebuilding the initial search request"
+                )
+            if (
+                "const cards = document.querySelectorAll('li[data-index], div[data-index]');"
+                in script
+            ):
                 raise AssertionError("DOM fallback should not run when API succeeds")
             if "const candidates = document.querySelectorAll(" in script:
-                raise AssertionError("Fallback DOM parser should not run when API succeeds")
+                raise AssertionError(
+                    "Fallback DOM parser should not run when API succeeds"
+                )
             if script == "document.body.scrollHeight":
                 return 100
             if script.startswith("window.scrollTo("):
@@ -216,6 +244,7 @@ def test_international_api_path_paginates_and_builds_results_without_dom_fallbac
     assert scraper._search_metrics["api_item_count"] == 2
     assert page.fetch_calls == ["status", "final-1", "final-2"]
 
+
 def test_international_api_failure_records_reason_and_meta():
     class _FakePage:
         def evaluate(self, script):
@@ -233,11 +262,20 @@ def test_international_api_failure_records_reason_and_meta():
                         "payload_keys": ["code"],
                     },
                 }
-            if "const cards = document.querySelectorAll('li[data-index], div[data-index]');" in script:
+            if (
+                "const cards = document.querySelectorAll('li[data-index], div[data-index]');"
+                in script
+            ):
                 return []
-            if "Array.from(document.querySelectorAll('li[data-index], div[data-index]'))" in script:
+            if (
+                "Array.from(document.querySelectorAll('li[data-index], div[data-index]'))"
+                in script
+            ):
                 return []
-            if "const cards = Array.from(document.querySelectorAll('li[data-index], div[data-index]'));" in script:
+            if (
+                "const cards = Array.from(document.querySelectorAll('li[data-index], div[data-index]'));"
+                in script
+            ):
                 return {"advanced": False, "atEnd": True}
             if "const candidates = document.querySelectorAll(" in script:
                 return []
@@ -262,9 +300,12 @@ def test_international_api_failure_records_reason_and_meta():
 
     assert scraper._extract_prices() == []
     assert scraper._manual_reason == "international_api_http_failed"
-    assert scraper._search_metrics["api_failure_reason"] == "international_api_http_failed"
+    assert (
+        scraper._search_metrics["api_failure_reason"] == "international_api_http_failed"
+    )
     assert scraper._search_metrics["api_failure_meta"]["status"] == 429
     assert scraper._search_metrics["api_recent_resources"]
+
 
 def test_international_dom_fallback_detects_virtualized_index_gap():
     class _FakePage:
@@ -274,11 +315,17 @@ def test_international_dom_fallback_detects_virtualized_index_gap():
             self.advance_calls = 0
 
         def evaluate(self, script):
-            if "performance.getEntriesByType('resource')" in script and "INTERNATIONAL::" in script:
+            if (
+                "performance.getEntriesByType('resource')" in script
+                and "INTERNATIONAL::" in script
+            ):
                 return []
             if "fetch(" in script:
                 return {}
-            if "const cards = document.querySelectorAll('li[data-index], div[data-index]');" in script:
+            if (
+                "const cards = document.querySelectorAll('li[data-index], div[data-index]');"
+                in script
+            ):
                 self.primary_calls += 1
                 if self.primary_calls == 1:
                     return [
@@ -309,12 +356,18 @@ def test_international_dom_fallback_detects_virtualized_index_gap():
                         }
                     ]
                 return []
-            if "Array.from(document.querySelectorAll('li[data-index], div[data-index]'))" in script:
+            if (
+                "Array.from(document.querySelectorAll('li[data-index], div[data-index]'))"
+                in script
+            ):
                 self.index_calls += 1
                 if self.index_calls == 1:
                     return list(range(0, 9))
                 return list(range(15, 31))
-            if "const cards = Array.from(document.querySelectorAll('li[data-index], div[data-index]'));" in script:
+            if (
+                "const cards = Array.from(document.querySelectorAll('li[data-index], div[data-index]'));"
+                in script
+            ):
                 self.advance_calls += 1
                 return {
                     "advanced": self.advance_calls < 3,
@@ -351,6 +404,7 @@ def test_international_dom_fallback_detects_virtualized_index_gap():
     assert 0 in scraper._search_metrics["dom_seen_indices"]
     assert 30 in scraper._search_metrics["dom_seen_indices"]
     assert scraper._manual_reason == "dom_fallback_gap_risk"
+
 
 def test_international_api_item_preserves_cheapest_fare_benefit():
     result = _normalize_international_api_item(
@@ -392,6 +446,7 @@ def test_international_api_item_preserves_cheapest_fare_benefit():
     assert "KB국민 10% 캐시백 적용 시" in result.benefit_label
     assert "카드 즉시할인" in result.benefit_label
 
+
 def test_international_search_attempts_api_extraction_before_dom_wait(monkeypatch):
     class _FakePage(_PlaywrightPageStubMixin):
         def __init__(self):
@@ -422,7 +477,9 @@ def test_international_search_attempts_api_extraction_before_dom_wait(monkeypatc
 
     def _fake_wait(*_args, **_kwargs):
         calls["wait"] += 1
-        raise AssertionError("DOM wait should not block a successful API-first extraction")
+        raise AssertionError(
+            "DOM wait should not block a successful API-first extraction"
+        )
 
     def _fake_extract():
         calls["extract"] += 1
@@ -440,11 +497,14 @@ def test_international_search_attempts_api_extraction_before_dom_wait(monkeypatc
     monkeypatch.setattr(scraper, "_wait_for_results", _fake_wait)
     monkeypatch.setattr(scraper, "_extract_prices", _fake_extract)
     monkeypatch.setattr(scraper, "close", lambda: None)
-    monkeypatch.setattr("scraping.playwright_scraper.time.sleep", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(
+        "scraping.playwright_scraper.time.sleep", lambda *_args, **_kwargs: None
+    )
 
-    results = scraper.search("ICN", "NRT", "20260301", None, adults=1, cabin_class="ECONOMY", max_results=10)
+    results = scraper.search(
+        "ICN", "NRT", "20260301", None, adults=1, cabin_class="ECONOMY", max_results=10
+    )
 
     assert len(results) == 1
     assert calls == {"wait": 0, "extract": 1}
     assert page.urls
-

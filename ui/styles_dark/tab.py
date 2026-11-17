@@ -1,4 +1,4 @@
-""""Tab Widget (Modern Tabs)" section of the styles_dark theme (SRP: one QSS section per module)."""
+""" "Tab Widget (Modern Tabs)" section of the styles_dark theme (SRP: one QSS section per module)."""
 
 TAB = """/* ===== Tab Widget (Modern Tabs) ===== */
 QTabWidget::pane {

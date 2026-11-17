@@ -95,12 +95,17 @@ def combine_domestic_round_trip(
                 outbound_price=outbound["price"],
                 return_price=returning["price"],
                 return_airline=returning["airline"],
-                benefit_price=_coerce_int(outbound.get("benefitPrice")) + _coerce_int(returning.get("benefitPrice")),
+                benefit_price=_coerce_int(outbound.get("benefitPrice"))
+                + _coerce_int(returning.get("benefitPrice")),
                 benefit_label=_combine_benefit_labels(outbound, returning),
                 departure_airport=str(outbound.get("depAirport", "") or "").upper(),
                 arrival_airport=str(outbound.get("arrAirport", "") or "").upper(),
-                return_departure_airport=str(returning.get("depAirport", "") or "").upper(),
-                return_arrival_airport=str(returning.get("arrAirport", "") or "").upper(),
+                return_departure_airport=str(
+                    returning.get("depAirport", "") or ""
+                ).upper(),
+                return_arrival_airport=str(
+                    returning.get("arrAirport", "") or ""
+                ).upper(),
                 seat_availability=seat_availability,
                 confidence=0.8,
                 extraction_source="domestic_combined",

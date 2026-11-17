@@ -20,8 +20,12 @@ class ScraperScripts:
     get_domestic_list_script = staticmethod(get_domestic_list_script)
     get_domestic_prices_script = staticmethod(get_domestic_prices_script)
     get_international_prices_script = staticmethod(get_international_prices_script)
-    get_click_flight_by_details_script = staticmethod(get_click_flight_by_details_script)
-    get_international_prices_fallback_script = staticmethod(get_international_prices_fallback_script)
+    get_click_flight_by_details_script = staticmethod(
+        get_click_flight_by_details_script
+    )
+    get_international_prices_fallback_script = staticmethod(
+        get_international_prices_fallback_script
+    )
     get_scroll_check_script = staticmethod(get_scroll_check_script)
 
 

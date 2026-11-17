@@ -13,7 +13,7 @@ class DatabaseSchemaMixin:
         conn = sqlite3.connect(self.db_path)
         try:
             cursor = conn.cursor()
-            
+
             # 즐겨찾기 테이블
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS favorites (
@@ -33,7 +33,7 @@ class DatabaseSchemaMixin:
                     dedup_key TEXT DEFAULT ''
                 )
             """)
-            
+
             # 가격 히스토리 테이블
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS price_history (
@@ -46,7 +46,7 @@ class DatabaseSchemaMixin:
                     recorded_at TEXT NOT NULL
                 )
             """)
-            
+
             # 검색 로그 테이블 (통계용)
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS search_logs (
@@ -61,12 +61,18 @@ class DatabaseSchemaMixin:
                     searched_at TEXT NOT NULL
                 )
             """)
-            
+
             # 인덱스 생성
-            cursor.execute("CREATE INDEX IF NOT EXISTS idx_ph_route ON price_history(origin, destination)")
-            cursor.execute("CREATE INDEX IF NOT EXISTS idx_ph_date ON price_history(departure_date)")
-            cursor.execute("CREATE INDEX IF NOT EXISTS idx_fav_route ON favorites(origin, destination)")
-            
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_ph_route ON price_history(origin, destination)"
+            )
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_ph_date ON price_history(departure_date)"
+            )
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_fav_route ON favorites(origin, destination)"
+            )
+
             # 가격 알림 테이블
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS price_alerts (
@@ -86,8 +92,10 @@ class DatabaseSchemaMixin:
                     created_at TEXT NOT NULL
                 )
             """)
-            cursor.execute("CREATE INDEX IF NOT EXISTS idx_alerts_active ON price_alerts(is_active)")
-            
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_alerts_active ON price_alerts(is_active)"
+            )
+
             # 마지막 검색 결과 테이블 (프로그램 재시작 시 복원용)
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS last_search_results (
@@ -111,7 +119,7 @@ class DatabaseSchemaMixin:
                     extraction_source TEXT DEFAULT ''
                 )
             """)
-            
+
             # 마지막 검색 메타데이터 테이블
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS last_search_meta (
@@ -146,12 +154,17 @@ class DatabaseSchemaMixin:
                     details_json TEXT DEFAULT '{}'
                 )
             """)
-            cursor.execute("CREATE INDEX IF NOT EXISTS idx_tel_time ON telemetry_events(event_time)")
-            cursor.execute("CREATE INDEX IF NOT EXISTS idx_tel_type ON telemetry_events(event_type)")
-            
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_tel_time ON telemetry_events(event_time)"
+            )
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_tel_type ON telemetry_events(event_type)"
+            )
+
             conn.commit()
         finally:
             conn.close()
+
     def _migrate_schema_if_needed(self: Any):
         """기존 DB를 안전하게 최신 스키마로 보강."""
         conn = sqlite3.connect(self.db_path)
@@ -162,7 +175,9 @@ class DatabaseSchemaMixin:
                 cursor.execute(f"PRAGMA table_info({table})")
                 columns = {row[1] for row in cursor.fetchall()}
                 if column not in columns:
-                    cursor.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+                    cursor.execute(
+                        f"ALTER TABLE {table} ADD COLUMN {column} {definition}"
+                    )
 
             ensure_column("price_alerts", "cabin_class", "TEXT DEFAULT 'ECONOMY'")
             ensure_column("price_alerts", "adults", "INTEGER DEFAULT 1")
@@ -173,14 +188,21 @@ class DatabaseSchemaMixin:
             ensure_column("last_search_results", "benefit_label", "TEXT DEFAULT ''")
             ensure_column("last_search_meta", "is_domestic", "INTEGER DEFAULT 0")
             ensure_column("favorites", "dedup_key", "TEXT DEFAULT ''")
-            cursor.execute("CREATE INDEX IF NOT EXISTS idx_fav_dedup_key ON favorites(dedup_key)")
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_fav_dedup_key ON favorites(dedup_key)"
+            )
             cursor.execute("UPDATE price_alerts SET adults = 1 WHERE adults IS NULL")
-            cursor.execute("UPDATE price_alerts SET last_error = '' WHERE last_error IS NULL")
-            cursor.execute("UPDATE last_search_meta SET is_domestic = 0 WHERE is_domestic IS NULL")
+            cursor.execute(
+                "UPDATE price_alerts SET last_error = '' WHERE last_error IS NULL"
+            )
+            cursor.execute(
+                "UPDATE last_search_meta SET is_domestic = 0 WHERE is_domestic IS NULL"
+            )
 
             conn.commit()
         finally:
             conn.close()
+
     def _backfill_favorite_dedup_keys(self: Any):
         """Legacy favorites created before dedup_key migration are backfilled once."""
         with self._get_connection() as conn:
@@ -201,11 +223,14 @@ class DatabaseSchemaMixin:
             updates = []
             for row in rows:
                 row_dict = dict(row)
-                updates.append((self._build_favorite_dedup_key(row_dict), int(row_dict["id"])))
+                updates.append(
+                    (self._build_favorite_dedup_key(row_dict), int(row_dict["id"]))
+                )
 
-            cursor.executemany("UPDATE favorites SET dedup_key = ? WHERE id = ?", updates)
+            cursor.executemany(
+                "UPDATE favorites SET dedup_key = ? WHERE id = ?", updates
+            )
             conn.commit()
 
+
 __all__ = ["DatabaseSchemaMixin"]
-
-

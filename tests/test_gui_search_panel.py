@@ -47,6 +47,7 @@ def test_restore_search_panel_round_trip_and_cabin(qapp):
     assert panel.date_dep.date() == QDate.fromString(dep, "yyyyMMdd")
     assert panel.date_ret.date() == QDate.fromString(ret, "yyyyMMdd")
 
+
 def test_restore_search_panel_oneway_disables_return_date(qapp):
     panel = _build_search_panel()
 
@@ -71,6 +72,7 @@ def test_restore_search_panel_oneway_disables_return_date(qapp):
     assert panel.rb_oneway.isChecked()
     assert panel.date_ret.isEnabled() is False
 
+
 def test_search_params_prefer_editable_airport_text_over_stale_data(qapp):
     panel = _build_search_panel()
     panel.cb_origin.setEditable(True)
@@ -87,6 +89,7 @@ def test_search_params_prefer_editable_airport_text_over_stale_data(qapp):
 
     assert params["origin"] == "HND"
     assert params["dest"] == "KIX"
+
 
 def test_restore_search_panel_restores_sel_domestic_route(qapp):
     class _Prefs:
@@ -144,6 +147,7 @@ def test_restore_search_panel_restores_sel_domestic_route(qapp):
     assert panel.cb_dest.currentData() == "CJU"
     assert panel.cb_cabin_class.currentData() == "BUSINESS"
 
+
 def test_search_panel_save_restore_settings_round_trips_sel(qapp):
     class _Prefs:
         def __init__(self):
@@ -191,6 +195,7 @@ def test_search_panel_save_restore_settings_round_trips_sel(qapp):
     assert restored.cb_origin.currentData() == "SEL"
     assert restored.cb_dest.currentData() == "CJU"
 
+
 def test_flight_type_change_preserves_custom_origin_preset(qapp):
     class _RadioStub:
         def __init__(self):
@@ -229,6 +234,7 @@ def test_flight_type_change_preserves_custom_origin_preset(qapp):
     assert ctx.cb_origin.findData("ZZZ") >= 0
     assert ctx.cb_dest.findData("YYY") >= 0
 
+
 def test_refresh_combos_respects_domestic_mode(qapp):
     class _Prefs:
         def __init__(self):
@@ -264,12 +270,12 @@ def test_refresh_combos_respects_domestic_mode(qapp):
     panel._refresh_combos()
 
     codes = {
-        panel.cb_origin.itemData(index)
-        for index in range(panel.cb_origin.count())
+        panel.cb_origin.itemData(index) for index in range(panel.cb_origin.count())
     }
     assert codes
     assert codes <= config.DOMESTIC_AIRPORT_CODES
     assert panel.cb_origin.findData("ZZZ") == -1
+
 
 def test_restore_last_search_avoids_direct_table_render():
     class _DummyStatusBar:
@@ -297,14 +303,23 @@ def test_restore_last_search_avoids_direct_table_render():
         def get_last_search_results(self):
             return (
                 {"origin": "ICN", "dest": "NRT", "dep": "20260301", "ret": "20260305"},
-                [FlightResult(airline="A", price=120000, departure_time="10:00", arrival_time="12:00")],
+                [
+                    FlightResult(
+                        airline="A",
+                        price=120000,
+                        departure_time="10:00",
+                        arrival_time="12:00",
+                    )
+                ],
                 "2026-01-01 12:00:00",
                 48.0,
             )
 
     class _DummyTable:
         def update_data(self, _):
-            raise AssertionError("table.update_data should not be called directly in _restore_last_search")
+            raise AssertionError(
+                "table.update_data should not be called directly in _restore_last_search"
+            )
 
     class _DummyContext:
         def __init__(self):
@@ -332,6 +347,7 @@ def test_restore_last_search_avoids_direct_table_render():
     assert ctx.tabs.index == 0
     assert any("오래된 검색 데이터" in msg for msg in ctx._status_bar.messages)
 
+
 def test_filter_debounce_applies_last_event_once(qapp):
     class _DebounceContext:
         def __init__(self):
@@ -349,7 +365,9 @@ def test_filter_debounce_applies_last_event_once(qapp):
     ctx = _DebounceContext()
 
     for h in range(5):
-        MainWindow._schedule_filter_apply(cast(MainWindow, ctx), {"start_time": h, "end_time": 24})
+        MainWindow._schedule_filter_apply(
+            cast(MainWindow, ctx), {"start_time": h, "end_time": 24}
+        )
 
     deadline = time.time() + 0.5
     while time.time() < deadline and not ctx.applied:
@@ -357,6 +375,7 @@ def test_filter_debounce_applies_last_event_once(qapp):
         time.sleep(0.01)
     assert len(ctx.applied) == 1
     assert ctx.applied[0]["start_time"] == 4
+
 
 def test_restore_search_from_history_restores_cabin_class(monkeypatch):
     class _HistoryItem:
@@ -377,8 +396,14 @@ def test_restore_search_from_history_restores_cabin_class(monkeypatch):
         def _restore_search_panel_from_params(self, params):
             MainWindow._restore_search_panel_from_params(self, params)
 
-    monkeypatch.setattr(QMessageBox, "information", lambda *args, **kwargs: QMessageBox.StandardButton.Ok)
-    monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: QMessageBox.StandardButton.Ok)
+    monkeypatch.setattr(
+        QMessageBox,
+        "information",
+        lambda *args, **kwargs: QMessageBox.StandardButton.Ok,
+    )
+    monkeypatch.setattr(
+        QMessageBox, "warning", lambda *args, **kwargs: QMessageBox.StandardButton.Ok
+    )
 
     payload = {
         "origin": "ICN",
@@ -392,6 +417,7 @@ def test_restore_search_from_history_restores_cabin_class(monkeypatch):
     MainWindow.restore_search_from_history(ctx, _HistoryItem(payload))
 
     assert panel.cb_cabin_class.currentData() == "BUSINESS"
+
 
 def test_domestic_mode_blocks_non_domestic_manual_input(qapp, monkeypatch):
     class _Prefs:
@@ -429,7 +455,11 @@ def test_domestic_mode_blocks_non_domestic_manual_input(qapp, monkeypatch):
     warnings = []
     panel.search_requested.connect(lambda *args: emitted.append(args))
 
-    monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: warnings.append(args) or QMessageBox.StandardButton.Ok)
+    monkeypatch.setattr(
+        QMessageBox,
+        "warning",
+        lambda *args, **kwargs: warnings.append(args) or QMessageBox.StandardButton.Ok,
+    )
 
     panel.rb_domestic.setChecked(True)
     panel._on_flight_type_changed()
@@ -444,4 +474,3 @@ def test_domestic_mode_blocks_non_domestic_manual_input(qapp, monkeypatch):
 
     assert warnings
     assert emitted == []
-

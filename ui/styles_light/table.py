@@ -1,4 +1,4 @@
-""""Table" section of the styles_light theme (SRP: one QSS section per module)."""
+""" "Table" section of the styles_light theme (SRP: one QSS section per module)."""
 
 TABLE = """/* ===== Table ===== */
 QTableWidget {

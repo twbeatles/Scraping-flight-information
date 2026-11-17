@@ -8,7 +8,9 @@ from ui.search_panel_shared import QFrame, SearchPanelPrefs, Signal
 from ui.search_panel_state import SearchPanelStateMixin
 
 
-class SearchPanel(SearchPanelStateMixin, SearchPanelActionsMixin, SearchPanelBuildMixin, QFrame):
+class SearchPanel(
+    SearchPanelStateMixin, SearchPanelActionsMixin, SearchPanelBuildMixin, QFrame
+):
     search_requested = Signal(str, str, str, str, int, str)
 
     def __init__(self, prefs: SearchPanelPrefs) -> None:

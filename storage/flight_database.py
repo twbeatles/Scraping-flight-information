@@ -37,9 +37,11 @@ class FlightDatabase(
         self.recovery_backup_path: str | None = None
         if db_path is None:
             # Determine appropriate path based on environment
-            if getattr(sys, 'frozen', False):
+            if getattr(sys, "frozen", False):
                 # Running as PyInstaller Bundle (EXE) -> Use AppData/Local
-                app_data = os.path.join(os.environ.get('LOCALAPPDATA', os.path.expanduser('~')), 'FlightBot')
+                app_data = os.path.join(
+                    os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "FlightBot"
+                )
                 os.makedirs(app_data, exist_ok=True)
                 self.db_path = os.path.join(app_data, "flight_data.db")
             else:
@@ -47,7 +49,7 @@ class FlightDatabase(
                 self.db_path = "flight_data.db"
         else:
             self.db_path = db_path
-            
+
         # Ensure directory exists for custom paths
         db_dir = os.path.dirname(os.path.abspath(self.db_path))
         if db_dir and not os.path.exists(db_dir):
@@ -56,8 +58,10 @@ class FlightDatabase(
             except Exception as e:
                 logger.error(f"Failed to create DB directory: {e}")
 
-        if getattr(sys, 'frozen', False):
-            app_data = os.path.join(os.environ.get('LOCALAPPDATA', os.path.expanduser('~')), 'FlightBot')
+        if getattr(sys, "frozen", False):
+            app_data = os.path.join(
+                os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "FlightBot"
+            )
             log_dir = os.path.join(app_data, "logs")
         else:
             log_dir = os.path.join(os.getcwd(), "logs")
@@ -82,7 +86,9 @@ class FlightDatabase(
 
     def _recover_database_file(self, error: Exception) -> bool:
         if self.db_path == ":memory:" or not os.path.exists(self.db_path):
-            logger.error("Database initialization failed without recoverable file: %s", error)
+            logger.error(
+                "Database initialization failed without recoverable file: %s", error
+            )
             return False
 
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -109,19 +115,24 @@ class FlightDatabase(
                 backup_error,
             )
             return False
+
     def _get_connection(self):
         """Thread-safe connection management with proper initialization"""
-        if not hasattr(FlightDatabase._local, 'connections'):
+        if not hasattr(FlightDatabase._local, "connections"):
             FlightDatabase._local.connections = {}
-        
+
         db_key = os.path.abspath(self.db_path)
         conn = FlightDatabase._local.connections.get(db_key)
-        
+
         # 연결이 없거나 닫혔을 경우 새로 생성
         if conn is None:
             conn = sqlite3.connect(self.db_path, check_same_thread=False)
-            conn.execute("PRAGMA journal_mode=WAL")  # Write-Ahead Logging for better concurrency
-            conn.execute("PRAGMA synchronous=NORMAL")  # Faster writes with reasonable safety
+            conn.execute(
+                "PRAGMA journal_mode=WAL"
+            )  # Write-Ahead Logging for better concurrency
+            conn.execute(
+                "PRAGMA synchronous=NORMAL"
+            )  # Faster writes with reasonable safety
             FlightDatabase._local.connections[db_key] = conn
             with FlightDatabase._registry_lock:
                 FlightDatabase._connections_by_path.setdefault(db_key, []).append(conn)
@@ -136,8 +147,10 @@ class FlightDatabase(
                 conn.execute("PRAGMA synchronous=NORMAL")
                 FlightDatabase._local.connections[db_key] = conn
                 with FlightDatabase._registry_lock:
-                    FlightDatabase._connections_by_path.setdefault(db_key, []).append(conn)
-        
+                    FlightDatabase._connections_by_path.setdefault(db_key, []).append(
+                        conn
+                    )
+
         return conn
 
     @classmethod
@@ -174,5 +187,5 @@ class FlightDatabase(
 
     def close(self):
         self.close_path_connections()
-    
+
     # ===== 즐겨찾기 =====

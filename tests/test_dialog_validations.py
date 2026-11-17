@@ -1,4 +1,3 @@
-
 from PySide6.QtCore import QDate
 from PySide6.QtWidgets import QMessageBox
 
@@ -22,7 +21,9 @@ class _FakeDB:
     def __init__(self):
         self.add_calls = []
 
-    def add_price_alert(self, origin, dest, dep, ret, target, cabin_class="ECONOMY", adults=1):
+    def add_price_alert(
+        self, origin, dest, dep, ret, target, cabin_class="ECONOMY", adults=1
+    ):
         self.add_calls.append((origin, dest, dep, ret, target, cabin_class, adults))
         return 1
 
@@ -49,7 +50,11 @@ def test_multi_dest_rejects_origin_in_destinations(qapp, monkeypatch):
     dlg.date_dep.setDate(dep)
     dlg.date_ret.setDate(ret)
 
-    monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: warnings.append(args) or QMessageBox.StandardButton.Ok)
+    monkeypatch.setattr(
+        QMessageBox,
+        "warning",
+        lambda *args, **kwargs: warnings.append(args) or QMessageBox.StandardButton.Ok,
+    )
 
     dlg._on_search()
 
@@ -68,12 +73,18 @@ def test_multi_dest_enforces_max_five_destinations(qapp, monkeypatch):
     dlg.date_dep.setDate(dep)
     dlg.date_ret.setDate(ret)
 
-    selectable_codes = [code for code, cb in dlg.dest_checkboxes.items() if cb.isEnabled()]
+    selectable_codes = [
+        code for code, cb in dlg.dest_checkboxes.items() if cb.isEnabled()
+    ]
     assert len(selectable_codes) >= 6
     for code in selectable_codes[:6]:
         dlg.dest_checkboxes[code].setChecked(True)
 
-    monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: warnings.append(args) or QMessageBox.StandardButton.Ok)
+    monkeypatch.setattr(
+        QMessageBox,
+        "warning",
+        lambda *args, **kwargs: warnings.append(args) or QMessageBox.StandardButton.Ok,
+    )
     dlg._on_search()
 
     assert warnings
@@ -118,7 +129,14 @@ def test_advanced_dialogs_domestic_mode_limits_airport_options(qapp):
     multi.rb_domestic.setChecked(True)
     multi._refresh_airports()
     assert multi.cb_origin.findData("NRT") == -1
-    assert set(multi.dest_checkboxes.keys()) <= {"ICN", "GMP", "CJU", "PUS", "TAE", "SEL"}
+    assert set(multi.dest_checkboxes.keys()) <= {
+        "ICN",
+        "GMP",
+        "CJU",
+        "PUS",
+        "TAE",
+        "SEL",
+    }
 
     date_range = DateRangeDialog(prefs=_FakePrefs())
     date_range.rb_domestic.setChecked(True)
@@ -145,7 +163,11 @@ def test_date_range_allows_single_day_search(qapp, monkeypatch):
     dlg.date_start.setDate(day)
     dlg.date_end.setDate(day)
 
-    monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: warnings.append(args) or QMessageBox.StandardButton.Ok)
+    monkeypatch.setattr(
+        QMessageBox,
+        "warning",
+        lambda *args, **kwargs: warnings.append(args) or QMessageBox.StandardButton.Ok,
+    )
 
     dlg._on_search()
 
@@ -167,8 +189,14 @@ def test_date_range_blocks_over_30_days(qapp, monkeypatch):
     dlg.date_start.setDate(start)
     dlg.date_end.setDate(end)
 
-    monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: warnings.append(args) or QMessageBox.StandardButton.Ok)
-    monkeypatch.setattr(QMessageBox, "question", lambda *args, **kwargs: QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(
+        QMessageBox,
+        "warning",
+        lambda *args, **kwargs: warnings.append(args) or QMessageBox.StandardButton.Ok,
+    )
+    monkeypatch.setattr(
+        QMessageBox, "question", lambda *args, **kwargs: QMessageBox.StandardButton.Yes
+    )
     dlg._on_search()
 
     assert warnings
@@ -188,8 +216,16 @@ def test_date_range_allows_30_days_with_confirmation(qapp, monkeypatch):
     dlg.date_start.setDate(start)
     dlg.date_end.setDate(end)
 
-    monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: QMessageBox.StandardButton.Ok)
-    monkeypatch.setattr(QMessageBox, "question", lambda *args, **kwargs: questions.append(args) or QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(
+        QMessageBox, "warning", lambda *args, **kwargs: QMessageBox.StandardButton.Ok
+    )
+    monkeypatch.setattr(
+        QMessageBox,
+        "question",
+        lambda *args, **kwargs: (
+            questions.append(args) or QMessageBox.StandardButton.Yes
+        ),
+    )
     dlg._on_search()
 
     assert len(questions) == 1
@@ -206,8 +242,14 @@ def test_price_alert_oneway_saves_none_return_date(qapp, monkeypatch):
     dlg.date_dep.setDate(QDate.currentDate().addDays(7))
     dlg.chk_oneway.setChecked(True)
 
-    monkeypatch.setattr(QMessageBox, "information", lambda *args, **kwargs: QMessageBox.StandardButton.Ok)
-    monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: QMessageBox.StandardButton.Ok)
+    monkeypatch.setattr(
+        QMessageBox,
+        "information",
+        lambda *args, **kwargs: QMessageBox.StandardButton.Ok,
+    )
+    monkeypatch.setattr(
+        QMessageBox, "warning", lambda *args, **kwargs: QMessageBox.StandardButton.Ok
+    )
 
     dlg._add_alert()
 
@@ -228,7 +270,11 @@ def test_price_alert_rejects_return_before_departure(qapp, monkeypatch):
     dlg.chk_oneway.setChecked(False)
 
     warnings = []
-    monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: warnings.append(args) or QMessageBox.StandardButton.Ok)
+    monkeypatch.setattr(
+        QMessageBox,
+        "warning",
+        lambda *args, **kwargs: warnings.append(args) or QMessageBox.StandardButton.Ok,
+    )
 
     dlg._add_alert()
 

@@ -25,7 +25,9 @@ if TYPE_CHECKING:
 logger = logging.getLogger("ScraperV2")
 
 
-def _extract_international_prices_via_api(scraper: "PlaywrightScraper") -> List[FlightResult]:
+def _extract_international_prices_via_api(
+    scraper: "PlaywrightScraper",
+) -> List[FlightResult]:
     try:
         context = getattr(scraper, "_last_search_context", {}) or {}
         if not context or context.get("is_domestic"):
@@ -51,7 +53,9 @@ def _extract_international_prices_via_api(scraper: "PlaywrightScraper") -> List[
                 cache_search_key(scraper, trip_kind="international", key=search_key)
         if not search_key:
             logger.info("국제선 API search key를 찾지 못했습니다: %s", initial)
-            _record_international_api_failure(scraper, "international_api_key_missing", initial)
+            _record_international_api_failure(
+                scraper, "international_api_key_missing", initial
+            )
             return []
 
         status_url = adapter.build_international_status_url(search_key)
@@ -76,15 +80,22 @@ def _extract_international_prices_via_api(scraper: "PlaywrightScraper") -> List[
             status_meta = get_api_meta(status_payload)
             if status_meta and not bool(status_meta.get("ok", True)):
                 logger.info("국제선 API status HTTP 실패: %s", status_meta)
-                _record_international_api_failure(scraper, "international_api_http_failed", status_payload)
+                _record_international_api_failure(
+                    scraper, "international_api_http_failed", status_payload
+                )
                 return []
-            if str(status_payload.get(adapter.status_field) or "").upper() == complete_value:
+            if (
+                str(status_payload.get(adapter.status_field) or "").upper()
+                == complete_value
+            ):
                 if isinstance(getattr(scraper, "_search_metrics", None), dict):
                     scraper._search_metrics["api_status_poll_attempts"] = attempt + 1
                 break
             if status_payload.get(adapter.error_code_field):
                 logger.info("국제선 API status 실패: %s", status_payload)
-                _record_international_api_failure(scraper, "international_api_status_failed", status_payload)
+                _record_international_api_failure(
+                    scraper, "international_api_status_failed", status_payload
+                )
                 return []
             if scraper.page:
                 wait_ms = min(poll_initial_ms * (attempt // 5 + 1), poll_max_ms)
@@ -93,12 +104,16 @@ def _extract_international_prices_via_api(scraper: "PlaywrightScraper") -> List[
                 logger.info("국제선 API status polling timeout: %s", search_key)
                 if isinstance(getattr(scraper, "_search_metrics", None), dict):
                     scraper._search_metrics["api_status_poll_attempts"] = attempt + 1
-                _record_international_api_failure(scraper, "international_api_status_timeout", status_payload)
+                _record_international_api_failure(
+                    scraper, "international_api_status_timeout", status_payload
+                )
                 return []
 
         payloads = _fetch_international_result_pages(scraper, search_key)
         if not payloads:
-            _record_international_api_failure(scraper, "international_api_result_fetch_failed", {})
+            _record_international_api_failure(
+                scraper, "international_api_result_fetch_failed", {}
+            )
             return []
 
         items: List[Dict[str, Any]] = []
@@ -121,8 +136,13 @@ def _extract_international_prices_via_api(scraper: "PlaywrightScraper") -> List[
                     items.extend(item for item in value if isinstance(item, dict))
 
         if not items:
-            logger.info("국제선 API 결과 payload shape mismatch: %s", list(payloads[0].keys())[:10])
-            _record_international_api_failure(scraper, "international_api_payload_mismatch", payloads[0])
+            logger.info(
+                "국제선 API 결과 payload shape mismatch: %s",
+                list(payloads[0].keys())[:10],
+            )
+            _record_international_api_failure(
+                scraper, "international_api_payload_mismatch", payloads[0]
+            )
             return []
 
         normalized: Dict[str, FlightResult] = {}
@@ -145,7 +165,9 @@ def _extract_international_prices_via_api(scraper: "PlaywrightScraper") -> List[
         )
     except Exception as exc:
         logger.info("국제선 API 추출 예외: %s", exc)
-        _record_international_api_failure(scraper, "international_api_exception", {"error": str(exc)})
+        _record_international_api_failure(
+            scraper, "international_api_exception", {"error": str(exc)}
+        )
         return []
 
 
@@ -171,11 +193,15 @@ def _fetch_international_result_pages(
     payloads = [first_payload]
     page_meta = first_payload.get(adapter.page_meta_key)
     if not isinstance(page_meta, dict):
-        _record_international_pagination_metrics(scraper, fetched_pages=1, total_pages=1, page_cap=1)
+        _record_international_pagination_metrics(
+            scraper, fetched_pages=1, total_pages=1, page_cap=1
+        )
         return payloads
 
     total_count = _coerce_int(page_meta.get(adapter.page_total_count_field))
-    page_size = max(_coerce_int(page_meta.get(adapter.page_size_field)), default_page_size)
+    page_size = max(
+        _coerce_int(page_meta.get(adapter.page_size_field)), default_page_size
+    )
     total_pages = max((total_count + page_size - 1) // page_size, 1)
     page_cap = max(int(getattr(scraper_config, "INTERNATIONAL_API_MAX_PAGES", 50)), 1)
     limited_total_pages = min(total_pages, page_cap)
@@ -237,7 +263,9 @@ def _record_international_api_failure(
     adapter = get_interpark_adapter()
     meta = get_api_meta(payload) if isinstance(payload, dict) else {}
     metrics["api_failure_reason"] = reason
-    metrics["api_failure_payload_keys"] = list(payload.keys())[:20] if isinstance(payload, dict) else []
+    metrics["api_failure_payload_keys"] = (
+        list(payload.keys())[:20] if isinstance(payload, dict) else []
+    )
     if isinstance(payload, dict):
         code = payload.get(adapter.error_code_field)
         if code:

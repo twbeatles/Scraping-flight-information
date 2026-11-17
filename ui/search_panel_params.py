@@ -41,7 +41,9 @@ def get_panel_search_params(
         "origin": _combo_airport_code(panel.cb_origin),
         "dest": _combo_airport_code(panel.cb_dest),
         "dep": panel.date_dep.date().toString("yyyyMMdd"),
-        "ret": panel.date_ret.date().toString("yyyyMMdd") if panel.rb_round.isChecked() else None,
+        "ret": panel.date_ret.date().toString("yyyyMMdd")
+        if panel.rb_round.isChecked()
+        else None,
         "adults": panel.spin_adults.value(),
         "child": panel.spin_child.value() if hasattr(panel, "spin_child") else 0,
         "infant": panel.spin_infant.value() if hasattr(panel, "spin_infant") else 0,
@@ -54,7 +56,9 @@ def get_panel_search_params(
     return config.normalize_search_params(params)
 
 
-def apply_search_params_to_panel(panel: Any, params: dict[str, Any] | None) -> dict[str, Any]:
+def apply_search_params_to_panel(
+    panel: Any, params: dict[str, Any] | None
+) -> dict[str, Any]:
     normalized = config.normalize_search_params(params)
 
     is_domestic = normalized.get("is_domestic", False)

@@ -15,6 +15,7 @@ class _PlaywrightPageStubMixin:
     def on(self, _event, _handler):
         return None
 
+
 def test_api_first_domestic_round_trip_uses_combination_path(monkeypatch):
     """Domestic round-trip must not early-return one-way outbound API lists."""
     from scraping.models import FlightResult
@@ -82,6 +83,7 @@ def test_api_first_domestic_round_trip_uses_combination_path(monkeypatch):
     assert results and results[0].is_round_trip is True
     assert results[0].price == 70000
 
+
 def test_combine_round_trip_preserves_airports_and_seats():
     scraper = PlaywrightScraper()
     outbound = [
@@ -123,6 +125,7 @@ def test_combine_round_trip_preserves_airports_and_seats():
     assert combined[0].return_departure_airport == "CJU"
     assert combined[0].return_arrival_airport == "GMP"
     assert combined[0].seat_availability == 2
+
 
 def test_domestic_api_retries_once_on_invalid_cache_search_key(monkeypatch):
     from scraping.domestic.api import extract_domestic_api_flights_data
@@ -167,7 +170,9 @@ def test_domestic_api_retries_once_on_invalid_cache_search_key(monkeypatch):
             ],
         }
 
-    monkeypatch.setattr("scraping.domestic.api._fetch_domestic_search_page", _fake_fetch)
+    monkeypatch.setattr(
+        "scraping.domestic.api._fetch_domestic_search_page", _fake_fetch
+    )
 
     items, meta = extract_domestic_api_flights_data(scraper)
 
@@ -178,14 +183,20 @@ def test_domestic_api_retries_once_on_invalid_cache_search_key(monkeypatch):
     assert meta["fetched_pages"] == 1
     assert scraper._search_metrics.get("api_key_retry_count") == 1
 
+
 def test_domestic_api_pagination_respects_page_cap(monkeypatch):
     calls = []
     scraper = PlaywrightScraper()
     cast(Any, scraper).page = object()
     scraper._last_search_context = {"cabin_class": "ECONOMY"}
 
-    monkeypatch.setattr("scraping.domestic.api.resolve_search_key", lambda *_args, **_kwargs: "DOMESTIC::cap")
-    monkeypatch.setattr("scraping.domestic.api.scraper_config.DOMESTIC_API_MAX_PAGES", 2)
+    monkeypatch.setattr(
+        "scraping.domestic.api.resolve_search_key",
+        lambda *_args, **_kwargs: "DOMESTIC::cap",
+    )
+    monkeypatch.setattr(
+        "scraping.domestic.api.scraper_config.DOMESTIC_API_MAX_PAGES", 2
+    )
 
     def _fake_fetch(_scraper, _url, *, method="GET", body=None):
         page_number = int((body or {}).get("pageNumber", 1))
@@ -216,6 +227,7 @@ def test_domestic_api_pagination_respects_page_cap(monkeypatch):
     assert metadata["page_cap"] == 2
     assert metadata["total_pages_estimated"] == 5
 
+
 def test_domestic_prewait_failure_is_not_final_after_later_api_success(monkeypatch):
     keys = iter(["", "DOMESTIC::ok"])
     scraper = PlaywrightScraper()
@@ -223,7 +235,9 @@ def test_domestic_prewait_failure_is_not_final_after_later_api_success(monkeypat
     scraper._last_search_context = {"cabin_class": "ECONOMY"}
     scraper._search_metrics = {}
 
-    monkeypatch.setattr("scraping.domestic.api.resolve_search_key", lambda *_args, **_kwargs: next(keys))
+    monkeypatch.setattr(
+        "scraping.domestic.api.resolve_search_key", lambda *_args, **_kwargs: next(keys)
+    )
 
     def _fake_fetch(_scraper, _url, *, method="GET", body=None):
         return {
@@ -252,22 +266,42 @@ def test_domestic_prewait_failure_is_not_final_after_later_api_success(monkeypat
     assert items
     assert scraper._manual_reason == ""
     assert "api_failure_reason" not in scraper._search_metrics
-    assert scraper._search_metrics["prewait_api_failure_reason"] == "domestic_api_key_missing"
+    assert (
+        scraper._search_metrics["prewait_api_failure_reason"]
+        == "domestic_api_key_missing"
+    )
+
 
 def test_domestic_topk_combination_matches_naive_ordering():
     scraper = PlaywrightScraper()
     max_results = 7
     outbound = [
-        {"airline": "A", "price": 100000 + i * 1000, "depTime": f"0{i}:00", "arrTime": f"1{i}:00", "stops": i % 2}
+        {
+            "airline": "A",
+            "price": 100000 + i * 1000,
+            "depTime": f"0{i}:00",
+            "arrTime": f"1{i}:00",
+            "stops": i % 2,
+        }
         for i in range(8)
     ]
     inbound = [
-        {"airline": "B", "price": 120000 + j * 1500, "depTime": f"1{j}:30", "arrTime": f"2{j}:30", "stops": j % 2}
+        {
+            "airline": "B",
+            "price": 120000 + j * 1500,
+            "depTime": f"1{j}:30",
+            "arrTime": f"2{j}:30",
+            "stops": j % 2,
+        }
         for j in range(8)
     ]
 
-    top_outbound = sorted(outbound, key=lambda x: x["price"])[: scraper_config.DOMESTIC_COMBINATION_TOP_N]
-    top_inbound = sorted(inbound, key=lambda x: x["price"])[: scraper_config.DOMESTIC_COMBINATION_TOP_N]
+    top_outbound = sorted(outbound, key=lambda x: x["price"])[
+        : scraper_config.DOMESTIC_COMBINATION_TOP_N
+    ]
+    top_inbound = sorted(inbound, key=lambda x: x["price"])[
+        : scraper_config.DOMESTIC_COMBINATION_TOP_N
+    ]
     seen = set()
     naive = []
     for ob in top_outbound:
@@ -281,13 +315,22 @@ def test_domestic_topk_combination_matches_naive_ordering():
     naive.sort(key=lambda x: x[2])
     naive = naive[:max_results]
 
-    combined = scraper._combine_domestic_round_trip(outbound, inbound, max_results=max_results)
+    combined = scraper._combine_domestic_round_trip(
+        outbound, inbound, max_results=max_results
+    )
     combined_keys = [
-        (f.airline, f.return_airline, f.price, f.departure_time, f.return_departure_time)
+        (
+            f.airline,
+            f.return_airline,
+            f.price,
+            f.departure_time,
+            f.return_departure_time,
+        )
         for f in combined
     ]
 
     assert combined_keys == naive
+
 
 def test_domestic_api_path_paginates_and_normalizes_results():
     class _FakePage:
@@ -296,9 +339,15 @@ def test_domestic_api_path_paginates_and_normalizes_results():
             self.fetch_scripts = []
 
         def evaluate(self, script):
-            if "performance.getEntriesByType('resource')" in script and "DOMESTIC::" in script:
+            if (
+                "performance.getEntriesByType('resource')" in script
+                and "DOMESTIC::" in script
+            ):
                 return ["DOMESTIC::outbound"]
-            if "fetch(" in script and "/domestic/flights/search/DOMESTIC::outbound" in script:
+            if (
+                "fetch(" in script
+                and "/domestic/flights/search/DOMESTIC::outbound" in script
+            ):
                 self.fetch_scripts.append(script)
                 self.fetch_calls += 1
                 if self.fetch_calls == 1:
@@ -365,7 +414,9 @@ def test_domestic_api_path_paginates_and_normalizes_results():
                     ],
                 }
             if "const candidates = document.querySelectorAll(" in script:
-                raise AssertionError("DOM fallback should not run when domestic API succeeds")
+                raise AssertionError(
+                    "DOM fallback should not run when domestic API succeeds"
+                )
             raise AssertionError(f"Unexpected script: {script[:120]}")
 
     scraper = PlaywrightScraper()
@@ -387,7 +438,9 @@ def test_domestic_api_path_paginates_and_normalizes_results():
 
     assert [result.price for result in results] == [35000, 39000, 42000]
     assert page.fetch_scripts
-    assert all('\\"byCabins\\": [\\"ECONOMY\\"]' in script for script in page.fetch_scripts)
+    assert all(
+        '\\"byCabins\\": [\\"ECONOMY\\"]' in script for script in page.fetch_scripts
+    )
     assert all("byAirline" not in script for script in page.fetch_scripts)
     assert all(result.extraction_source == "domestic_api" for result in results)
     assert results[0].airline == "제주항공"
@@ -399,6 +452,7 @@ def test_domestic_api_path_paginates_and_normalizes_results():
     assert scraper._search_metrics["api_total_count"] == 45
     assert scraper._search_metrics["fetched_pages"] == 3
     assert scraper._search_metrics["api_item_count"] == 3
+
 
 def test_domestic_round_trip_return_key_missing_falls_back_to_dom(monkeypatch):
     class _FakePage:
@@ -465,6 +519,7 @@ def test_domestic_round_trip_return_key_missing_falls_back_to_dom(monkeypatch):
     assert scraper._search_metrics["fetched_pages"] == 1
     assert scraper._search_metrics["api_item_count"] == 2
     assert scraper._search_metrics["outbound_clicked"] is True
+
 
 def test_domestic_round_trip_retries_next_candidate_on_click_miss(monkeypatch):
     class _FakePage:
@@ -546,6 +601,7 @@ def test_domestic_round_trip_retries_next_candidate_on_click_miss(monkeypatch):
     assert scraper._search_metrics["outbound_click_attempts"] == 2
     assert scraper._search_metrics["outbound_clicked"] is True
 
+
 def test_domestic_round_trip_dedup_preserves_distinct_flight_numbers():
     scraper = PlaywrightScraper()
     outbound = [
@@ -584,6 +640,7 @@ def test_domestic_round_trip_dedup_preserves_distinct_flight_numbers():
 
     assert len(combined) == 2
     assert {flight.flight_number for flight in combined} == {"A100", "A101"}
+
 
 def test_domestic_one_way_search_uses_api_first_extractor(monkeypatch):
     class _FakePage(_PlaywrightPageStubMixin):
@@ -626,12 +683,26 @@ def test_domestic_one_way_search_uses_api_first_extractor(monkeypatch):
         return domestic_results
 
     monkeypatch.setattr(scraper, "_init_browser", _fake_init_browser)
-    monkeypatch.setattr(scraper, "_wait_for_results", lambda *_args, **_kwargs: {"found": True, "selector": 'button:has-text("원")'})
+    monkeypatch.setattr(
+        scraper,
+        "_wait_for_results",
+        lambda *_args, **_kwargs: {"found": True, "selector": 'button:has-text("원")'},
+    )
     monkeypatch.setattr(scraper, "_extract_domestic_prices", _fake_domestic_extract)
     monkeypatch.setattr(scraper, "close", lambda: None)
-    monkeypatch.setattr("scraping.playwright_scraper.time.sleep", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(
+        "scraping.playwright_scraper.time.sleep", lambda *_args, **_kwargs: None
+    )
 
-    results = scraper.search("GMP", "CJU", "2026-03-01", None, adults=1, cabin_class="ECONOMY", max_results=50)
+    results = scraper.search(
+        "GMP",
+        "CJU",
+        "2026-03-01",
+        None,
+        adults=1,
+        cabin_class="ECONOMY",
+        max_results=50,
+    )
 
     assert calls["domestic"] == 1
     assert len(results) == 25
@@ -639,4 +710,3 @@ def test_domestic_one_way_search_uses_api_first_extractor(monkeypatch):
     assert page.urls
     assert "20260301" in page.urls[0]
     assert "2026-03-01" not in page.urls[0]
-

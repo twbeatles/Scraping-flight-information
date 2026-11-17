@@ -30,10 +30,12 @@ class ManualModeMixin:
                     "details": {"manual_reason": manual_reason},
                 }
             )
-        
+
         self.manual_frame.setVisible(True)
         if hasattr(self, "manual_status_label"):
-            self.manual_status_label.setText("🖐️ <b>수동 모드 활성화됨</b> - 브라우저가 유지됩니다")
+            self.manual_status_label.setText(
+                "🖐️ <b>수동 모드 활성화됨</b> - 브라우저가 유지됩니다"
+            )
         self.progress_bar.setRange(0, 100)
         self.progress_bar.setValue(50)
         self.progress_bar.setFormat("수동 모드 대기 중...")
@@ -43,10 +45,14 @@ class ManualModeMixin:
             )
         else:
             self.log_viewer.append_log("수동 모드로 전환됨.")
-        
-        QMessageBox.warning(self, "수동 모드 전환", 
-                            "자동 추출에 실패했습니다.\n"
-                            "브라우저창이 유지됩니다. 직접 검색 후 '데이터 추출하기' 버튼을 누르세요.")
+
+        QMessageBox.warning(
+            self,
+            "수동 모드 전환",
+            "자동 추출에 실패했습니다.\n"
+            "브라우저창이 유지됩니다. 직접 검색 후 '데이터 추출하기' 버튼을 누르세요.",
+        )
+
     def _manual_extract(self: Any):
         if not self.active_searcher:
             return
@@ -70,7 +76,9 @@ class ManualModeMixin:
                             "route": route,
                             "manual_mode": True,
                             "result_count": len(results),
-                            "extraction_source": getattr(results[0], "extraction_source", ""),
+                            "extraction_source": getattr(
+                                results[0], "extraction_source", ""
+                            ),
                             "confidence": getattr(results[0], "confidence", 0.0),
                             "details": {"manual_reason": manual_reason},
                         }
@@ -107,7 +115,10 @@ class ManualModeMixin:
             QMessageBox.critical(self, "오류", str(e))
         finally:
             if hasattr(self, "manual_status_label"):
-                self.manual_status_label.setText("🖐️ <b>수동 모드 유지 중</b> - 필요 시 다시 추출 가능합니다")
+                self.manual_status_label.setText(
+                    "🖐️ <b>수동 모드 유지 중</b> - 필요 시 다시 추출 가능합니다"
+                )
+
     def _close_active_browser(self: Any, confirm: bool = True):
         if not self.active_searcher:
             return
@@ -116,7 +127,7 @@ class ManualModeMixin:
                 self,
                 "브라우저 닫기",
                 "수동 모드 브라우저를 닫으시겠습니까?\n(열려있는 페이지는 종료됩니다)",
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             )
             if reply != QMessageBox.StandardButton.Yes:
                 return
@@ -128,4 +139,3 @@ class ManualModeMixin:
         finally:
             self.active_searcher = None
             self.manual_frame.setVisible(False)
-

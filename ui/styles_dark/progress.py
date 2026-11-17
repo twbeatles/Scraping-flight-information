@@ -1,4 +1,4 @@
-""""Progress Bar (Premium Animated Gradient)" section of the styles_dark theme (SRP: one QSS section per module)."""
+""" "Progress Bar (Premium Animated Gradient)" section of the styles_dark theme (SRP: one QSS section per module)."""
 
 PROGRESS = """/* ===== Progress Bar (Premium Animated Gradient) ===== */
 QProgressBar {

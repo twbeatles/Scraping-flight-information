@@ -73,7 +73,11 @@ class DateRangeWorker(CancellableWorker):
             ret_date = None
             try:
                 dep_dt = datetime.strptime(date, "%Y%m%d")
-                ret_date = (dep_dt + timedelta(days=self.return_offset)).strftime("%Y%m%d") if self.return_offset else None
+                ret_date = (
+                    (dep_dt + timedelta(days=self.return_offset)).strftime("%Y%m%d")
+                    if self.return_offset
+                    else None
+                )
             except Exception:
                 pass
 
@@ -87,7 +91,12 @@ class DateRangeWorker(CancellableWorker):
                 if self.is_cancelled():
                     return date, (0, "취소됨"), "cancelled"
                 results = searcher.search(
-                    self.origin, self.dest, date, ret_date, self.adults, self.cabin_class,
+                    self.origin,
+                    self.dest,
+                    date,
+                    ret_date,
+                    self.adults,
+                    self.cabin_class,
                     max_results=self.max_results,
                     progress_callback=lambda msg: self.progress.emit(msg),
                     background_mode=True,
@@ -123,18 +132,28 @@ class DateRangeWorker(CancellableWorker):
                 if self.is_cancelled():
                     self._close_all_active_searchers()
                     _cancel_and_shutdown_executor(executor, futures)
-                    self.progress.emit(f"⚠️ 날짜 범위 검색이 취소되었습니다. ({len(all_results)}개 날짜 분석)")
+                    self.progress.emit(
+                        f"⚠️ 날짜 범위 검색이 취소되었습니다. ({len(all_results)}개 날짜 분석)"
+                    )
                     return
 
-                while pending and len(futures) < MAX_PARALLEL_WORKERS and not self.is_cancelled():
+                while (
+                    pending
+                    and len(futures) < MAX_PARALLEL_WORKERS
+                    and not self.is_cancelled()
+                ):
                     date = pending.pop(0)
-                    self.progress.emit(f"📟 [{completed + len(futures) + 1}/{total}] {date} 검색 대기...")
+                    self.progress.emit(
+                        f"📟 [{completed + len(futures) + 1}/{total}] {date} 검색 대기..."
+                    )
                     futures[executor.submit(search_single, date)] = date
 
                 if not futures:
                     continue
 
-                done, _ = wait(list(futures.keys()), timeout=0.1, return_when=FIRST_COMPLETED)
+                done, _ = wait(
+                    list(futures.keys()), timeout=0.1, return_when=FIRST_COMPLETED
+                )
                 if not done:
                     continue
 
@@ -155,17 +174,25 @@ class DateRangeWorker(CancellableWorker):
                     if status == "cancelled":
                         continue
                     if status == "manual":
-                        self.progress.emit(f"⚠️ {dep_date} - 수동 모드 전환됨, 건너뜁니다. [{completed}/{total}]")
+                        self.progress.emit(
+                            f"⚠️ {dep_date} - 수동 모드 전환됨, 건너뜁니다. [{completed}/{total}]"
+                        )
                         continue
                     if status == "ok":
                         self.date_result.emit(dep_date, price, airline)
-                        self.progress.emit(f"✅ {dep_date}: {price:,}원 ({airline}) [{completed}/{total}]")
+                        self.progress.emit(
+                            f"✅ {dep_date}: {price:,}원 ({airline}) [{completed}/{total}]"
+                        )
                         continue
                     if status == "empty":
-                        self.progress.emit(f"⚠️ {dep_date}: 결과 없음 [{completed}/{total}]")
+                        self.progress.emit(
+                            f"⚠️ {dep_date}: 결과 없음 [{completed}/{total}]"
+                        )
                         continue
 
-                    self.progress.emit(f"⚠️ {dep_date} 검색 실패: {status} [{completed}/{total}]")
+                    self.progress.emit(
+                        f"⚠️ {dep_date} 검색 실패: {status} [{completed}/{total}]"
+                    )
         finally:
             if futures:
                 _cancel_and_shutdown_executor(executor, futures)
@@ -173,5 +200,7 @@ class DateRangeWorker(CancellableWorker):
                 executor.shutdown(wait=False, cancel_futures=True)
 
         self.progress.emit(f"🎾 검색 완료! 총 {len(all_results)}개 날짜 분석")
-        ordered_results = {date: all_results.get(date, (0, "N/A")) for date in self.dates}
+        ordered_results = {
+            date: all_results.get(date, (0, "N/A")) for date in self.dates
+        }
         self.all_finished.emit(ordered_results)

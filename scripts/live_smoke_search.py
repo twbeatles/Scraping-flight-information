@@ -31,7 +31,9 @@ def _future_date(days: int) -> str:
     return (datetime.now() + timedelta(days=days)).strftime("%Y%m%d")
 
 
-def _run_route(kind: str, origin: str, dest: str, dep: str, ret: str | None, max_results: int) -> Dict[str, Any]:
+def _run_route(
+    kind: str, origin: str, dest: str, dep: str, ret: str | None, max_results: int
+) -> Dict[str, Any]:
     searcher = FlightSearcher()
     cleanup_ok = False
     started_at = time.monotonic()
@@ -58,7 +60,11 @@ def _run_route(kind: str, origin: str, dest: str, dep: str, ret: str | None, max
         )
         scraper = getattr(getattr(searcher, "source", None), "scraper", None)
         metrics = dict(getattr(scraper, "_search_metrics", {}) or {})
-        manual_reason = searcher.get_manual_reason() if hasattr(searcher, "get_manual_reason") else ""
+        manual_reason = (
+            searcher.get_manual_reason()
+            if hasattr(searcher, "get_manual_reason")
+            else ""
+        )
         summary.update(
             {
                 "result_count": len(results),
@@ -98,7 +104,9 @@ def _run_route(kind: str, origin: str, dest: str, dep: str, ret: str | None, max
 def _violates_smoke_thresholds(summary: Dict[str, Any], *, page_cap: int) -> bool:
     failed = False
     metrics = summary.get("metrics", {}) or {}
-    fetched_pages = int(metrics.get("fetched_pages") or metrics.get("api_fetched_pages") or 0)
+    fetched_pages = int(
+        metrics.get("fetched_pages") or metrics.get("api_fetched_pages") or 0
+    )
     if fetched_pages > page_cap:
         print(
             f"[fail] {summary['route']} fetched_pages={fetched_pages} exceeds cap={page_cap}",
@@ -119,10 +127,18 @@ def _violates_smoke_thresholds(summary: Dict[str, Any], *, page_cap: int) -> boo
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run manual live smoke searches.")
-    parser.add_argument("--dep", default=_future_date(30), help="Departure date as YYYYMMDD")
-    parser.add_argument("--ret", default=_future_date(33), help="Return date as YYYYMMDD")
+    parser.add_argument(
+        "--dep", default=_future_date(30), help="Departure date as YYYYMMDD"
+    )
+    parser.add_argument(
+        "--ret", default=_future_date(33), help="Return date as YYYYMMDD"
+    )
     parser.add_argument("--max-results", type=int, default=20)
-    parser.add_argument("--fail-on-cap", action="store_true", help="Fail if live search exceeds page caps or leaves stale final failure state.")
+    parser.add_argument(
+        "--fail-on-cap",
+        action="store_true",
+        help="Fail if live search exceeds page caps or leaves stale final failure state.",
+    )
     parser.add_argument("--max-domestic-pages", type=int, default=30)
     parser.add_argument("--max-international-pages", type=int, default=50)
     parser.add_argument(

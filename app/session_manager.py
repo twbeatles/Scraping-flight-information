@@ -9,16 +9,17 @@ from core.file_io import write_text_atomic
 
 logger = logging.getLogger(__name__)
 
+
 class SessionManager:
     """세션 저장/복원 관리자"""
-    
+
     @staticmethod
     def _safe_serialize(obj):
         """객체를 JSON 직렬화 가능한 형태로 안전하게 변환"""
-        if hasattr(obj, 'to_dict'):
+        if hasattr(obj, "to_dict"):
             return obj.to_dict()
-        elif hasattr(obj, '__dict__'):
-            return {k: v for k, v in obj.__dict__.items() if not k.startswith('_')}
+        elif hasattr(obj, "__dict__"):
+            return {k: v for k, v in obj.__dict__.items() if not k.startswith("_")}
         else:
             # 기본 타입은 그대로 반환, 직렬화 불가능한 경우 문자열로 변환
             try:
@@ -26,7 +27,7 @@ class SessionManager:
                 return obj
             except (TypeError, ValueError):
                 return str(obj)
-    
+
     @staticmethod
     def save_session(filepath: str, search_params: dict, results: list) -> bool:
         """세션을 JSON 파일로 저장 (직렬화 검증 포함)"""
@@ -42,14 +43,14 @@ class SessionManager:
                 except (TypeError, ValueError) as e:
                     logger.warning(f"결과 직렬화 실패, 건너뜀: {e}")
                     continue
-            
+
             session_data = {
                 "schema_version": config.SEARCH_PARAMS_SCHEMA_VERSION,
                 "saved_at": datetime.now().isoformat(),
                 "search_params": config.normalize_search_params(search_params),
-                "results": serialized_results
+                "results": serialized_results,
             }
-            
+
             write_text_atomic(
                 filepath,
                 json.dumps(session_data, ensure_ascii=False, indent=2),
@@ -58,16 +59,17 @@ class SessionManager:
         except Exception as e:
             logging.error(f"Session save error: {e}")
             return False
-    
+
     @staticmethod
     def load_session(filepath: str) -> tuple:
         """저장된 세션 로드, (params, results, saved_at) 반환"""
         try:
-            with open(filepath, 'r', encoding='utf-8') as f:
+            with open(filepath, "r", encoding="utf-8") as f:
                 data = json.load(f)
-            
+
             # 결과를 FlightResult 객체로 변환
             from scraper_v2 import FlightResult
+
             results = []
             for r in data.get("results", []):
                 flight = FlightResult(
@@ -98,13 +100,15 @@ class SessionManager:
                     return_baggage=r.get("return_baggage", ""),
                     seat_availability=int(r.get("seat_availability", 0) or 0),
                     arrival_day_offset=int(r.get("arrival_day_offset", 0) or 0),
-                    return_arrival_day_offset=int(r.get("return_arrival_day_offset", 0) or 0),
+                    return_arrival_day_offset=int(
+                        r.get("return_arrival_day_offset", 0) or 0
+                    ),
                     recommendation_tag=r.get("recommendation_tag", ""),
                     confidence=float(r.get("confidence", 0.0) or 0.0),
                     extraction_source=r.get("extraction_source", ""),
                 )
                 results.append(flight)
-            
+
             params = config.normalize_search_params(data.get("search_params", {}))
             return params, results, data.get("saved_at", "")
         except Exception as e:

@@ -1,4 +1,4 @@
-""""List Widget" section of the styles_light theme (SRP: one QSS section per module)."""
+""" "List Widget" section of the styles_light theme (SRP: one QSS section per module)."""
 
 LIST = """/* ===== List Widget ===== */
 QListWidget {

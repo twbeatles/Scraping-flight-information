@@ -27,7 +27,9 @@ logger = logging.getLogger(__name__)
 
 
 class FilterPanel(QFrame):
-    filter_changed = Signal(dict)  # {direct_only, include_layover, airline_category, max_stops}
+    filter_changed = Signal(
+        dict
+    )  # {direct_only, include_layover, airline_category, max_stops}
 
     def __init__(self):
         super().__init__()
@@ -67,7 +69,9 @@ class FilterPanel(QFrame):
         airline_label.setStyleSheet("font-weight: 600; font-size: 14px;")
         row1.addWidget(airline_label)
         self.cb_airline_category = NoWheelComboBox()
-        self.cb_airline_category.setToolTip("LCC: 저비용항공사 (제주항공, 진에어 등)\nFSC: 일반항공사 (대한항공, 아시아나)")
+        self.cb_airline_category.setToolTip(
+            "LCC: 저비용항공사 (제주항공, 진에어 등)\nFSC: 일반항공사 (대한항공, 아시아나)"
+        )
         self.cb_airline_category.addItem("전체", "ALL")
         self.cb_airline_category.addItem("🏷️ LCC (저비용)", "LCC")
         self.cb_airline_category.addItem("✈️ FSC (일반)", "FSC")
@@ -178,7 +182,9 @@ class FilterPanel(QFrame):
         self.spin_max_price.setValue(9999)
         self.spin_max_price.setSuffix("만")
         self.spin_max_price.setStyleSheet(spin_style)
-        self.spin_max_price.setToolTip("최대 가격 (만원 단위, 혜택 반영 비교가 기준, 9999=무제한)")
+        self.spin_max_price.setToolTip(
+            "최대 가격 (만원 단위, 혜택 반영 비교가 기준, 9999=무제한)"
+        )
         self.spin_max_price.valueChanged.connect(self._emit_filter)
         row2.addWidget(self.spin_max_price)
 
@@ -235,9 +241,14 @@ class FilterPanel(QFrame):
         """필터 초기화 - 시그널 차단으로 다중 emit 방지"""
         # 모든 필터 위젯의 시그널 차단
         widgets = [
-            self.cb_stops, self.cb_airline_category,
-            self.spin_start_time, self.spin_end_time,
-            self.spin_ret_start, self.spin_ret_end, self.spin_min_price, self.spin_max_price
+            self.cb_stops,
+            self.cb_airline_category,
+            self.spin_start_time,
+            self.spin_end_time,
+            self.spin_ret_start,
+            self.spin_ret_end,
+            self.spin_min_price,
+            self.spin_max_price,
         ]
         for w in widgets:
             w.blockSignals(True)

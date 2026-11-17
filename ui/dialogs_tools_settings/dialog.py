@@ -83,7 +83,9 @@ class SettingsDialog(QDialog):
     def _run_alert_auto_check_now(self):
         parent = cast(Any, self.parent())
         if not hasattr(parent, "_run_auto_alert_check"):
-            QMessageBox.warning(self, "실행 불가", "자동 알림 점검을 실행할 수 없습니다.")
+            QMessageBox.warning(
+                self, "실행 불가", "자동 알림 점검을 실행할 수 없습니다."
+            )
             return
         parent._run_auto_alert_check(force=True)
         self._refresh_alert_auto_status()

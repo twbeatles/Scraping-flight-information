@@ -110,12 +110,16 @@ def _is_search_api_url(url: str, adapter: InterparkAdapterConfig) -> bool:
 
 
 def _infer_trip_kind(url: str, key: str, adapter: InterparkAdapterConfig) -> str:
-    if adapter.domestic_search_api_path in url or key.startswith(adapter.domestic_key_prefix):
+    if adapter.domestic_search_api_path in url or key.startswith(
+        adapter.domestic_key_prefix
+    ):
         return "domestic"
     return "international"
 
 
-def _record_key_source(scraper: "PlaywrightScraper", trip_kind: str, source: str) -> None:
+def _record_key_source(
+    scraper: "PlaywrightScraper", trip_kind: str, source: str
+) -> None:
     metrics = getattr(scraper, "_search_metrics", None)
     if not isinstance(metrics, dict):
         return

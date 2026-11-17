@@ -11,6 +11,7 @@ TELEMETRY_JSONL_MAX_FILES = 5
 @dataclass
 class FavoriteItem:
     """즐겨찾기 항목"""
+
     id: int
     airline: str
     price: int
@@ -30,6 +31,7 @@ class FavoriteItem:
 @dataclass
 class PriceHistoryItem:
     """가격 히스토리 항목"""
+
     id: int
     origin: str
     destination: str
@@ -42,6 +44,7 @@ class PriceHistoryItem:
 @dataclass
 class PriceAlert:
     """가격 알림 항목"""
+
     id: int
     origin: str
     destination: str

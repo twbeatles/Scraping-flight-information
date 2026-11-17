@@ -89,8 +89,7 @@ def init_browser(
                     "viewport": {"width": 1400, "height": 900},
                     "locale": "ko-KR",
                     "user_agent": (
-                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                        "AppleWebKit/537.36"
+                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
                     ),
                 }
                 scraper.context = playwright.chromium.launch_persistent_context(

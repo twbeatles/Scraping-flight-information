@@ -1,4 +1,4 @@
-""""Slider (Price Filter)" section of the styles_dark theme (SRP: one QSS section per module)."""
+""" "Slider (Price Filter)" section of the styles_dark theme (SRP: one QSS section per module)."""
 
 SLIDER = """/* ===== Slider (Price Filter) ===== */
 QSlider::groove:horizontal {

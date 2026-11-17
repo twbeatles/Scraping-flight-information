@@ -49,16 +49,22 @@ def extract_domestic_api_flights_data(
 
     adapter = get_interpark_adapter()
     api = _api_package()
-    key = str(search_key or "").strip() or api.resolve_search_key(scraper, trip_kind="domestic")
+    key = str(search_key or "").strip() or api.resolve_search_key(
+        scraper, trip_kind="domestic"
+    )
     waited_for_key = False
     if not key:
         waited_for_key = True
         key = api.wait_for_search_key(scraper, trip_kind="domestic")
     if not key:
-        reason = "domestic_api_key_timeout" if waited_for_key else "domestic_api_key_missing"
+        reason = (
+            "domestic_api_key_timeout" if waited_for_key else "domestic_api_key_missing"
+        )
         # Stubs without wait capability still surface the historical missing reason.
         page = getattr(scraper, "page", None)
-        if waited_for_key and not (page is not None and hasattr(page, "wait_for_timeout")):
+        if waited_for_key and not (
+            page is not None and hasattr(page, "wait_for_timeout")
+        ):
             reason = "domestic_api_key_missing"
         logger.info("국내선 API search key를 찾지 못했습니다 (%s).", reason)
         _record_domestic_api_failure(scraper, reason, {})
@@ -86,7 +92,9 @@ def extract_domestic_api_flights_data(
             cabin=cabin,
         )
         if not payload:
-            _record_domestic_api_failure(scraper, "domestic_api_result_fetch_failed", {})
+            _record_domestic_api_failure(
+                scraper, "domestic_api_result_fetch_failed", {}
+            )
             break
 
         if _is_invalid_cache_search_key(payload):
@@ -96,29 +104,41 @@ def extract_domestic_api_flights_data(
                 refreshed = _refresh_domestic_search_key(scraper, expired_key=key)
                 metrics = getattr(scraper, "_search_metrics", None)
                 if isinstance(metrics, dict):
-                    metrics["api_key_retry_count"] = int(metrics.get("api_key_retry_count", 0) or 0) + 1
+                    metrics["api_key_retry_count"] = (
+                        int(metrics.get("api_key_retry_count", 0) or 0) + 1
+                    )
                 if refreshed:
                     key = refreshed
                     continue
-                _record_domestic_api_failure(scraper, "domestic_api_key_expired", payload)
+                _record_domestic_api_failure(
+                    scraper, "domestic_api_key_expired", payload
+                )
                 break
             _record_domestic_api_failure(scraper, "domestic_api_key_expired", payload)
             break
 
         page_meta = payload.get(adapter.page_meta_key)
         if not isinstance(page_meta, dict):
-            _record_domestic_api_failure(scraper, "domestic_api_payload_mismatch", payload)
+            _record_domestic_api_failure(
+                scraper, "domestic_api_payload_mismatch", payload
+            )
             break
 
         page_size = max(_coerce_int(page_meta.get(adapter.page_size_field)), page_size)
-        total_count = max(total_count, _coerce_int(page_meta.get(adapter.page_total_count_field)))
-        total_pages_estimated = max((total_count + page_size - 1) // page_size, page_number)
+        total_count = max(
+            total_count, _coerce_int(page_meta.get(adapter.page_total_count_field))
+        )
+        total_pages_estimated = max(
+            (total_count + page_size - 1) // page_size, page_number
+        )
         pages_truncated = total_pages_estimated > page_cap
         total_pages = min(total_pages_estimated, page_cap)
 
         items = _collect_result_items(payload, adapter.domestic_result_buckets)
         if not items:
-            _record_domestic_api_failure(scraper, "domestic_api_payload_mismatch", payload)
+            _record_domestic_api_failure(
+                scraper, "domestic_api_payload_mismatch", payload
+            )
             break
 
         for item in items:

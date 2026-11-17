@@ -56,4 +56,3 @@ def _sanitize_resource_url(url: str) -> str:
             if len(token) > 14:
                 base = base[:start] + token[:6] + "..." + token[-4:] + base[end:]
     return base[-220:]
-

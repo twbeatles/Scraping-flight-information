@@ -1,4 +1,4 @@
-""""Tooltips" section of the styles_light theme (SRP: one QSS section per module)."""
+""" "Tooltips" section of the styles_light theme (SRP: one QSS section per module)."""
 
 TOOLTIPS = """/* ===== Tooltips ===== */
 QToolTip {

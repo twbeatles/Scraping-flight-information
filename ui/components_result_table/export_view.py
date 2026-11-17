@@ -27,13 +27,16 @@ def export_to_excel(table: Any) -> None:
         return
 
     if not HAS_OPENPYXL:
-        QMessageBox.warning(table, "경고", "openpyxl이 설치되지 않았습니다.\npip install openpyxl")
+        QMessageBox.warning(
+            table, "경고", "openpyxl이 설치되지 않았습니다.\npip install openpyxl"
+        )
         return
 
     filename, _ = QFileDialog.getSaveFileName(
-        table, "Excel로 저장",
+        table,
+        "Excel로 저장",
         f"flight_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.xlsx",
-        "Excel Files (*.xlsx)"
+        "Excel Files (*.xlsx)",
     )
 
     if not filename:
@@ -41,7 +44,9 @@ def export_to_excel(table: Any) -> None:
 
     try:
         export_flights_to_excel(filename, table.results_data)
-        QMessageBox.information(table, "완료", f"Excel 파일이 저장되었습니다:\n{filename}")
+        QMessageBox.information(
+            table, "완료", f"Excel 파일이 저장되었습니다:\n{filename}"
+        )
     except Exception as e:
         QMessageBox.critical(table, "오류", f"저장 실패: {e}")
 
@@ -53,9 +58,10 @@ def export_to_csv(table: Any) -> None:
         return
 
     filename, _ = QFileDialog.getSaveFileName(
-        table, "CSV로 저장",
+        table,
+        "CSV로 저장",
         f"flight_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
-        "CSV Files (*.csv)"
+        "CSV Files (*.csv)",
     )
 
     if not filename:
@@ -63,6 +69,8 @@ def export_to_csv(table: Any) -> None:
 
     try:
         export_flights_to_csv(filename, table.results_data)
-        QMessageBox.information(table, "완료", f"CSV 파일이 저장되었습니다:\n{filename}")
+        QMessageBox.information(
+            table, "완료", f"CSV 파일이 저장되었습니다:\n{filename}"
+        )
     except Exception as e:
         QMessageBox.critical(table, "오류", f"저장 실패: {e}")

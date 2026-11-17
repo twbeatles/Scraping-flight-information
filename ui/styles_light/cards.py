@@ -1,4 +1,4 @@
-""""Cards (Container Panels)" section of the styles_light theme (SRP: one QSS section per module)."""
+""" "Cards (Container Panels)" section of the styles_light theme (SRP: one QSS section per module)."""
 
 CARDS = """/* ===== Cards (Container Panels) ===== */
 QFrame#card {

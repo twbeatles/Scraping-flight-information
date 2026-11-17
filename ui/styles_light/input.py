@@ -1,4 +1,4 @@
-""""Input Fields" section of the styles_light theme (SRP: one QSS section per module)."""
+""" "Input Fields" section of the styles_light theme (SRP: one QSS section per module)."""
 
 INPUT = """/* ===== Input Fields ===== */
 QComboBox, QDateEdit, QSpinBox, QLineEdit {

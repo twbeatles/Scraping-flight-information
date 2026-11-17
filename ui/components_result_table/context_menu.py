@@ -53,9 +53,15 @@ def format_row_info(flight: Any) -> str:
     if return_airline and return_airline != airline:
         airline = f"{airline} + {return_airline}"
 
-    parts = [airline, price_text, f"가는편 {flight.departure_time}→{flight.arrival_time}"]
+    parts = [
+        airline,
+        price_text,
+        f"가는편 {flight.departure_time}→{flight.arrival_time}",
+    ]
     if getattr(flight, "is_round_trip", False):
-        parts.append(f"오는편 {flight.return_departure_time}→{flight.return_arrival_time}")
+        parts.append(
+            f"오는편 {flight.return_departure_time}→{flight.return_arrival_time}"
+        )
     return " | ".join(parts)
 
 

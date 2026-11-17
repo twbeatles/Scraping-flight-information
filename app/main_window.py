@@ -91,13 +91,13 @@ class MainWindow(
         super().__init__()
         self.setWindowTitle("✈️ Flight Bot v2.5 - Pro")
         self.setMinimumSize(1280, 900)
-        
+
         # 테마 초기화 - 저장된 설정에서 로드
         self.prefs = config.PreferenceManager()
         saved_theme = self.prefs.get_theme()
-        self.is_dark_theme = (saved_theme == "dark")
+        self.is_dark_theme = saved_theme == "dark"
         self.setStyleSheet(DARK_THEME if self.is_dark_theme else LIGHT_THEME)
-        
+
         self.worker = None
         self.multi_worker = None
         self.date_worker = None
@@ -120,7 +120,7 @@ class MainWindow(
         self._alert_auto_timer = QTimer(self)
         self._alert_auto_timer.setSingleShot(False)
         self._alert_auto_timer.timeout.connect(self._run_auto_alert_check)
-        
+
         # prefs는 이미 테마 로드 시 초기화됨
         self._database_startup_warning = ""
         try:
@@ -140,22 +140,25 @@ class MainWindow(
 
         backup_path = getattr(self.db, "recovery_backup_path", None)
         if backup_path:
-            self._database_startup_warning = f"DB 파일을 복구했습니다. 백업: {backup_path}"
+            self._database_startup_warning = (
+                f"DB 파일을 복구했습니다. 백업: {backup_path}"
+            )
         try:
             self.db.cleanup_old_data(days=60, telemetry_days=30)
         except Exception as exc:
             logging.getLogger(__name__).warning("Database cleanup failed: %s", exc)
             self._database_startup_warning = f"DB 오래된 데이터 정리 실패: {exc}"
-        
+
         self._init_ui()
         if self._database_startup_warning:
             self.log_viewer.append_log(f"⚠️ {self._database_startup_warning}")
         self.search_panel.restore_settings()
         self._setup_shortcuts()
         self._configure_alert_auto_timer()
-        
+
         # 프로그램 시작 시 마지막 검색 결과 복원
         QTimer.singleShot(0, self._restore_last_search)
+
 
 MAX_PRICE_FILTER = 99_990_000
 
@@ -164,24 +167,26 @@ def resolve_log_level() -> int:
     level_name = os.environ.get("FLIGHTBOT_LOG_LEVEL", "INFO").upper().strip()
     return getattr(logging, level_name, logging.INFO)
 
+
 def main():
     # 로깅 설정 (중앙 집중식)
     logging.basicConfig(
         level=resolve_log_level(),
-        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-        handlers=[logging.StreamHandler(sys.stdout)]
+        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+        handlers=[logging.StreamHandler(sys.stdout)],
     )
 
     # HiDPI 설정
     os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "1"
     os.environ["QT_AUTO_SCREEN_SCALE_FACTOR"] = "1"
-    
+
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
-    
+
     window = MainWindow()
     window.show()
     sys.exit(app.exec())
+
 
 if __name__ == "__main__":
     main()

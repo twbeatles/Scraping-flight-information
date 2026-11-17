@@ -1,4 +1,4 @@
-""""Secondary Button (Subtle Glass Effect)" section of the styles_dark theme (SRP: one QSS section per module)."""
+""" "Secondary Button (Subtle Glass Effect)" section of the styles_dark theme (SRP: one QSS section per module)."""
 
 SECONDARY = """/* ===== Secondary Button (Subtle Glass Effect) ===== */
 QPushButton#secondary_btn {

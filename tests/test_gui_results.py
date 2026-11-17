@@ -35,7 +35,9 @@ def test_search_finished_uses_single_render_path():
 
     class _DummyTable:
         def update_data(self, _):
-            raise AssertionError("table.update_data should not be called directly in _search_finished")
+            raise AssertionError(
+                "table.update_data should not be called directly in _search_finished"
+            )
 
     class _DummyContext:
         def __init__(self):
@@ -54,13 +56,18 @@ def test_search_finished_uses_single_render_path():
             self.apply_calls += 1
 
     ctx = _DummyContext()
-    results = [FlightResult(airline="A", price=100000, departure_time="10:00", arrival_time="12:00")]
+    results = [
+        FlightResult(
+            airline="A", price=100000, departure_time="10:00", arrival_time="12:00"
+        )
+    ]
     MainWindow._search_finished(ctx, results)
 
     assert ctx.all_results == results
     assert ctx.results == results
     assert ctx.apply_calls == 1
     assert ctx.tabs.index == 0
+
 
 def test_search_finished_renders_results_when_db_persistence_fails():
     class _DummySearchPanel:
@@ -125,7 +132,11 @@ def test_search_finished_renders_results_when_db_persistence_fails():
             return MainWindow._persist_successful_search(self, results)
 
     ctx = _DummyContext()
-    results = [FlightResult(airline="A", price=100000, departure_time="10:00", arrival_time="12:00")]
+    results = [
+        FlightResult(
+            airline="A", price=100000, departure_time="10:00", arrival_time="12:00"
+        )
+    ]
     MainWindow._search_finished(ctx, results)
 
     assert ctx.all_results == results
@@ -134,11 +145,19 @@ def test_search_finished_renders_results_when_db_persistence_fails():
     assert ctx.tabs.index == 0
     assert any("실패" in log for log in ctx.log_viewer.logs)
 
+
 def test_result_table_copy_row_info_uses_sorted_visual_row(qapp):
     table = ResultTable()
     results = [
-        FlightResult(airline="Expensive", price=300000, departure_time="10:00", arrival_time="12:00"),
-        FlightResult(airline="Cheap", price=100000, departure_time="08:00", arrival_time="10:00"),
+        FlightResult(
+            airline="Expensive",
+            price=300000,
+            departure_time="10:00",
+            arrival_time="12:00",
+        ),
+        FlightResult(
+            airline="Cheap", price=100000, departure_time="08:00", arrival_time="10:00"
+        ),
     ]
     table.update_data(results)
     table.sortItems(1, Qt.SortOrder.AscendingOrder)
@@ -158,13 +177,21 @@ def test_result_table_copy_row_info_uses_sorted_visual_row(qapp):
     assert "Cheap" in copied
     assert "100,000" in copied
 
+
 def test_manual_extract_logs_success_event_and_uses_search_finished(monkeypatch):
     class _DummySearcher:
         def get_manual_reason(self):
             return "international_api_failed"
 
         def extract_manual(self):
-            return [FlightResult(airline="Manual", price=111000, departure_time="09:00", arrival_time="11:00")]
+            return [
+                FlightResult(
+                    airline="Manual",
+                    price=111000,
+                    departure_time="09:00",
+                    arrival_time="11:00",
+                )
+            ]
 
     class _DummyContext:
         def __init__(self):
@@ -191,6 +218,7 @@ def test_manual_extract_logs_success_event_and_uses_search_finished(monkeypatch)
     assert ctx.events[0]["result_count"] == 1
     assert ctx.events[0]["details"]["manual_reason"] == "international_api_failed"
 
+
 def test_manual_extract_logs_failure_event_when_no_result(monkeypatch):
     class _DummySearcher:
         def get_manual_reason(self):
@@ -213,7 +241,9 @@ def test_manual_extract_logs_failure_event_when_no_result(monkeypatch):
         def _search_finished(self, results):
             self.search_finished_called = True
 
-    monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: QMessageBox.StandardButton.Ok)
+    monkeypatch.setattr(
+        QMessageBox, "warning", lambda *args, **kwargs: QMessageBox.StandardButton.Ok
+    )
 
     ctx = _DummyContext()
     MainWindow._manual_extract(ctx)
@@ -224,6 +254,7 @@ def test_manual_extract_logs_failure_event_when_no_result(monkeypatch):
     assert ctx.events[0]["success"] is False
     assert ctx.events[0]["error_code"] == "MANUAL_NO_RESULT"
     assert ctx.events[0]["details"]["manual_reason"] == "domestic_return_key_missing"
+
 
 def test_activate_manual_mode_logs_manual_reason(monkeypatch):
     class _DummySearcher:
@@ -279,7 +310,9 @@ def test_activate_manual_mode_logs_manual_reason(monkeypatch):
         def _emit_telemetry_event(self, payload):
             self.events.append(payload)
 
-    monkeypatch.setattr(QMessageBox, "warning", lambda *args, **kwargs: QMessageBox.StandardButton.Ok)
+    monkeypatch.setattr(
+        QMessageBox, "warning", lambda *args, **kwargs: QMessageBox.StandardButton.Ok
+    )
 
     ctx = _DummyContext()
     MainWindow._activate_manual_mode(ctx, _DummySearcher())
@@ -290,6 +323,7 @@ def test_activate_manual_mode_logs_manual_reason(monkeypatch):
     assert ctx.events[0]["event_type"] == "manual_mode_activated"
     assert ctx.events[0]["details"]["manual_reason"] == "international_api_failed"
     assert any("international_api_failed" in log for log in ctx.log_viewer.logs)
+
 
 def test_update_progress_dedup_suppresses_duplicate_logs():
     class _DummyStatusBar:
@@ -325,6 +359,7 @@ def test_update_progress_dedup_suppresses_duplicate_logs():
 
     assert ctx.log_viewer.logs == ["same message", "new message"]
     assert ctx._status_bar.messages[-1] == "new message"
+
 
 def test_search_finished_logs_api_page_truncation_warning():
     class _DummySearchPanel:
@@ -401,14 +436,23 @@ def test_search_finished_logs_api_page_truncation_warning():
             return None
 
     ctx = _DummyContext()
-    results = [FlightResult(airline="A", price=100000, departure_time="10:00", arrival_time="12:00")]
+    results = [
+        FlightResult(
+            airline="A", price=100000, departure_time="10:00", arrival_time="12:00"
+        )
+    ]
     MainWindow._search_finished(ctx, results)
 
     assert ctx.apply_calls == 1
     assert any("페이지 상한" in log for log in ctx.log_viewer.logs)
 
+
 def test_search_finished_empty_updates_table_and_shows_result_tab(monkeypatch):
-    monkeypatch.setattr(QMessageBox, "information", lambda *args, **kwargs: QMessageBox.StandardButton.Ok)
+    monkeypatch.setattr(
+        QMessageBox,
+        "information",
+        lambda *args, **kwargs: QMessageBox.StandardButton.Ok,
+    )
 
     class _DummySearchPanel:
         def set_searching(self, _):
@@ -453,7 +497,10 @@ def test_search_finished_empty_updates_table_and_shows_result_tab(monkeypatch):
     assert ctx.table.last == []
     assert ctx.tabs.index == 0
 
-def test_result_table_price_tooltip_and_csv_include_benefit(tmp_path, qapp, monkeypatch):
+
+def test_result_table_price_tooltip_and_csv_include_benefit(
+    tmp_path, qapp, monkeypatch
+):
     table = ResultTable()
     results = [
         FlightResult(
@@ -492,4 +539,3 @@ def test_result_table_price_tooltip_and_csv_include_benefit(tmp_path, qapp, monk
     assert "혜택 정보" in content
     assert "38930" in content
     assert "삼성카드 2.5% 캐시백 적용 시" in content
-

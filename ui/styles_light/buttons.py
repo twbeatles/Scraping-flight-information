@@ -1,4 +1,4 @@
-""""Buttons" section of the styles_light theme (SRP: one QSS section per module)."""
+""" "Buttons" section of the styles_light theme (SRP: one QSS section per module)."""
 
 BUTTONS = """/* ===== Buttons ===== */
 QPushButton {

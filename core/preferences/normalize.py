@@ -31,7 +31,9 @@ def normalize_preferences_payload(raw: Dict[str, Any] | None) -> Dict[str, Any]:
         for code, name in custom_presets.items():
             normalized_code = _extract_airport_code(code)
             if validate_airport_code(normalized_code):
-                normalized_presets[normalized_code] = str(name or normalized_code).strip()
+                normalized_presets[normalized_code] = str(
+                    name or normalized_code
+                ).strip()
     prefs["custom_presets"] = normalized_presets
 
     history_items: List[Dict[str, Any]] = []
@@ -64,7 +66,9 @@ def normalize_preferences_payload(raw: Dict[str, Any] | None) -> Dict[str, Any]:
     if isinstance(last_search, dict):
         normalized_last_search = normalize_search_params(last_search)
         prefs["last_search"] = (
-            normalized_last_search if has_required_search_fields(normalized_last_search) else {}
+            normalized_last_search
+            if has_required_search_fields(normalized_last_search)
+            else {}
         )
 
     profiles = raw_dict.get("saved_profiles", {})
@@ -93,29 +97,41 @@ def normalize_preferences_payload(raw: Dict[str, Any] | None) -> Dict[str, Any]:
             "departure_end": max(1, min(end, 24)),
         }
 
-    theme = str(raw_dict.get("theme", default_prefs["theme"]) or default_prefs["theme"]).lower()
+    theme = str(
+        raw_dict.get("theme", default_prefs["theme"]) or default_prefs["theme"]
+    ).lower()
     prefs["theme"] = theme if theme in {"dark", "light"} else default_prefs["theme"]
 
     try:
-        max_results = int(raw_dict.get("max_results", default_prefs["max_results"]) or default_prefs["max_results"])
+        max_results = int(
+            raw_dict.get("max_results", default_prefs["max_results"])
+            or default_prefs["max_results"]
+        )
     except Exception:
         max_results = default_prefs["max_results"]
     prefs["max_results"] = max(50, min(max_results, 2000))
 
     prefs["alert_auto_check_enabled"] = _coerce_bool(
-        raw_dict.get("alert_auto_check_enabled", default_prefs["alert_auto_check_enabled"]),
+        raw_dict.get(
+            "alert_auto_check_enabled", default_prefs["alert_auto_check_enabled"]
+        ),
         default_prefs["alert_auto_check_enabled"],
     )
     try:
         interval_min = int(
-            raw_dict.get("alert_auto_check_interval_min", default_prefs["alert_auto_check_interval_min"])
+            raw_dict.get(
+                "alert_auto_check_interval_min",
+                default_prefs["alert_auto_check_interval_min"],
+            )
             or default_prefs["alert_auto_check_interval_min"]
         )
     except Exception:
         interval_min = default_prefs["alert_auto_check_interval_min"]
     prefs["alert_auto_check_interval_min"] = max(5, min(interval_min, 1440))
     prefs["alert_hit_modal_enabled"] = _coerce_bool(
-        raw_dict.get("alert_hit_modal_enabled", default_prefs["alert_hit_modal_enabled"]),
+        raw_dict.get(
+            "alert_hit_modal_enabled", default_prefs["alert_hit_modal_enabled"]
+        ),
         default_prefs["alert_hit_modal_enabled"],
     )
     prefs["schema_version"] = SEARCH_PARAMS_SCHEMA_VERSION
@@ -155,8 +171,13 @@ def normalize_advanced_history_item(item: Any) -> Dict[str, Any]:
     if not summary:
         return {}
 
-    timestamp = str(item.get("timestamp", "") or datetime.now().strftime("%Y-%m-%d %H:%M"))
-    title = str(item.get("title", "") or ("다중 목적지" if history_type == "multi_dest" else "날짜 범위"))
+    timestamp = str(
+        item.get("timestamp", "") or datetime.now().strftime("%Y-%m-%d %H:%M")
+    )
+    title = str(
+        item.get("title", "")
+        or ("다중 목적지" if history_type == "multi_dest" else "날짜 범위")
+    )
     return {
         "type": history_type,
         "timestamp": timestamp,

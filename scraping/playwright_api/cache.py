@@ -25,13 +25,17 @@ def cache_search_key(scraper: "PlaywrightScraper", *, trip_kind: str, key: str) 
         bucket.append(normalized)
 
 
-def get_cached_search_keys(scraper: "PlaywrightScraper", *, trip_kind: str) -> List[str]:
+def get_cached_search_keys(
+    scraper: "PlaywrightScraper", *, trip_kind: str
+) -> List[str]:
     cache = _ensure_search_key_cache(scraper)
     values = cache.get(trip_kind, [])
     return [str(item) for item in values if str(item).strip()]
 
 
-def drop_cached_search_key(scraper: "PlaywrightScraper", *, trip_kind: str, key: str) -> None:
+def drop_cached_search_key(
+    scraper: "PlaywrightScraper", *, trip_kind: str, key: str
+) -> None:
     """Remove one stale key from the in-memory cache (expiry handling)."""
 
     target = str(key or "").strip()

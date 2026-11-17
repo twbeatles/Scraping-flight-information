@@ -31,7 +31,11 @@ def page_fetch_json(
 
     method_json = json.dumps(method.upper())
     url_json = json.dumps(url)
-    body_expr = "undefined" if body is None else json.dumps(json.dumps(body, ensure_ascii=False))
+    body_expr = (
+        "undefined"
+        if body is None
+        else json.dumps(json.dumps(body, ensure_ascii=False))
+    )
     headers_expr = "{}" if body is None else '{"content-type":"application/json"}'
     script = f"""
     async () => {{
@@ -149,9 +153,13 @@ def _maybe_cache_search_key_from_fetch(
     adapter = get_interpark_adapter()
     payload_key = extract_search_key_from_payload(payload)
     if payload_key:
-        if adapter.domestic_search_api_path in url or payload_key.startswith(adapter.domestic_key_prefix):
+        if adapter.domestic_search_api_path in url or payload_key.startswith(
+            adapter.domestic_key_prefix
+        ):
             cache_search_key(scraper, trip_kind="domestic", key=payload_key)
-        if adapter.international_search_api_path in url or payload_key.startswith(adapter.international_key_prefix):
+        if adapter.international_search_api_path in url or payload_key.startswith(
+            adapter.international_key_prefix
+        ):
             cache_search_key(scraper, trip_kind="international", key=payload_key)
         return
 

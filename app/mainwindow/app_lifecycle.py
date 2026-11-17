@@ -22,14 +22,17 @@ class AppLifecycleMixin:
         self.search_panel._refresh_combos()
         self.search_panel._refresh_profiles()
         self._configure_alert_auto_timer()
+
     def _show_shortcuts(self: Any):
         """키보드 단축키 다이얼로그 표시"""
         dlg = ShortcutsDialog(self)
         dlg.exec()
+
     def _open_price_alert_dialog(self: Any):
         """가격 알림 관리 다이얼로그 열기"""
         dlg = PriceAlertDialog(self, self.db, self.prefs)
         dlg.exec()
+
     def _toggle_theme(self: Any):
         """라이트/다크 테마 전환 및 저장"""
         if self.is_dark_theme:
@@ -44,6 +47,7 @@ class AppLifecycleMixin:
             self.btn_theme.setText("🌙")
             self.is_dark_theme = True
             self.prefs.set_theme("dark")
+
     def closeEvent(self: Any, event: QCloseEvent, /) -> None:
         """창 닫기 시 워커 스레드 및 리소스 정리"""
         self._alert_auto_timer.stop()
@@ -52,7 +56,7 @@ class AppLifecycleMixin:
         has_pending = False
         for worker in workers:
             if worker and worker.isRunning():
-                if hasattr(worker, 'cancel'):
+                if hasattr(worker, "cancel"):
                     worker.cancel()
                 worker.requestInterruption()  # 안전한 중단 요청
                 if not worker.wait(5000):
@@ -71,24 +75,21 @@ class AppLifecycleMixin:
             )
             event.ignore()
             return
-        
+
         # Active searcher 브라우저 종료
         if self.active_searcher:
             try:
                 self.active_searcher.close()
             except Exception as e:
                 logger.debug(f"Failed to close searcher: {e}")
-        
+
         # 설정 저장
         try:
-            if hasattr(self, 'search_panel'):
+            if hasattr(self, "search_panel"):
                 self.search_panel.save_settings()
             self.prefs.save()
             self.db.close_all_connections()
         except Exception as e:
             logger.warning(f"Failed to save settings on exit: {e}")
-        
+
         event.accept()
-
-
-

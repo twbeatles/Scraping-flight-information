@@ -135,7 +135,14 @@ def _inspect_payload(payload: dict) -> dict:
     page_meta = clean.get("page")
     if isinstance(page_meta, dict):
         report["page"] = page_meta
-    for bucket in ("items", "bestItems", "bestFares", "contents", "airlines", "locations"):
+    for bucket in (
+        "items",
+        "bestItems",
+        "bestFares",
+        "contents",
+        "airlines",
+        "locations",
+    ):
         value = clean.get(bucket)
         if isinstance(value, list):
             report[f"{bucket}_len"] = len(value)
@@ -146,25 +153,47 @@ def _inspect_payload(payload: dict) -> dict:
                 schedules = value[0].get("schedules")
                 if isinstance(schedule, dict):
                     report[f"{bucket}_schedule_keys"] = list(schedule.keys())[:30]
-                if isinstance(schedules, list) and schedules and isinstance(schedules[0], dict):
+                if (
+                    isinstance(schedules, list)
+                    and schedules
+                    and isinstance(schedules[0], dict)
+                ):
                     report[f"{bucket}_schedules0_keys"] = list(schedules[0].keys())[:30]
                     segments = schedules[0].get("segments")
-                    if isinstance(segments, list) and segments and isinstance(segments[0], dict):
-                        report[f"{bucket}_segment0_keys"] = list(segments[0].keys())[:30]
+                    if (
+                        isinstance(segments, list)
+                        and segments
+                        and isinstance(segments[0], dict)
+                    ):
+                        report[f"{bucket}_segment0_keys"] = list(segments[0].keys())[
+                            :30
+                        ]
                 fares = value[0].get("fares")
                 if isinstance(fares, list) and fares and isinstance(fares[0], dict):
                     report[f"{bucket}_fare0_keys"] = list(fares[0].keys())[:30]
                     report[f"{bucket}_fare0_shallow"] = _shallow(fares[0])
                     benefits = fares[0].get("benefits")
-                    if isinstance(benefits, list) and benefits and isinstance(benefits[0], dict):
-                        report[f"{bucket}_benefit0_keys"] = list(benefits[0].keys())[:30]
+                    if (
+                        isinstance(benefits, list)
+                        and benefits
+                        and isinstance(benefits[0], dict)
+                    ):
+                        report[f"{bucket}_benefit0_keys"] = list(benefits[0].keys())[
+                            :30
+                        ]
     for key in ("filter", "sort", "tripType"):
         if key in clean:
-            report[key] = _shallow(clean[key]) if isinstance(clean[key], (dict, list)) else clean[key]
+            report[key] = (
+                _shallow(clean[key])
+                if isinstance(clean[key], (dict, list))
+                else clean[key]
+            )
     return report
 
 
-def inspect_route(origin: str, dest: str, *, is_domestic: bool, wait_seconds: float = 10.0) -> dict:
+def inspect_route(
+    origin: str, dest: str, *, is_domestic: bool, wait_seconds: float = 10.0
+) -> dict:
     scraper = PlaywrightScraper()
     adapter = get_interpark_adapter()
     out: dict = {"route": f"{origin}->{dest}", "is_domestic": is_domestic}
@@ -173,7 +202,11 @@ def inspect_route(origin: str, dest: str, *, is_domestic: bool, wait_seconds: fl
         assert scraper.page is not None
         attach_interpark_response_listener(scraper, scraper.page)
         url = scraper_config.build_interpark_search_url(origin, dest, _future_date(30))
-        scraper.page.goto(url, wait_until="domcontentloaded", timeout=scraper_config.PAGE_LOAD_TIMEOUT_MS)
+        scraper.page.goto(
+            url,
+            wait_until="domcontentloaded",
+            timeout=scraper_config.PAGE_LOAD_TIMEOUT_MS,
+        )
         time.sleep(wait_seconds)
         trip = "domestic" if is_domestic else "international"
         key = resolve_search_key(scraper, trip_kind=trip)
@@ -185,7 +218,9 @@ def inspect_route(origin: str, dest: str, *, is_domestic: bool, wait_seconds: fl
                 .filter((n) => n.includes('air-api') || n.includes('flights/search'))
                 .slice(-40)"""
         )
-        out["api_resources"] = [str(item).split("?", 1)[0][-140:] for item in resources or []]
+        out["api_resources"] = [
+            str(item).split("?", 1)[0][-140:] for item in resources or []
+        ]
         if key:
             if is_domestic:
                 payload = page_fetch_json(
@@ -199,7 +234,9 @@ def inspect_route(origin: str, dest: str, *, is_domestic: bool, wait_seconds: fl
                     ),
                 )
             else:
-                status = page_fetch_json(scraper, adapter.build_international_status_url(key))
+                status = page_fetch_json(
+                    scraper, adapter.build_international_status_url(key)
+                )
                 out["status"] = {
                     k: status.get(k)
                     for k in list(status.keys())[:15]
@@ -210,7 +247,9 @@ def inspect_route(origin: str, dest: str, *, is_domestic: bool, wait_seconds: fl
                     if str(status.get("status") or "").upper() == "COMPLETE":
                         break
                     scraper.page.wait_for_timeout(1000)
-                    status = page_fetch_json(scraper, adapter.build_international_status_url(key))
+                    status = page_fetch_json(
+                        scraper, adapter.build_international_status_url(key)
+                    )
                     out["status"] = {
                         k: status.get(k)
                         for k in list(status.keys())[:15]
@@ -220,7 +259,9 @@ def inspect_route(origin: str, dest: str, *, is_domestic: bool, wait_seconds: fl
                     scraper,
                     adapter.build_international_result_url(key),
                     method="POST",
-                    body=adapter.international_result_request_body(page_number=1, page_size=5),
+                    body=adapter.international_result_request_body(
+                        page_number=1, page_size=5
+                    ),
                 )
             if isinstance(payload, dict):
                 out["api"] = _inspect_payload(payload)
@@ -247,7 +288,11 @@ def main() -> int:
         dep = _future_date(30)
         ret = _future_date(37)
         url = scraper_config.build_interpark_search_url("GMP", "CJU", dep, ret)
-        scraper.page.goto(url, wait_until="domcontentloaded", timeout=scraper_config.PAGE_LOAD_TIMEOUT_MS)
+        scraper.page.goto(
+            url,
+            wait_until="domcontentloaded",
+            timeout=scraper_config.PAGE_LOAD_TIMEOUT_MS,
+        )
         time.sleep(10)
         rt = {
             "route": "GMP->CJU roundtrip",

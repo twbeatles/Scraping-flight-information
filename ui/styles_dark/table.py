@@ -1,4 +1,4 @@
-""""Table (Modern Rows with Enhanced Effects)" section of the styles_dark theme (SRP: one QSS section per module)."""
+""" "Table (Modern Rows with Enhanced Effects)" section of the styles_dark theme (SRP: one QSS section per module)."""
 
 TABLE = """/* ===== Table (Modern Rows with Enhanced Effects) ===== */
 QTableWidget {

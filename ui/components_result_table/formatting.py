@@ -61,7 +61,9 @@ def duration_to_minutes(text: str) -> int:
         return int(clock.group(1)) * 60 + int(clock.group(2))
     hours = re.search(r"(\d+)\s*(?:시간|h)", raw, re.IGNORECASE)
     minutes = re.search(r"(\d+)\s*(?:분|m)", raw, re.IGNORECASE)
-    return (int(hours.group(1)) * 60 if hours else 0) + (int(minutes.group(1)) if minutes else 0)
+    return (int(hours.group(1)) * 60 if hours else 0) + (
+        int(minutes.group(1)) if minutes else 0
+    )
 
 
 def compute_effective_prices(results: List[Any]) -> Tuple[List[int], int, int]:
@@ -85,13 +87,17 @@ def price_color_for(ratio: float, palette: Dict[str, Any]) -> QColor:
 
 def build_airline_item(flight: Any, index: int) -> QTableWidgetItem:
     airline_str = flight.airline
-    if hasattr(flight, 'return_airline') and flight.return_airline and flight.airline != flight.return_airline:
+    if (
+        hasattr(flight, "return_airline")
+        and flight.return_airline
+        and flight.airline != flight.return_airline
+    ):
         airline_str = f"{flight.airline} + {flight.return_airline}"
 
     airline_item = QTableWidgetItem(airline_str)
     airline_item.setData(Qt.ItemDataRole.UserRole + 1, index)
     airline_tips = []
-    if hasattr(flight, 'return_airline') and flight.return_airline:
+    if hasattr(flight, "return_airline") and flight.return_airline:
         airline_tips.append(f"가는편: {flight.airline}")
         airline_tips.append(f"오는편: {flight.return_airline}")
     if getattr(flight, "flight_number", ""):
@@ -104,7 +110,11 @@ def build_airline_item(flight: Any, index: int) -> QTableWidgetItem:
 
 
 def build_price_item(
-    flight: Any, eff_price: int, min_price: int, price_range: int, palette: Dict[str, Any]
+    flight: Any,
+    eff_price: int,
+    min_price: int,
+    price_range: int,
+    palette: Dict[str, Any],
 ) -> QTableWidgetItem:
     badge = "🏆 " if eff_price == min_price else ""
     base_price = int(getattr(flight, "price", 0) or 0)
@@ -120,18 +130,20 @@ def build_price_item(
     price_item = SortableItem(price_text)
     price_item.setData(Qt.ItemDataRole.UserRole, eff_price)
     price_item.setData(SORT_ROLE, price_sort_key(eff_price))
-    price_item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+    price_item.setTextAlignment(
+        Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+    )
     tooltip_lines = [
         f"비교가(혜택 반영, 정렬·필터 기준): {eff_price:,}원",
         f"기본가: {flight.price:,}원",
     ]
-    if hasattr(flight, 'outbound_price') and flight.outbound_price > 0:
+    if hasattr(flight, "outbound_price") and flight.outbound_price > 0:
         tooltip_lines.append(
             f"구성: {flight.outbound_price:,}원 + {flight.return_price:,}원"
         )
-    if getattr(flight, 'benefit_price', 0) > 0:
+    if getattr(flight, "benefit_price", 0) > 0:
         tooltip_lines.append(f"혜택가: {flight.benefit_price:,}원")
-    if getattr(flight, 'benefit_label', ''):
+    if getattr(flight, "benefit_label", ""):
         tooltip_lines.append(f"혜택 정보: {flight.benefit_label}")
     if getattr(flight, "arrival_day_offset", 0):
         tooltip_lines.append(f"도착일 +{flight.arrival_day_offset}")

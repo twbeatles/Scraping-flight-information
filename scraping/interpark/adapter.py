@@ -72,7 +72,11 @@ class InterparkAdapterConfig:
         return f"{self.air_api_base}{self.international_search_api_path}{search_key}"
 
     def build_international_status_url(self, search_key: str) -> str:
-        suffix = self.status_path_suffix if self.status_path_suffix.startswith("/") else f"/{self.status_path_suffix}"
+        suffix = (
+            self.status_path_suffix
+            if self.status_path_suffix.startswith("/")
+            else f"/{self.status_path_suffix}"
+        )
         return f"{self.build_international_result_url(search_key)}{suffix}"
 
     def domestic_result_request_body(

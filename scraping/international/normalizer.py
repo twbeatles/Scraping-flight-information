@@ -25,7 +25,9 @@ def _normalize_international_api_item(item: Dict[str, Any]) -> Optional[FlightRe
         return None
 
     outbound = schedules[0] if isinstance(schedules[0], dict) else None
-    inbound = schedules[1] if len(schedules) > 1 and isinstance(schedules[1], dict) else None
+    inbound = (
+        schedules[1] if len(schedules) > 1 and isinstance(schedules[1], dict) else None
+    )
     if outbound is None:
         return None
 
@@ -35,13 +37,17 @@ def _normalize_international_api_item(item: Dict[str, Any]) -> Optional[FlightRe
 
     airline = _schedule_airline(outbound) or "Unknown"
     is_round_trip = inbound is not None
-    return_dep_time, return_arr_time = _schedule_bounds(inbound) if inbound else ("", "")
+    return_dep_time, return_arr_time = (
+        _schedule_bounds(inbound) if inbound else ("", "")
+    )
     return_airline = _schedule_airline(inbound) if inbound else ""
     if is_round_trip and not return_airline:
         return_airline = airline
 
     dep_airport, arr_airport = _schedule_airports(outbound)
-    ret_dep_airport, ret_arr_airport = _schedule_airports(inbound) if inbound else ("", "")
+    ret_dep_airport, ret_arr_airport = (
+        _schedule_airports(inbound) if inbound else ("", "")
+    )
 
     return FlightResult(
         airline=airline,
@@ -54,7 +60,9 @@ def _normalize_international_api_item(item: Dict[str, Any]) -> Optional[FlightRe
         source="Interpark (API)",
         return_departure_time=return_dep_time,
         return_arrival_time=return_arr_time,
-        return_duration=_iso_duration_to_text(inbound.get("totalFlightTime")) if inbound else "",
+        return_duration=_iso_duration_to_text(inbound.get("totalFlightTime"))
+        if inbound
+        else "",
         return_stops=_coerce_int(inbound.get("stop")) if inbound else 0,
         is_round_trip=is_round_trip,
         benefit_price=fare_summary["benefit_price"],
@@ -106,7 +114,8 @@ def _build_international_results(items: Iterable[Dict[str, Any]]) -> List[Flight
                 benefit_label=str(item.get("benefitLabel", "") or ""),
                 confidence=float(item.get("confidence", 0.9) or 0.9),
                 extraction_source=str(
-                    item.get("extraction_source", "international_primary") or "international_primary"
+                    item.get("extraction_source", "international_primary")
+                    or "international_primary"
                 ),
             )
         )

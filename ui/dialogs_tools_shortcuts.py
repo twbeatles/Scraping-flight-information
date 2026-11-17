@@ -1,10 +1,12 @@
 """Dialogs for Flight Bot"""
+
 import logging
 
 from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
 
 try:
     import openpyxl
+
     HAS_OPENPYXL = True
 except ImportError:
     openpyxl = None
@@ -13,24 +15,26 @@ except ImportError:
 from ui.styles import MODERN_THEME
 
 logger = logging.getLogger(__name__)
+
+
 class ShortcutsDialog(QDialog):
     """키보드 단축키 도움말 다이얼로그"""
-    
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle("⌨️ 키보드 단축키")
         self.setMinimumSize(400, 300)
         self.setStyleSheet(MODERN_THEME)
         self._init_ui()
-    
+
     def _init_ui(self):
         layout = QVBoxLayout(self)
         layout.setSpacing(15)
-        
+
         title = QLabel("키보드 단축키 목록")
         title.setStyleSheet("font-size: 18px; font-weight: bold; color: #4cc9f0;")
         layout.addWidget(title)
-        
+
         shortcuts = [
             ("Ctrl + Enter", "검색 시작"),
             ("F5", "결과 새로고침 (필터 재적용)"),
@@ -39,7 +43,7 @@ class ShortcutsDialog(QDialog):
             ("더블클릭", "결과 행에서 현재 조건 검색 열기"),
             ("우클릭", "결과 행에서 컨텍스트 메뉴"),
         ]
-        
+
         for key, desc in shortcuts:
             row = QHBoxLayout()
             key_label = QLabel(key)
@@ -53,16 +57,16 @@ class ShortcutsDialog(QDialog):
             """)
             key_label.setFixedWidth(120)
             row.addWidget(key_label)
-            
+
             desc_label = QLabel(desc)
             desc_label.setStyleSheet("color: #e6e6e6;")
             row.addWidget(desc_label)
             row.addStretch()
-            
+
             layout.addLayout(row)
-        
+
         layout.addStretch()
-        
+
         btn_close = QPushButton("닫기")
         btn_close.clicked.connect(self.accept)
         layout.addWidget(btn_close)

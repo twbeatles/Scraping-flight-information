@@ -1,4 +1,4 @@
-""""Input Fields (Enhanced Glow Focus)" section of the styles_dark theme (SRP: one QSS section per module)."""
+""" "Input Fields (Enhanced Glow Focus)" section of the styles_dark theme (SRP: one QSS section per module)."""
 
 INPUT = """/* ===== Input Fields (Enhanced Glow Focus) ===== */
 QComboBox, QDateEdit, QSpinBox, QLineEdit {

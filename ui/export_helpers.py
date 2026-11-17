@@ -97,7 +97,9 @@ def export_flights_to_csv(filepath: str, flights: Iterable[Any]) -> None:
         writer.writerows(flight_export_rows(flights))
 
 
-def export_flights_to_excel(filepath: str, flights: Iterable[Any], *, sheet_title: str = "검색 결과") -> None:
+def export_flights_to_excel(
+    filepath: str, flights: Iterable[Any], *, sheet_title: str = "검색 결과"
+) -> None:
     import openpyxl
     from openpyxl.utils import get_column_letter
 
@@ -115,6 +117,8 @@ def export_flights_to_excel(filepath: str, flights: Iterable[Any], *, sheet_titl
 
     for index in range(1, len(headers) + 1):
         letter = get_column_letter(index)
-        ws.column_dimensions[letter].width = min(28, max(10, len(str(headers[index - 1])) + 2))
+        ws.column_dimensions[letter].width = min(
+            28, max(10, len(str(headers[index - 1])) + 2)
+        )
 
     wb.save(filepath)
