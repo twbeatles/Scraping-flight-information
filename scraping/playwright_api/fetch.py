@@ -153,14 +153,8 @@ def _maybe_cache_search_key_from_fetch(
     adapter = get_interpark_adapter()
     payload_key = extract_search_key_from_payload(payload)
     if payload_key:
-        if adapter.domestic_search_api_path in url or payload_key.startswith(
-            adapter.domestic_key_prefix
-        ):
-            cache_search_key(scraper, trip_kind="domestic", key=payload_key)
-        if adapter.international_search_api_path in url or payload_key.startswith(
-            adapter.international_key_prefix
-        ):
-            cache_search_key(scraper, trip_kind="international", key=payload_key)
+        inferred = adapter.infer_trip_kind(url, payload_key)
+        cache_search_key(scraper, trip_kind=inferred, key=payload_key)
         return
 
     trip_kind, token = extract_search_key_from_url(url, adapter=adapter)

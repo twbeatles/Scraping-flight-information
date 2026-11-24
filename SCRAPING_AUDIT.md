@@ -1,14 +1,15 @@
 # Flight Bot Scraping Audit
 
-- 기준일: 2026-08-12
+- 기준일: 2026-11-24 (NOL 이전 반영; 이전 기준일 2026-08-12)
 - 대상 저장소: `Scraping-flight-information`
 - 범위: scraping flow, facade compatibility, packaging, docs, ignore rules
 
 ## Current Result
 
 현재 코드베이스는 API-first 복구, page-cap, 국내 공항 단위 URL, search-key 만료 재시도,
-확장 필드(공항/수하물/잔여석), 국내 왕복 API-first 조합 경로, ResultTable effective-price 반영까지
-포함한 상태다. 운영 기준은 아래 현재 구조와 검증 기준을 우선한다.
+확장 필드(공항/수하물/잔여석), 국내 왕복 API-first 조합 경로, ResultTable effective-price 반영,
+NOL 이전 대응(신/구 origin·API base 이중 지원, 국내선 bootstrap/status, any-of DOM wait,
+스키마 대체 필드 내성)까지 포함한 상태다. 운영 기준은 아래 현재 구조와 검증 기준을 우선한다.
 
 기능 감사 상세: `PROJECT_AUDIT.md` (2026-08-12 remediation 반영).
 
@@ -16,9 +17,9 @@
 
 | 영역 | 현재 위치 | 비고 |
 | --- | --- | --- |
-| Interpark URL/date/location builder | `scraping/interpark/urls.py` | 국내 `a:GMP`, 국제 city map |
-| Interpark site/API adapter + schema | `scraping/interpark/adapter.py`, `scraping/interpark/contract/*` | endpoints, payload fields, carriers |
-| Interpark selectors/regex | `scraping/interpark/selectors.py` | wait selector 실측 우선순위 |
+| Interpark URL/date/location builder | `scraping/interpark/urls.py` | 국내 `a:GMP`, 국제 city map, 국내 bootstrap URL, 페이지-origin base 유도 |
+| Interpark site/API adapter + schema | `scraping/interpark/adapter.py`, `scraping/interpark/contract/*` | endpoints, payload fields, carriers, 신/구 base 이중 지원, 대체 필드/상태값 내성 |
+| Interpark selectors/regex | `scraping/interpark/selectors.py` | wait selector 실측 우선순위 + 일반 신호 폴백 |
 | Interpark runtime constants | `scraping/interpark/runtime.py` | timeout, retry, key wait, page cap |
 | Site contract memo | `docs/interpark_site_contract.md` | URL/API/DOM 계약 요약 |
 | JS script builders | `scraping/interpark/scripts/*` | `ScraperScripts` 호환 class 유지 |
@@ -73,10 +74,13 @@
 
 ```text
 python -m pytest -q
--> 153 passed
+-> 208 passed, 2 skipped (2026-11-24; tests/test_site_resilience.py 22건 포함)
 
-pyright --warnings
+pyright
 -> 0 errors, 0 warnings
+
+python -m ruff check scraping tests scripts scraper_config.py
+-> All checks passed
 
 python scripts\check_tracked_text.py --check-lf
 -> Checked 150 tracked text files: OK

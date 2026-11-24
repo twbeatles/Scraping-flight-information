@@ -18,6 +18,8 @@ AIRPORTS = {
     "SGN": "호치민",
     "DAD": "다낭",
     "DPS": "발리 (덴파사르)",
+    "CTS": "삿포로",
+    "TPE": "타이베이",
 }
 
 DOMESTIC_AIRPORTS = {
@@ -56,6 +58,8 @@ AIRLINE_CATEGORIES = {
         "에어부산",
         "에어서울",
         "이스타항공",
+        "에어로케이",
+        "파라타항공",
         "피치항공",
         "젯스타",
         "스쿠트",
@@ -114,7 +118,7 @@ def _extract_airport_code(value: Any) -> str:
         elif code_chars:
             break
     candidate = "".join(code_chars)
-    return candidate if validate_airport_code(candidate) else candidate
+    return candidate if validate_airport_code(candidate) else ""
 
 
 def get_airline_category(airline_name: str) -> str:

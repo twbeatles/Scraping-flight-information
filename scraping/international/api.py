@@ -4,7 +4,7 @@ import logging
 from typing import TYPE_CHECKING, Any, Dict, List
 
 import scraping.interpark as scraper_config
-from scraping.international.helpers import _coerce_int, _result_unique_key
+from scraping.international.helpers import _result_unique_key
 from scraping.international.normalizer import _normalize_international_api_item
 from scraping.interpark.adapter import get_interpark_adapter
 from scraping.models import FlightResult
@@ -72,7 +72,6 @@ def _extract_international_prices_via_api(
             poll_initial_ms,
         )
         status_payload: Dict[str, Any] = {}
-        complete_value = str(adapter.status_complete_value or "COMPLETE").upper()
 
         for attempt in range(max_polls):
             raise_if_search_cancelled(scraper)
@@ -84,14 +83,11 @@ def _extract_international_prices_via_api(
                     scraper, "international_api_http_failed", status_payload
                 )
                 return []
-            if (
-                str(status_payload.get(adapter.status_field) or "").upper()
-                == complete_value
-            ):
+            if adapter.is_status_complete(status_payload):
                 if isinstance(getattr(scraper, "_search_metrics", None), dict):
                     scraper._search_metrics["api_status_poll_attempts"] = attempt + 1
                 break
-            if status_payload.get(adapter.error_code_field):
+            if adapter.error_code_of(status_payload):
                 logger.info("국제선 API status 실패: %s", status_payload)
                 _record_international_api_failure(
                     scraper, "international_api_status_failed", status_payload
@@ -124,11 +120,11 @@ def _extract_international_prices_via_api(
             if isinstance(page_meta, dict):
                 fetched_pages = max(
                     fetched_pages,
-                    _coerce_int(page_meta.get(adapter.page_current_field)),
+                    adapter.page_number_of(page_meta),
                 )
                 api_total_count = max(
                     api_total_count,
-                    _coerce_int(page_meta.get(adapter.page_total_count_field)),
+                    adapter.page_total_count_of(page_meta),
                 )
             for bucket in adapter.international_result_buckets:
                 value = payload.get(bucket)
@@ -198,16 +194,16 @@ def _fetch_international_result_pages(
         )
         return payloads
 
-    total_count = _coerce_int(page_meta.get(adapter.page_total_count_field))
-    page_size = max(
-        _coerce_int(page_meta.get(adapter.page_size_field)), default_page_size
-    )
+    total_count = adapter.page_total_count_of(page_meta)
+    page_size = adapter.page_size_of(page_meta, default_page_size)
     total_pages = max((total_count + page_size - 1) // page_size, 1)
     page_cap = max(int(getattr(scraper_config, "INTERNATIONAL_API_MAX_PAGES", 50)), 1)
     limited_total_pages = min(total_pages, page_cap)
 
-    for page_number in range(2, limited_total_pages + 1):
-        raise_if_search_cancelled(scraper)
+    truncated = False
+    retried_pages: set[int] = set()
+
+    def _fetch_result_page(page_number: int) -> Dict[str, Any]:
         payload = page_fetch_json(
             scraper,
             result_url,
@@ -217,7 +213,18 @@ def _fetch_international_result_pages(
                 page_size=page_size,
             ),
         )
-        if not isinstance(payload, dict) or not payload:
+        return payload if isinstance(payload, dict) and payload else {}
+
+    for page_number in range(2, limited_total_pages + 1):
+        raise_if_search_cancelled(scraper)
+        payload = _fetch_result_page(page_number)
+        if not payload and page_number not in retried_pages:
+            # 일시적 빈 페이지 가능성에 같은 페이지만 1회 다시 받아본다.
+            retried_pages.add(page_number)
+            _note_international_page_retry(scraper)
+            payload = _fetch_result_page(page_number)
+        if not payload:
+            truncated = True
             break
         payloads.append(payload)
 
@@ -226,8 +233,17 @@ def _fetch_international_result_pages(
         fetched_pages=len(payloads),
         total_pages=total_pages,
         page_cap=page_cap,
+        truncated=truncated,
     )
     return payloads
+
+
+def _note_international_page_retry(scraper: "PlaywrightScraper") -> None:
+    metrics = getattr(scraper, "_search_metrics", None)
+    if isinstance(metrics, dict):
+        metrics["api_page_retry_count"] = (
+            int(metrics.get("api_page_retry_count", 0) or 0) + 1
+        )
 
 
 def _record_international_pagination_metrics(
@@ -236,6 +252,7 @@ def _record_international_pagination_metrics(
     fetched_pages: int,
     total_pages: int,
     page_cap: int,
+    truncated: bool = False,
 ) -> None:
     metrics = getattr(scraper, "_search_metrics", None)
     if not isinstance(metrics, dict):
@@ -243,7 +260,7 @@ def _record_international_pagination_metrics(
     metrics.update(
         {
             "api_page_cap": page_cap,
-            "api_pages_truncated": total_pages > page_cap,
+            "api_pages_truncated": bool(truncated) or total_pages > page_cap,
             "api_total_pages_estimated": total_pages,
             "api_fetched_pages": fetched_pages,
         }

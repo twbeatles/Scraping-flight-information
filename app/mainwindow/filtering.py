@@ -84,7 +84,7 @@ def build_result_summary(
 
     text = "  |  ".join(parts)
     if truncated:
-        text += "  |  ⚠️ 조회 상한에 도달해 일부 결과가 빠졌을 수 있습니다"
+        text += "  |  ⚠️ 일부 결과가 빠졌을 수 있습니다 (페이지 상한 또는 수집 중단)"
     return text
 
 

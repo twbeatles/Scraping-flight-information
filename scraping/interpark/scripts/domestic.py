@@ -123,8 +123,10 @@ def get_domestic_list_script(airlines_js_list):
                     const timeMatch = text.match(/{REGEX_TIME}/);
                     if (!timeMatch) continue;
 
-                    const airline = readAirline(btn, text);
-                    if (!airline) continue;
+                    // Keep rows with unknown carriers instead of dropping them:
+                    // a new airline (cf. 국제선 '기타' fallback) must not vanish
+                    // from DOM results just because the name list is stale.
+                    const airline = readAirline(btn, text) || '기타';
 
                     const price = readPrice(btn);
                     if (price < 1000 || price > 10000000) continue;

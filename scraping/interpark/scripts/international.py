@@ -152,7 +152,7 @@ def get_international_prices_fallback_script():
         () => {{
             const results = [];
             const candidates = document.querySelectorAll(
-                'li[data-index], div[data-index], li[class*="result"], div[class*="result"], li[class*="ticket"], div[class*="ticket"]'
+                'li[data-index], div[data-index], li[class*="result"], div[class*="result"], li[class*="ticket"], div[class*="ticket"], [class*="swiper-slide"], section li, section div, article'
             );
             const normalize = (value) => (value || '').replace(/\\s+/g, ' ').trim();
             const boundaryPricePattern = /(?:^|[^0-9,])(\\d{{1,3}}(?:,\\d{{3}}){{1,2}})\\s*원/g;

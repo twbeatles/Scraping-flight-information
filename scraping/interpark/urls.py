@@ -19,7 +19,7 @@ def normalize_interpark_date(date_text: str | None) -> str:
         return ""
 
     value = str(date_text).strip()
-    for fmt in ("%Y%m%d", "%Y-%m-%d"):
+    for fmt in ("%Y%m%d", "%Y-%m-%d", "%Y.%m.%d", "%Y/%m/%d"):
         try:
             return datetime.strptime(value, fmt).strftime("%Y%m%d")
         except ValueError:
@@ -122,6 +122,47 @@ def build_interpark_search_url(
     return (
         f"{INTERPARK_SEARCH_URL_BASE}/{route}"
         f"?cabin={safe_cabin}&infant={int(infant)}&child={int(child)}&adult={safe_adults}"
+    )
+
+
+def build_interpark_api_base_for_page(page_url: str) -> str:
+    """Return the API base matching a live page URL (origin-tolerant)."""
+    return _ADAPTER.api_base_for_page_url(page_url)
+
+
+def build_interpark_domestic_api_search_url(
+    origin: str,
+    destination: str,
+    departure_date: str,
+    return_date: str | None = None,
+    *,
+    cabin: str = "ECONOMY",
+    adults: int = 1,
+    infant: int = 0,
+    child: int = 0,
+) -> str:
+    """Build the domestic initial search API URL (NOL-era bootstrap).
+
+    Live domestic pages now issue an initial GET plus ``/status`` polling
+    before the result POST, mirroring the international flow. The observed
+    query repeats ``cabins`` (ECONOMY + BUSINESS); keep both so the
+    bootstrap matches site behaviour.
+    """
+    origin_code = f"AIRPORT:{(origin or '').strip().upper()}"
+    dest_code = f"AIRPORT:{(destination or '').strip().upper()}"
+    departure = normalize_interpark_api_date(departure_date)
+    returning = normalize_interpark_api_date(return_date) if return_date else ""
+    safe_adults = max(1, int(adults or 1))
+
+    route = f"{origin_code}-{dest_code}/{departure}"
+    if returning:
+        route = f"{route}/{dest_code}-{origin_code}/{returning}"
+
+    cabins = f"cabins={(cabin or 'ECONOMY').upper()}&cabins=BUSINESS"
+    return (
+        f"{_ADAPTER.air_api_base}{_ADAPTER.domestic_initial_search_api_path}{route}"
+        f"?adult={safe_adults}&child={int(child)}&infant={int(infant)}"
+        f"&{cabins}&freeBaggageOnly=false"
     )
 
 

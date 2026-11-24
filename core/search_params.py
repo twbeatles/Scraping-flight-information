@@ -14,7 +14,7 @@ def normalize_search_date(value: Any) -> str | None:
     if not text:
         return None
 
-    for fmt in ("%Y%m%d", "%Y-%m-%d"):
+    for fmt in ("%Y%m%d", "%Y-%m-%d", "%Y.%m.%d", "%Y/%m/%d"):
         try:
             return datetime.strptime(text, fmt).strftime("%Y%m%d")
         except ValueError:

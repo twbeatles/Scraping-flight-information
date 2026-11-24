@@ -4,6 +4,38 @@ from dataclasses import asdict, dataclass
 from typing import Any, Dict
 
 
+def _coerce_int(value: Any, default: int = 0) -> int:
+    """Best-effort int coercion for result fields from JSON/DB payloads."""
+    if value is None or value == "":
+        return default
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        pass
+    try:
+        return int(float(value))
+    except (TypeError, ValueError):
+        return default
+
+
+def _coerce_float(value: Any, default: float = 0.0) -> float:
+    if value is None or value == "":
+        return default
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _coerce_trip_flag(value: Any) -> bool:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return value != 0
+    text = str(value or "").strip().lower()
+    return text in {"1", "true", "yes", "y", "on"}
+
+
 @dataclass
 class FlightResult:
     """항공권 검색 결과."""
@@ -47,6 +79,27 @@ class FlightResult:
     confidence: float = 0.0
     extraction_source: str = ""
 
+    def __post_init__(self) -> None:
+        """Guarantee numeric/bool invariants for downstream formatting.
+
+        Session files and DB rows can carry mistyped values; coerce once at
+        construction so `effective_flight_price` and `:,` formatting never
+        raise on a stored result.
+        """
+        self.price = _coerce_int(self.price)
+        self.stops = _coerce_int(self.stops)
+        self.outbound_price = _coerce_int(self.outbound_price)
+        self.return_price = _coerce_int(self.return_price)
+        self.return_stops = _coerce_int(self.return_stops)
+        self.benefit_price = _coerce_int(self.benefit_price)
+        self.seat_availability = _coerce_int(self.seat_availability)
+        self.arrival_day_offset = _coerce_int(self.arrival_day_offset)
+        self.return_arrival_day_offset = _coerce_int(
+            self.return_arrival_day_offset
+        )
+        self.confidence = _coerce_float(self.confidence)
+        self.is_round_trip = _coerce_trip_flag(self.is_round_trip)
+
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
 
@@ -54,8 +107,8 @@ class FlightResult:
 def effective_flight_price(flight: FlightResult | Any) -> int:
     """비교·알림용 실질 가격. 혜택가가 있으면 기본가와 더 낮은 값을 사용한다."""
 
-    price = int(getattr(flight, "price", 0) or 0)
-    benefit = int(getattr(flight, "benefit_price", 0) or 0)
+    price = _coerce_int(getattr(flight, "price", 0))
+    benefit = _coerce_int(getattr(flight, "benefit_price", 0))
     if benefit > 0:
         if price > 0:
             return min(price, benefit)

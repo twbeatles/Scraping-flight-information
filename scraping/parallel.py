@@ -10,7 +10,11 @@ logger = logging.getLogger(__name__)
 
 
 class ParallelSearcher:
-    """다중 검색을 병렬로 실행하는 검색 엔진"""
+    """다중 검색을 병렬로 실행하는 검색 엔진.
+
+    공개 API 호환 유지용. 실제 앱의 병렬 팬아웃은 `ui.workers_parallel`이
+    담당하므로 신규 코드는 그쪽을 사용한다.
+    """
 
     def __init__(self, max_concurrent: int = 2):
         self.max_concurrent = min(max_concurrent, 4)  # 최대 4개로 제한

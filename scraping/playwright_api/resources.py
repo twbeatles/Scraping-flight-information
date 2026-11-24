@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, List
 
-from scraping.interpark.adapter import get_interpark_adapter
 from scraping.playwright_api.meta import _sanitize_resource_url
 
 if TYPE_CHECKING:
@@ -23,12 +22,11 @@ def recent_api_resource_urls(
     if not scraper.page:
         return []
 
-    adapter = get_interpark_adapter()
-    pattern = (
-        adapter.domestic_search_api_path
-        if trip_kind == "domestic"
-        else adapter.international_search_api_path
-    )
+    # Version/origin-independent fragment: matches NOL + legacy bases and any
+    # /v2/ style version bump. `trip_kind` is kept for callers; filtering by
+    # trip happens via key prefixes in keys.py.
+    _ = trip_kind
+    pattern = "flights/search"
     script = f"""
     () => performance.getEntriesByType('resource')
         .map((entry) => String(entry.name || ''))

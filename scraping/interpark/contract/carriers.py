@@ -13,6 +13,8 @@ DOMESTIC_CARRIER_CODE_TO_NAME: dict[str, str] = {
     "RS": "에어서울",
     "ZE": "이스타항공",
     "YP": "에어프레미아",
+    "RF": "에어로케이",
+    "WE": "파라타항공",
 }
 
 # Display-name list used by DOM scripts (substring matching on card text).
@@ -28,5 +30,7 @@ DOMESTIC_AIRLINE_NAMES: list[str] = [
     "이스타항공",
     "하이에어",
     "에어프레미아",
+    "에어로케이",
+    "파라타항공",
     "플라이강원",
 ]

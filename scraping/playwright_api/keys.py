@@ -19,7 +19,12 @@ def extract_search_key_from_url(
     *,
     adapter: InterparkAdapterConfig | None = None,
 ) -> Tuple[str, str]:
-    """Return `(trip_kind, key)` parsed from an Interpark API URL."""
+    """Return `(trip_kind, key)` parsed from an Interpark/NOL API URL.
+
+    New (``nol-air-web-api``) and legacy (``inpark-air-web-api``) bases share
+    the same path fragments and key prefixes, so match on those instead of
+    the full base URL to survive origin migrations.
+    """
 
     config = adapter or get_interpark_adapter()
     text = str(url or "")
@@ -36,14 +41,27 @@ def extract_search_key_from_url(
     ):
         if prefix in text:
             start = text.index(prefix)
-            token = text[start:].split("/")[0].split("?")[0]
+            token = text[start:].split("/")[0].split("?")[0].split("#")[0]
+            token = token.split("&")[0]
             if token:
                 return trip_kind, token
         if path in text:
             tail = text.split(path, 1)[-1]
-            token = tail.split("/")[0].split("?")[0]
+            token = tail.split("/")[0].split("?")[0].split("#")[0]
             if token.startswith(prefix):
                 return trip_kind, token
+    # Fallback: any key-like token on a recognised search-API URL.
+    if config.is_search_api_url(text):
+        for trip_kind, prefix in (
+            ("domestic", config.domestic_key_prefix),
+            ("international", config.international_key_prefix),
+        ):
+            if prefix in text:
+                start = text.index(prefix)
+                token = text[start:].split("/")[0].split("?")[0].split("#")[0]
+                token = token.split("&")[0]
+                if token:
+                    return trip_kind, token
     return "", ""
 
 
@@ -91,11 +109,11 @@ def find_search_keys_from_performance(
         if trip_kind == "domestic"
         else adapter.international_key_prefix
     )
-    pattern = (
-        adapter.domestic_search_api_path
-        if trip_kind == "domestic"
-        else adapter.international_search_api_path
-    )
+    # Match the version-independent "flights/search" fragment so both the NOL
+    # (tour.yanolja.com/nol-air-web-api) and legacy
+    # (travel.interpark.com/inpark-air-web-api) origins match, then filter by
+    # the trip-specific key prefix inside the page script.
+    pattern = "flights/search"
     script = f"""
     () => {{
         const resources = performance.getEntriesByType('resource')

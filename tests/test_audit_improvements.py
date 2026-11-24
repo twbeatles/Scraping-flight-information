@@ -128,8 +128,11 @@ def test_extract_search_key_from_url_parses_domestic_and_international_paths():
 def test_get_interpark_adapter_exposes_canonical_api_paths():
     adapter = get_interpark_adapter()
 
-    assert adapter.search_url_base == "https://travel.interpark.com/air/search"
-    assert adapter.air_api_base.endswith("/inpark-air-web-api")
+    # Post-migration canonical surface (NOL) with legacy redirect fallback.
+    assert adapter.search_url_base == "https://tour.yanolja.com/air/search"
+    assert adapter.air_api_base.endswith("/nol-air-web-api")
+    assert adapter.legacy_air_api_base.endswith("/inpark-air-web-api")
+    assert adapter.site_origin == "https://tour.yanolja.com"
     assert adapter.domestic_search_api_path == "/domestic/flights/search/"
     assert adapter.international_search_api_path.endswith("/")
     assert adapter.status_path_suffix == "/status"
@@ -140,6 +143,9 @@ def test_get_interpark_adapter_exposes_canonical_api_paths():
         "/INTERNATIONAL::abc/status"
     )
     assert adapter.build_domestic_result_url("DOMESTIC::abc").endswith("/DOMESTIC::abc")
+    assert adapter.build_domestic_status_url("DOMESTIC::abc").endswith(
+        "/DOMESTIC::abc/status"
+    )
 
 
 class _FakeNetworkResponse:

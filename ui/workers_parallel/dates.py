@@ -72,7 +72,10 @@ class DateRangeWorker(CancellableWorker):
 
             ret_date = None
             try:
-                dep_dt = datetime.strptime(date, "%Y%m%d")
+                from core.search_params import normalize_search_date
+
+                compact = normalize_search_date(date) or ""
+                dep_dt = datetime.strptime(compact, "%Y%m%d")
                 ret_date = (
                     (dep_dt + timedelta(days=self.return_offset)).strftime("%Y%m%d")
                     if self.return_offset

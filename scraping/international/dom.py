@@ -117,9 +117,20 @@ def _read_current_result_indices(scraper: "PlaywrightScraper") -> List[int]:
         return []
 
     script = """
-    () => Array.from(document.querySelectorAll('li[data-index], div[data-index]'))
-        .map((node) => Number(node.getAttribute('data-index')))
-        .filter((value) => Number.isFinite(value))
+    () => {
+        const explicit = Array.from(
+            document.querySelectorAll('li[data-index], div[data-index]')
+        )
+            .map((node) => Number(node.getAttribute('data-index')))
+            .filter((value) => Number.isFinite(value));
+        if (explicit.length > 0) return explicit;
+        // Attribute-rename fallback: positional index over generic cards.
+        return Array.from(
+            document.querySelectorAll(
+                '[class*="swiper-slide"], section li, section div, article'
+            )
+        ).map((_, position) => position);
+    }
     """
     result = scraper.page.evaluate(script)
     if not isinstance(result, list):
@@ -133,7 +144,9 @@ def _advance_results_scroll(scraper: "PlaywrightScraper") -> Dict[str, Any]:
 
     script = """
     () => {
-        const cards = Array.from(document.querySelectorAll('li[data-index], div[data-index]'));
+        const cards = Array.from(document.querySelectorAll(
+            'li[data-index], div[data-index], [class*="swiper-slide"], section li, article'
+        ));
         const candidates = Array.from(document.querySelectorAll('*'))
             .filter((el) => {
                 const style = getComputedStyle(el);

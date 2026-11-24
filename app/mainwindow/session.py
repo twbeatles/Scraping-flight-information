@@ -62,10 +62,22 @@ class SessionMixin:
             return
 
         # 결과 표시
+        previous_results = self.all_results
         self.all_results = results
         self.current_search_params = config.normalize_search_params(params)
         self._last_search_truncated = False
-        self._apply_filter()
+        try:
+            self._apply_filter()
+        except Exception as e:
+            logger.error(f"세션 결과 표시 실패, 이전 결과로 복원: {e}")
+            self.all_results = previous_results
+            self._apply_filter()
+            QMessageBox.warning(
+                self,
+                "불러오기 실패",
+                "세션 결과 표시 중 오류가 발생했습니다.\n이전 결과를 유지합니다.",
+            )
+            return
 
         # 검색 조건 복원
         if params:

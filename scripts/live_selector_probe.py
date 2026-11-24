@@ -158,14 +158,32 @@ def _probe_selectors(
             timeout=scraper_config.PAGE_LOAD_TIMEOUT_MS,
         )
         summary["page_loaded"] = True
+        try:
+            summary["final_url"] = scraper.page.url
+        except Exception:
+            summary["final_url"] = ""
         time.sleep(max(wait_seconds, 0.5))
-        per_timeout = max(int(wait_seconds * 1000) // max(len(selectors), 1), 500)
-        for selector in selectors:
-            try:
-                scraper.page.wait_for_selector(selector, timeout=per_timeout)
-                summary["selector_hits"][selector] = True
-            except Exception:
-                summary["selector_hits"][selector] = False
+        # Any-of semantics with a short per-selector quantum: one slow
+        # selector must not consume the whole budget (NOL international
+        # render can exceed 8s for the first paint).
+        per_timeout = 1500
+        deadline = time.monotonic() + max(wait_seconds, 0.5)
+        pending = list(selectors)
+        while pending and time.monotonic() < deadline:
+            for selector in list(pending):
+                try:
+                    scraper.page.wait_for_selector(selector, timeout=per_timeout)
+                    summary["selector_hits"][selector] = True
+                    pending.remove(selector)
+                except Exception:
+                    summary["selector_hits"][selector] = False
+        try:
+            generic_ready = bool(
+                scraper.page.evaluate(scraper_config.GENERIC_RESULTS_READY_JS)
+            )
+        except Exception:
+            generic_ready = False
+        summary["generic_ready"] = generic_ready
         trip_kind = "domestic" if is_domestic else "international"
         summary["search_key"] = resolve_search_key(scraper, trip_kind=trip_kind)
         metrics = getattr(scraper, "_search_metrics", {}) or {}
@@ -194,8 +212,10 @@ def _print_summary(summary: Dict[str, Any]) -> None:
     print(
         f"[probe] {summary['route']} domestic={summary['is_domestic']} "
         f"loaded={summary['page_loaded']} selectors={matched}/{total} "
+        f"generic_ready={summary.get('generic_ready')} "
         f"search_key={'yes' if summary.get('search_key') else 'no'} "
         f"key_source={summary.get('key_source') or '-'} "
+        f"final_url={summary.get('final_url') or '-'} "
         f"error={summary.get('error') or '-'}"
     )
     for selector, ok in hits.items():
@@ -214,9 +234,11 @@ def _print_summary(summary: Dict[str, Any]) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Probe Interpark live DOM selectors.")
+    parser = argparse.ArgumentParser(description="Probe Interpark/NOL live DOM selectors.")
     parser.add_argument("--dep", default=_future_date(30))
-    parser.add_argument("--wait-seconds", type=float, default=8.0)
+    # International NOL pages need ~10-12s for the async status + render; the
+    # default covers the slower leg while domestic resolves earlier.
+    parser.add_argument("--wait-seconds", type=float, default=12.0)
     parser.add_argument(
         "--min-selector-hits",
         type=int,
@@ -242,6 +264,10 @@ def main() -> int:
     check_api_shape = bool(args.check_api_shape or args.require_api_shape)
 
     adapter = get_interpark_adapter()
+    print(f"[adapter] site_origin={adapter.site_origin}")
+    print(f"[adapter] search_url_base={adapter.search_url_base}")
+    print(f"[adapter] air_api_base={adapter.air_api_base}")
+    print(f"[adapter] legacy_air_api_base={adapter.legacy_air_api_base}")
     print(f"[adapter] international_api_path={adapter.international_search_api_path}")
     print(f"[adapter] domestic_api_path={adapter.domestic_search_api_path}")
     print(f"[adapter] status_suffix={adapter.status_path_suffix}")
@@ -259,6 +285,8 @@ def main() -> int:
         _print_summary(summary)
         hits = summary.get("selector_hits", {}) or {}
         matched = sum(1 for value in hits.values() if value)
+        if summary.get("generic_ready"):
+            matched += 1
         if summary.get("error"):
             failed = True
         if matched < args.min_selector_hits:

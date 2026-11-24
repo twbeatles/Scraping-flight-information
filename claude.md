@@ -22,9 +22,9 @@ python -m PyInstaller --clean --noconfirm FlightBot_v2.5.spec
 
 최근 확인 결과:
 
-- `python -m pytest -q` -> `186 passed, 2 skipped`
+- `python -m pytest -q` -> `208 passed, 2 skipped`
 - `pyright --warnings` -> `0 errors, 0 warnings`
-- live smoke / selector probe -> 릴리스 전 권장
+- live smoke / selector probe -> 릴리스 전 권장 (사이트 변경은 조용히 오므로 UI·계약 변경 시 필수)
 
 ## Architecture
 

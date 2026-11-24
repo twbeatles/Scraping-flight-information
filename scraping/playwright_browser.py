@@ -154,7 +154,14 @@ def wait_for_results(
     is_domestic: bool,
     log_func: Optional[Callable[[str], None]] = None,
 ) -> Dict[str, Any]:
-    """Wait for a known result selector and record telemetry."""
+    """Wait for any known result signal and record telemetry.
+
+    Sequential per-selector waits waste the budget when the first selector
+    goes stale after a markup rename. Instead poll all selectors round-robin
+    within the total timeout, then fall back to a generic
+    price+time+cards predicate so a slow render (observed on international
+    NOL pages) or a renamed attribute still resolves.
+    """
 
     if not scraper.page:
         return {"found": False, "selector": ""}
@@ -165,35 +172,61 @@ def wait_for_results(
         if is_domestic
         else scraper_config.INTERNATIONAL_WAIT_SELECTORS
     )
-    per_timeout = max(1000, timeout_ms // max(len(selectors), 1))
+    round_ms = max(
+        500, int(getattr(scraper_config, "SELECTOR_POLL_ROUND_MS", 500))
+    )
+    deadline = time.perf_counter() + max(timeout_ms, 1000) / 1000.0
+    started_all = time.perf_counter()
 
-    for selector in selectors:
-        started = time.perf_counter()
+    def _emit(name: str, ok: bool, duration_ms: int) -> None:
         try:
-            scraper.page.wait_for_selector(selector, timeout=per_timeout)
-            duration_ms = int((time.perf_counter() - started) * 1000)
             scraper._emit_telemetry(
                 "selector_wait",
-                success=True,
+                success=ok,
                 route=scraper._current_route,
-                selector_name=selector,
+                selector_name=name,
                 duration_ms=duration_ms,
+                **({} if ok else {"error_code": "SELECTOR_TIMEOUT"}),
             )
-            return {"found": True, "selector": selector}
-        except PlaywrightTimeoutError:
-            duration_ms = int((time.perf_counter() - started) * 1000)
-            scraper._emit_telemetry(
-                "selector_wait",
-                success=False,
-                route=scraper._current_route,
-                selector_name=selector,
-                duration_ms=duration_ms,
-                error_code="SELECTOR_TIMEOUT",
-            )
-            if log_func:
-                log_func(f"⚠️ 결과 대기 실패: {selector}")
+        except Exception:
+            logger.debug("selector telemetry emit failed: %s", name)
 
+    while time.perf_counter() < deadline:
+        for selector in selectors:
+            try:
+                scraper.page.wait_for_selector(selector, timeout=round_ms)
+            except Exception:
+                continue
+            duration_ms = int((time.perf_counter() - started_all) * 1000)
+            _emit(selector, True, duration_ms)
+            return {"found": True, "selector": selector}
+        if _generic_results_ready(scraper):
+            duration_ms = int((time.perf_counter() - started_all) * 1000)
+            _emit("generic:price-time-cards", True, duration_ms)
+            return {"found": True, "selector": "generic:price-time-cards"}
+        if time.perf_counter() >= deadline:
+            break
+
+    duration_ms = int((time.perf_counter() - started_all) * 1000)
+    for selector in selectors:
+        _emit(selector, False, duration_ms)
+    _emit("generic:price-time-cards", _generic_results_ready(scraper), duration_ms)
+    if log_func:
+        log_func("⚠️ 결과 대기 실패: 알려진 셀렉터/일반 신호 없음")
     return {"found": False, "selector": ""}
+
+
+def _generic_results_ready(scraper: "PlaywrightScraper") -> bool:
+    page = getattr(scraper, "page", None)
+    if page is None or not hasattr(page, "evaluate"):
+        return False
+    snippet = getattr(scraper_config, "GENERIC_RESULTS_READY_JS", "")
+    if not snippet:
+        return False
+    try:
+        return bool(page.evaluate(snippet))
+    except Exception:
+        return False
 
 
 def wait_for_domestic_return_view(scraper: "PlaywrightScraper") -> bool:

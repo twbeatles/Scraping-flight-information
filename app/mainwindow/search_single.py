@@ -181,7 +181,8 @@ class SearchSingleMixin:
                     # 요약 바에도 경고를 띄운다 (로그 탭은 결과 탭 전환 후 보이지 않는다)
                     self._last_search_truncated = True
                     self.log_viewer.append_log(
-                        "⚠️ Interpark API 페이지 상한에 도달해 일부 결과가 누락됐을 수 있습니다."
+                        "⚠️ 페이지 상한 도달 또는 일부 페이지 수집 실패로 "
+                        "일부 결과가 누락됐을 수 있습니다."
                     )
                 poll_attempts = metrics.get("api_status_poll_attempts")
                 if (

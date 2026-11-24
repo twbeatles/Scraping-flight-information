@@ -36,7 +36,7 @@ python -m PyInstaller --clean --noconfirm FlightBot_v2.5.spec
 
 최근 확인 결과:
 
-- `python -m pytest -q` -> `153 passed`
+- `python -m pytest -q` -> `208 passed, 2 skipped`
 - `pyright --warnings` -> `0 errors, 0 warnings`
 - `python scripts\check_tracked_text.py --check-lf` -> tracked text OK
 - live smoke / selector probe -> 릴리스 전 권장

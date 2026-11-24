@@ -66,12 +66,35 @@ class SessionManager:
         try:
             with open(filepath, "r", encoding="utf-8") as f:
                 data = json.load(f)
+            if not isinstance(data, dict):
+                logging.error(f"Session load error: unexpected root {type(data)}")
+                return {}, [], ""
+
+            saved_schema = data.get("schema_version")
+            if (
+                saved_schema is not None
+                and saved_schema != config.SEARCH_PARAMS_SCHEMA_VERSION
+            ):
+                logging.warning(
+                    "Session schema version mismatch (file=%s, app=%s): "
+                    "loading on best-effort basis",
+                    saved_schema,
+                    config.SEARCH_PARAMS_SCHEMA_VERSION,
+                )
 
             # 결과를 FlightResult 객체로 변환
             from scraper_v2 import FlightResult
 
             results = []
-            for r in data.get("results", []):
+            for r in data.get("results", []) or []:
+                if not isinstance(r, dict):
+                    logging.warning(
+                        "Skipping malformed session result row: %r",
+                        str(r)[:120],
+                    )
+                    continue
+                # 숫자/불리언 필드는 FlightResult.__post_init__에서 강제되므로
+                # 여기서는 원값을 그대로 전달한다.
                 flight = FlightResult(
                     airline=r.get("airline", "Unknown"),
                     price=r.get("price", 0),
@@ -98,13 +121,13 @@ class SessionManager:
                     return_arrival_airport=r.get("return_arrival_airport", ""),
                     baggage=r.get("baggage", ""),
                     return_baggage=r.get("return_baggage", ""),
-                    seat_availability=int(r.get("seat_availability", 0) or 0),
-                    arrival_day_offset=int(r.get("arrival_day_offset", 0) or 0),
-                    return_arrival_day_offset=int(
-                        r.get("return_arrival_day_offset", 0) or 0
+                    seat_availability=r.get("seat_availability", 0),
+                    arrival_day_offset=r.get("arrival_day_offset", 0),
+                    return_arrival_day_offset=r.get(
+                        "return_arrival_day_offset", 0
                     ),
                     recommendation_tag=r.get("recommendation_tag", ""),
-                    confidence=float(r.get("confidence", 0.0) or 0.0),
+                    confidence=r.get("confidence", 0.0),
                     extraction_source=r.get("extraction_source", ""),
                 )
                 results.append(flight)

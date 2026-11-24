@@ -356,18 +356,12 @@ def test_international_dom_fallback_detects_virtualized_index_gap():
                         }
                     ]
                 return []
-            if (
-                "Array.from(document.querySelectorAll('li[data-index], div[data-index]'))"
-                in script
-            ):
+            if "li[data-index], div[data-index]" in script and "getAttribute" in script:
                 self.index_calls += 1
                 if self.index_calls == 1:
                     return list(range(0, 9))
                 return list(range(15, 31))
-            if (
-                "const cards = Array.from(document.querySelectorAll('li[data-index], div[data-index]'));"
-                in script
-            ):
+            if "li[data-index], div[data-index]" in script and "scrollHeight" in script:
                 self.advance_calls += 1
                 return {
                     "advanced": self.advance_calls < 3,
