@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
 )
 
 import config
+from core.search_params import passenger_validation_error
 from ui.airport_options import populate_airport_combo
 from ui.search_panel_params import (
     _combo_airport_code,
@@ -19,7 +20,6 @@ from ui.search_panel_params import (
     set_combo_airport_code,
 )
 from ui.search_panel_shared import (
-    MAX_TOTAL_PASSENGERS,
     SEARCH_BUTTON_TEXT,
     SEARCHING_BUTTON_TEXT,
     SearchPanelMixinBase,
@@ -193,20 +193,9 @@ class SearchPanelActionsMixin(SearchPanelMixinBase):
         # 승객 수 유효성 검사
         child = int(params.get("child", 0) or 0)
         infant = int(params.get("infant", 0) or 0)
-        if infant > adults:
-            QMessageBox.warning(
-                self,
-                "승객 오류",
-                f"유아는 성인 1명당 1명까지 동반할 수 있습니다.\n(성인 {adults}명, 유아 {infant}명)",
-            )
-            return
-        if adults + child + infant > MAX_TOTAL_PASSENGERS:
-            QMessageBox.warning(
-                self,
-                "승객 오류",
-                f"한 번에 검색할 수 있는 인원은 최대 {MAX_TOTAL_PASSENGERS}명입니다.\n"
-                f"(현재 {adults + child + infant}명)",
-            )
+        passenger_error = passenger_validation_error(adults, child, infant)
+        if passenger_error:
+            QMessageBox.warning(self, "승객 오류", passenger_error)
             return
 
         self.search_requested.emit(

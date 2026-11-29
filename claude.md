@@ -22,9 +22,21 @@ python -m PyInstaller --clean --noconfirm FlightBot_v2.5.spec
 
 최근 확인 결과:
 
-- `python -m pytest -q` -> `208 passed, 2 skipped`
+- `python -m pytest -q` -> `218 passed, 2 skipped`
 - `pyright --warnings` -> `0 errors, 0 warnings`
 - live smoke / selector probe -> 릴리스 전 권장 (사이트 변경은 조용히 오므로 UI·계약 변경 시 필수)
+
+### 릴리스 전 사이트 프로브 체크리스트 (수동 실행)
+
+CI에서는 돌지 않으므로 UI·셀렉터·API 계약 변경 시 릴리스 전에 직접 실행한다.
+
+```powershell
+python scripts\live_selector_probe.py --require-search-key --check-api-shape
+python scripts\live_smoke_search.py --max-results 5 --fail-on-cap --max-domestic-pages 30 --max-international-pages 50
+```
+
+- probe 실패(셀렉터 무효·payload shape 변경)는 기능 배포보다 먼저 `scraping/interpark/*` 계약을 갱신한다.
+- 네트워크 격리 환경에서는 스킵하고, 스킵 사실을 릴리스 메모에 남긴다.
 
 ## Architecture
 
@@ -97,7 +109,8 @@ database.py
 - **국내 왕복**은 API-first에서 편도 목록으로 early-return 하지 않고, 가는편/오는편 조합 경로(`domestic_flow`)를 사용한다.
 - 국내 검색 URL은 공항 단위(`a:GMP`)를 유지하고, 국제선만 city map(`c:SEL`)을 쓴다.
 - API 실패 또는 key 미확인 시에만 DOM fallback과 수동 모드로 내려간다.
-- `INVALID_CACHE_SEARCH_KEY` 시 키 exclude 대기 후 soft reload로 1회 재시도한다.
+- `INVALID_CACHE_SEARCH_KEY` 시 키 exclude 대기 후 soft reload로 1회 재시도한다 (국내선·국제선 대칭).
+- 국제선 갱신 실패 시 `api_failure_reason`은 `international_api_key_expired`로 남기고, generic 폴백 사유가 이를 덮지 않는다.
 - `manual_reason`, `api_total_count`, `fetched_pages`, `api_item_count`, `dom_seen_indices`, `dom_gap_detected`를 telemetry에 남긴다.
 - API pagination은 domestic/international page cap을 넘기지 않고, cap으로 잘린 경우 `api_pages_truncated`, `api_page_cap`, `api_total_pages_estimated`를 telemetry에 남긴다.
 - API 성공 이후 남아 있는 pre-wait 실패 사유는 최종 `api_failure_reason`으로 유지하지 않는다.

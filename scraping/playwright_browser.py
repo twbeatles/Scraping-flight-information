@@ -73,6 +73,7 @@ def init_browser(
     if playwright is None:
         raise BrowserInitError("Playwright 객체 초기화 결과를 확인할 수 없습니다.")
 
+    full_errors: list[str] = []
     for browser_name, channel in browsers_to_try:
         try:
             log(f"  - {browser_name} 시도 중...")
@@ -104,6 +105,7 @@ def init_browser(
             return
         except Exception as exc:
             tried_browsers.append(f"{browser_name}: {str(exc)[:50]}")
+            full_errors.append(str(exc))
             logger.debug("%s 시작 실패: %s", browser_name, exc, exc_info=True)
 
     close_resources(scraper)
@@ -118,8 +120,36 @@ def init_browser(
         "  3. 또는 playwright install chromium\n\n"
         "Windows 10 이상에서는 Edge가 기본 설치되어 있는 경우가 많습니다."
     )
+    if user_data_dir and _looks_like_profile_lock(full_errors):
+        error_message += (
+            "\n\n💡 다른 Flight Bot 창이 같은 브라우저 프로필을 사용 중일 수 있습니다.\n"
+            "먼저 다른 창을 종료한 뒤 다시 검색을 시도하세요."
+        )
     logger.error(error_message)
     raise BrowserInitError(error_message)
+
+
+def _looks_like_profile_lock(tried_browsers: list[str]) -> bool:
+    """True when every browser failure smells like a profile-dir lock.
+
+    Chromium refuses a second persistent context on the same user-data dir
+    (SingletonLock / "profile is already in use"), which surfaces here as
+    three identical launch failures instead of a missing-browser problem.
+    """
+    if not tried_browsers:
+        return False
+    markers = (
+        "singletonlock",
+        "already in use",
+        "already been started",
+        "profile",
+        "lock",
+        "access is denied",
+    )
+    return all(
+        any(marker in entry.lower() for marker in markers)
+        for entry in tried_browsers
+    )
 
 
 def configure_resource_blocking(scraper: "PlaywrightScraper", enabled: bool) -> None:

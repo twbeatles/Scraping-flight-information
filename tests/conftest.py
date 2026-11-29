@@ -56,3 +56,34 @@ def qapp():
     if app is None:
         app = _QApplication([])
     return app
+
+
+@pytest.fixture(autouse=True)
+def _qt_top_level_cleanup():
+    """Destroy top-level widgets deterministically after each test.
+
+    Dialogs left open rely on interpreter-shutdown GC ordering, which
+    intermittently corrupts the heap (exit 0xC0000005) on Windows teardown.
+    Explicit close + deleteLater + event processing keeps destruction order
+    deterministic. No-op when no QApplication exists.
+    """
+    yield
+    if _QApplication is None:
+        return
+    app = _QApplication.instance()
+    if not isinstance(app, _QApplication):
+        return
+    for widget in app.topLevelWidgets():
+        try:
+            widget.close()
+        except RuntimeError:
+            pass
+    for widget in app.topLevelWidgets():
+        try:
+            widget.deleteLater()
+        except RuntimeError:
+            pass
+    try:
+        app.processEvents()
+    except RuntimeError:
+        pass

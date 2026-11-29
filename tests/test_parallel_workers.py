@@ -326,6 +326,45 @@ def test_alert_auto_check_worker_uses_alert_cabin_and_emits_hit(monkeypatch):
     assert len(hits) == 1
 
 
+def test_alert_auto_check_worker_passes_child_and_infant(monkeypatch):
+    class _Alert:
+        def __init__(self):
+            self.id = 2
+            self.origin = "ICN"
+            self.destination = "NRT"
+            self.departure_date = (datetime.now() + timedelta(days=7)).strftime(
+                "%Y%m%d"
+            )
+            self.return_date = None
+            self.target_price = 150000
+            self.cabin_class = "ECONOMY"
+            self.adults = 2
+            self.child = 1
+            self.infant = 1
+
+    observed = {}
+
+    class _FakeSearcher:
+        def search(self, *args, **kwargs):
+            observed.update(kwargs)
+            return []
+
+        def close(self):
+            return None
+
+        def is_manual_mode(self):
+            return False
+
+    monkeypatch.setattr("ui.workers.FlightSearcher", _FakeSearcher)
+
+    worker = AlertAutoCheckWorker([_Alert()])
+    worker.run()
+
+    assert observed.get("adults") == 2
+    assert observed.get("child") == 1
+    assert observed.get("infant") == 1
+
+
 def test_alert_auto_check_worker_emits_failure_signal(monkeypatch):
     class _Alert:
         def __init__(self):

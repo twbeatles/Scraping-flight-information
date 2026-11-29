@@ -82,13 +82,20 @@ class AlertAutoCheckWorker(QThread):
             ret_date = getattr(alert, "return_date", None)
             target_price = int(getattr(alert, "target_price", 0) or 0)
             adults = int(getattr(alert, "adults", 1) or 1)
+            child = int(getattr(alert, "child", 0) or 0)
+            infant = int(getattr(alert, "infant", 0) or 0)
             cabin_class = (
                 getattr(alert, "cabin_class", "ECONOMY") or "ECONOMY"
             ).upper()
             alert_id = int(getattr(alert, "id", 0) or 0)
 
+            pax_text = f"성인 {adults}명"
+            if child:
+                pax_text += f"·소아 {child}명"
+            if infant:
+                pax_text += f"·유아 {infant}명"
             self.progress.emit(
-                f"🔔 자동점검: {origin}->{dest} {dep_date} ({cabin_class}, 성인 {adults}명)"
+                f"🔔 자동점검: {origin}->{dest} {dep_date} ({cabin_class}, {pax_text})"
             )
             searcher_cls = _searcher_cls()
             try:
@@ -112,6 +119,8 @@ class AlertAutoCheckWorker(QThread):
                     background_mode=True,
                     cache_mode="alert",
                     cancel_check=self.is_cancelled,
+                    child=child,
+                    infant=infant,
                 )
                 if results:
                     current_price = min(effective_flight_price(r) for r in results)

@@ -22,9 +22,20 @@ class _FakeDB:
         self.add_calls = []
 
     def add_price_alert(
-        self, origin, dest, dep, ret, target, cabin_class="ECONOMY", adults=1
+        self,
+        origin,
+        dest,
+        dep,
+        ret,
+        target,
+        cabin_class="ECONOMY",
+        adults=1,
+        child=0,
+        infant=0,
     ):
-        self.add_calls.append((origin, dest, dep, ret, target, cabin_class, adults))
+        self.add_calls.append(
+            (origin, dest, dep, ret, target, cabin_class, adults, child, infant)
+        )
         return 1
 
     def get_all_alerts(self):
@@ -257,6 +268,58 @@ def test_price_alert_oneway_saves_none_return_date(qapp, monkeypatch):
     assert db.add_calls[0][3] is None
     assert db.add_calls[0][5] == "ECONOMY"
     assert db.add_calls[0][6] == 1
+    assert db.add_calls[0][7] == 0
+    assert db.add_calls[0][8] == 0
+
+
+def test_price_alert_saves_child_and_infant_counts(qapp, monkeypatch):
+    db = _FakeDB()
+    dlg = PriceAlertDialog(db=db, prefs=_FakePrefs())
+
+    dlg.cb_origin.setCurrentIndex(dlg.cb_origin.findData("ICN"))
+    dlg.cb_dest.setCurrentIndex(dlg.cb_dest.findData("NRT"))
+    dlg.date_dep.setDate(QDate.currentDate().addDays(7))
+    dlg.chk_oneway.setChecked(True)
+    dlg.spin_adults.setValue(2)
+    dlg.spin_child.setValue(1)
+    dlg.spin_infant.setValue(1)
+
+    monkeypatch.setattr(
+        QMessageBox,
+        "information",
+        lambda *args, **kwargs: QMessageBox.StandardButton.Ok,
+    )
+    monkeypatch.setattr(
+        QMessageBox, "warning", lambda *args, **kwargs: QMessageBox.StandardButton.Ok
+    )
+
+    dlg._add_alert()
+
+    assert db.add_calls
+    assert db.add_calls[0][6] == 2
+    assert db.add_calls[0][7] == 1
+    assert db.add_calls[0][8] == 1
+
+
+def test_price_alert_rejects_infant_over_adults(qapp, monkeypatch):
+    db = _FakeDB()
+    dlg = PriceAlertDialog(db=db, prefs=_FakePrefs())
+
+    dlg.spin_adults.setValue(1)
+    dlg.spin_child.setValue(0)
+    dlg.spin_infant.setValue(2)
+
+    warnings = []
+    monkeypatch.setattr(
+        QMessageBox,
+        "warning",
+        lambda *args, **kwargs: warnings.append(args) or QMessageBox.StandardButton.Ok,
+    )
+
+    dlg._add_alert()
+
+    assert warnings
+    assert db.add_calls == []
 
 
 def test_price_alert_rejects_return_before_departure(qapp, monkeypatch):

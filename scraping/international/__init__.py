@@ -1,9 +1,13 @@
 """International result extraction package."""
 
 from scraping.international.api import (
+    INVALID_CACHE_SEARCH_KEY,
     _extract_international_prices_via_api,
     _fetch_international_result_pages,
+    _has_specific_api_failure,
+    _is_invalid_cache_search_key,
     _record_international_api_failure,
+    _refresh_international_search_key,
 )
 from scraping.international.dom import (
     _advance_results_scroll,
@@ -40,6 +44,10 @@ __all__ = [
     "_extract_international_prices_from_dom",
     "_fetch_international_result_pages",
     "_record_international_api_failure",
+    "INVALID_CACHE_SEARCH_KEY",
+    "_has_specific_api_failure",
+    "_is_invalid_cache_search_key",
+    "_refresh_international_search_key",
     "_read_current_result_indices",
     "_advance_results_scroll",
     "_normalize_international_api_item",

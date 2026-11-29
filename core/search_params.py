@@ -7,6 +7,39 @@ from core.airports import DOMESTIC_AIRPORT_CODES, _extract_airport_code
 
 SEARCH_PARAMS_SCHEMA_VERSION = 2
 VALID_CABIN_CLASSES = {"ECONOMY", "BUSINESS", "FIRST"}
+MAX_TOTAL_PASSENGERS = 9
+
+
+def _coerce_passenger_count(value: Any) -> int:
+    try:
+        return max(0, int(value or 0))
+    except (TypeError, ValueError):
+        return 0
+
+
+def passenger_validation_error(
+    adults: Any, child: Any = 0, infant: Any = 0
+) -> str | None:
+    """Return an error message for invalid passenger counts, else None.
+
+    Single source of truth for the "infant <= adults" and "total <= 9"
+    rules enforced by the search panel and the price-alert dialog.
+    """
+
+    adults_count = _coerce_passenger_count(adults)
+    child_count = _coerce_passenger_count(child)
+    infant_count = _coerce_passenger_count(infant)
+    if infant_count > adults_count:
+        return (
+            "유아는 성인 1명당 1명까지 동반할 수 있습니다.\n"
+            f"(성인 {adults_count}명, 유아 {infant_count}명)"
+        )
+    if adults_count + child_count + infant_count > MAX_TOTAL_PASSENGERS:
+        return (
+            f"한 번에 검색할 수 있는 인원은 최대 {MAX_TOTAL_PASSENGERS}명입니다.\n"
+            f"(현재 {adults_count + child_count + infant_count}명)"
+        )
+    return None
 
 
 def normalize_search_date(value: Any) -> str | None:

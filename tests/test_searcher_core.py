@@ -370,3 +370,39 @@ def test_playwright_background_mode_disables_manual_fallback(monkeypatch):
 
     assert results == []
     assert scraper.manual_mode is False
+
+
+def test_profile_lock_hint_triggers_only_on_lock_failures():
+    from scraping.playwright_browser import _looks_like_profile_lock
+
+    assert _looks_like_profile_lock([]) is False
+    assert (
+        _looks_like_profile_lock(
+            [
+                "Chrome: Failed to create SingletonLock for profile",
+                "Edge: profile is already in use by another process",
+                "Chromium: SingletonLock timeout",
+            ]
+        )
+        is True
+    )
+    assert (
+        _looks_like_profile_lock(
+            [
+                "Chrome: executable doesn't exist",
+                "Edge: executable doesn't exist",
+                "Chromium: executable doesn't exist",
+            ]
+        )
+        is False
+    )
+    assert (
+        _looks_like_profile_lock(
+            [
+                "Chrome: Failed to create SingletonLock for profile",
+                "Edge: executable doesn't exist",
+                "Chromium: executable doesn't exist",
+            ]
+        )
+        is False
+    )

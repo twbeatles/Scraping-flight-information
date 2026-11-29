@@ -23,6 +23,8 @@ class AlertsMixin:
         target_price: int,
         cabin_class: str = "ECONOMY",
         adults: int = 1,
+        child: int = 0,
+        infant: int = 0,
     ) -> int:
         """가격 알림 추가"""
         normalized_params = config.normalize_search_params(
@@ -32,6 +34,8 @@ class AlertsMixin:
                 "dep": dep_date,
                 "ret": return_date,
                 "adults": adults,
+                "child": child,
+                "infant": infant,
                 "cabin_class": cabin_class,
             }
         )
@@ -39,9 +43,9 @@ class AlertsMixin:
             cursor = conn.cursor()
             cursor.execute(
                 """
-                INSERT INTO price_alerts 
-                (origin, destination, departure_date, return_date, target_price, cabin_class, adults, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO price_alerts
+                (origin, destination, departure_date, return_date, target_price, cabin_class, adults, child, infant, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
                 (
                     normalized_params.get("origin", ""),
@@ -51,6 +55,8 @@ class AlertsMixin:
                     target_price,
                     normalized_params.get("cabin_class", "ECONOMY"),
                     normalized_params.get("adults", 1),
+                    normalized_params.get("child", 0),
+                    normalized_params.get("infant", 0),
                     datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
                 ),
             )

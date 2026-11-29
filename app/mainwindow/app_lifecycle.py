@@ -1,5 +1,6 @@
 """AppLifecycleMixin methods extracted from MainWindow."""
 
+import time
 from typing import Any
 
 from PySide6.QtGui import QCloseEvent
@@ -51,22 +52,28 @@ class AppLifecycleMixin:
     def closeEvent(self: Any, event: QCloseEvent, /) -> None:
         """창 닫기 시 워커 스레드 및 리소스 정리"""
         self._alert_auto_timer.stop()
-        # Worker threads 정리 (안전한 종료 패턴)
+        # Worker threads 정리: 전부 중단 요청 후 병렬 라운드로 대기한다.
+        # 순차 wait(5s+2s)은 워커 수만큼 UI를 얼리므로 전역 데드라인으로 묶는다.
         workers = [self.worker, self.multi_worker, self.date_worker, self.alert_worker]
-        has_pending = False
         for worker in workers:
             if worker and worker.isRunning():
                 if hasattr(worker, "cancel"):
                     worker.cancel()
                 worker.requestInterruption()  # 안전한 중단 요청
-                if not worker.wait(5000):
-                    logger.warning("Worker 스레드 종료 지연 - 추가 대기 시도")
-                    if worker.wait(2000):
-                        continue
-                    logger.warning("Worker 스레드가 여전히 종료되지 않았습니다.")
-                    has_pending = True
-
-        if has_pending:
+        pending = [w for w in workers if w and w.isRunning()]
+        deadline = time.monotonic() + 7.0
+        while pending and time.monotonic() < deadline:
+            for worker in list(pending):
+                try:
+                    finished = worker.wait(500)
+                except Exception:
+                    finished = True
+                if finished:
+                    pending.remove(worker)
+        if pending:
+            logger.warning(
+                "Worker 스레드가 여전히 종료되지 않았습니다: %d개", len(pending)
+            )
             QMessageBox.warning(
                 self,
                 "종료 지연",

@@ -58,4 +58,6 @@ class PriceAlert:
     created_at: str
     cabin_class: str = "ECONOMY"
     adults: int = 1
+    child: int = 0
+    infant: int = 0
     last_error: str = ""

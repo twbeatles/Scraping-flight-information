@@ -552,4 +552,76 @@ def test_add_price_alert_persists_adults_and_default_error(tmp_path: Path):
 
     assert len(alerts) == 1
     assert alerts[0].adults == 3
+    assert alerts[0].child == 0
+    assert alerts[0].infant == 0
     assert alerts[0].last_error == ""
+
+
+def test_add_price_alert_persists_child_and_infant(tmp_path: Path):
+    db = FlightDatabase(db_path=str(tmp_path / "flight_data.db"))
+
+    db.add_price_alert(
+        "ICN", "NRT", "20260320", None, 250000, "ECONOMY", adults=2, child=1, infant=1
+    )
+    alerts = db.get_all_alerts()
+
+    assert len(alerts) == 1
+    assert alerts[0].adults == 2
+    assert alerts[0].child == 1
+    assert alerts[0].infant == 1
+    active = db.get_active_alerts()
+    assert len(active) == 1
+    assert (active[0].child, active[0].infant) == (1, 1)
+
+
+def test_legacy_alert_db_migrates_child_and_infant_columns(tmp_path: Path):
+    import sqlite3
+
+    db_path = tmp_path / "legacy.db"
+    conn = sqlite3.connect(str(db_path))
+    try:
+        conn.execute("""
+            CREATE TABLE price_alerts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                origin TEXT NOT NULL,
+                destination TEXT NOT NULL,
+                departure_date TEXT NOT NULL,
+                return_date TEXT,
+                target_price INTEGER NOT NULL,
+                cabin_class TEXT DEFAULT 'ECONOMY',
+                adults INTEGER DEFAULT 1,
+                is_active INTEGER DEFAULT 1,
+                last_checked TEXT,
+                last_price INTEGER,
+                last_error TEXT DEFAULT '',
+                triggered INTEGER DEFAULT 0,
+                created_at TEXT NOT NULL
+            )
+        """)
+        conn.execute(
+            """INSERT INTO price_alerts
+            (origin, destination, departure_date, target_price, created_at)
+            VALUES ('ICN', 'NRT', '20260320', 250000, '2026-01-01 00:00:00')"""
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    db = FlightDatabase(db_path=str(db_path))
+    alerts = db.get_all_alerts()
+
+    assert len(alerts) == 1
+    assert alerts[0].child == 0
+    assert alerts[0].infant == 0
+    FlightDatabase.close_all_connections()
+
+
+def test_passenger_validation_error_covers_infant_and_total_rules():
+    from core.search_params import passenger_validation_error
+
+    assert passenger_validation_error(2, 1, 1) is None
+    assert passenger_validation_error(1, 0, 0) is None
+    infant_error = passenger_validation_error(1, 0, 2)
+    assert infant_error is not None and "유아" in infant_error
+    total_error = passenger_validation_error(9, 1, 0)
+    assert total_error is not None and "9명" in total_error

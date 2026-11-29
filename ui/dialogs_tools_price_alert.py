@@ -36,6 +36,7 @@ except ImportError:
     HAS_OPENPYXL = False
 
 import config
+from core.search_params import passenger_validation_error
 from ui.airport_options import populate_airport_combo
 from ui.dialogs_base import _validate_route_and_dates
 from ui.styles import MODERN_THEME
@@ -125,27 +126,41 @@ class PriceAlertDialog(QDialog):
         self.spin_adults.setSuffix(" 명")
         new_layout.addWidget(self.spin_adults, 3, 3)
 
+        # 소아/유아 수 (가격 알림 점검 시 동일 인원으로 조회)
+        new_layout.addWidget(QLabel("소아:"), 4, 0)
+        self.spin_child = QSpinBox()
+        self.spin_child.setRange(0, 9)
+        self.spin_child.setValue(0)
+        self.spin_child.setSuffix(" 명")
+        new_layout.addWidget(self.spin_child, 4, 1)
+        new_layout.addWidget(QLabel("유아:"), 4, 2)
+        self.spin_infant = QSpinBox()
+        self.spin_infant.setRange(0, 9)
+        self.spin_infant.setValue(0)
+        self.spin_infant.setSuffix(" 명")
+        new_layout.addWidget(self.spin_infant, 4, 3)
+
         # 목표 가격
-        new_layout.addWidget(QLabel("목표 가격:"), 4, 0)
+        new_layout.addWidget(QLabel("목표 가격:"), 5, 0)
         self.spin_target = QSpinBox()
         self.spin_target.setRange(10000, 10000000)
         self.spin_target.setSingleStep(10000)
         self.spin_target.setValue(300000)
         self.spin_target.setSuffix(" 원")
-        new_layout.addWidget(self.spin_target, 4, 1)
+        new_layout.addWidget(self.spin_target, 5, 1)
 
         # 좌석 등급
-        new_layout.addWidget(QLabel("좌석 등급:"), 4, 2)
+        new_layout.addWidget(QLabel("좌석 등급:"), 5, 2)
         self.cb_cabin_class = QComboBox()
         self.cb_cabin_class.addItem("💺 이코노미", "ECONOMY")
         self.cb_cabin_class.addItem("💼 비즈니스", "BUSINESS")
         self.cb_cabin_class.addItem("👑 일등석", "FIRST")
-        new_layout.addWidget(self.cb_cabin_class, 4, 3)
+        new_layout.addWidget(self.cb_cabin_class, 5, 3)
 
         # 추가 버튼
         btn_add = QPushButton("🔔 알림 추가")
         btn_add.clicked.connect(self._add_alert)
-        new_layout.addWidget(btn_add, 5, 0, 1, 4)
+        new_layout.addWidget(btn_add, 6, 0, 1, 4)
 
         layout.addWidget(grp_new)
         self._refresh_airport_combos()
@@ -225,7 +240,14 @@ class PriceAlertDialog(QDialog):
         ret_date = None if self.chk_oneway.isChecked() else self.date_ret.date()
         target = self.spin_target.value()
         adults = self.spin_adults.value()
+        child = self.spin_child.value() if hasattr(self, "spin_child") else 0
+        infant = self.spin_infant.value() if hasattr(self, "spin_infant") else 0
         cabin_class = self.cb_cabin_class.currentData() or "ECONOMY"
+
+        passenger_error = passenger_validation_error(adults, child, infant)
+        if passenger_error:
+            QMessageBox.warning(self, "승객 오류", passenger_error)
+            return
 
         if self.rb_domestic.isChecked() and (
             origin not in config.DOMESTIC_AIRPORT_CODES
@@ -246,7 +268,7 @@ class PriceAlertDialog(QDialog):
 
         try:
             alert_id = self.db.add_price_alert(
-                origin, dest, dep, ret, target, cabin_class, adults
+                origin, dest, dep, ret, target, cabin_class, adults, child, infant
             )
             QMessageBox.information(
                 self, "완료", f"가격 알림이 추가되었습니다. (ID: {alert_id})"
@@ -288,7 +310,14 @@ class PriceAlertDialog(QDialog):
             self.table.setItem(i, 3, QTableWidgetItem(ret_str))
 
             adults = int(getattr(alert, "adults", 1) or 1)
-            self.table.setItem(i, 4, QTableWidgetItem(f"{adults}명"))
+            child = int(getattr(alert, "child", 0) or 0)
+            infant = int(getattr(alert, "infant", 0) or 0)
+            pax_text = f"{adults}명"
+            if child:
+                pax_text += f"·소아{child}"
+            if infant:
+                pax_text += f"·유아{infant}"
+            self.table.setItem(i, 4, QTableWidgetItem(pax_text))
 
             cabin_class = getattr(alert, "cabin_class", "ECONOMY") or "ECONOMY"
             cabin_text = {

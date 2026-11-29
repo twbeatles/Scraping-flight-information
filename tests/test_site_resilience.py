@@ -426,6 +426,92 @@ def test_international_pagination_marks_truncated_on_persistent_gap(monkeypatch)
     assert scraper._search_metrics["api_pages_truncated"] is True
 
 
+def _expired_key_payload() -> dict:
+    return {
+        "code": "INVALID_CACHE_SEARCH_KEY",
+        "title": "만료",
+        "message": "해당 항공편 조회시간이 경과되었습니다.",
+    }
+
+
+def _intl_result_page(page_number: int, total: int) -> dict:
+    return {
+        "page": {
+            "currentPage": page_number,
+            "pageSize": 20,
+            "totalCount": total,
+        },
+        "contents": [{"id": page_number}],
+    }
+
+
+def test_international_invalid_cache_search_key_detection():
+    from scraping.international.api import _is_invalid_cache_search_key
+
+    assert _is_invalid_cache_search_key(_expired_key_payload()) is True
+    assert _is_invalid_cache_search_key({"code": "SOME_OTHER_ERROR"}) is False
+    assert _is_invalid_cache_search_key({}) is False
+    assert _is_invalid_cache_search_key(cast(Any, [])) is False
+
+
+def test_international_pagination_refreshes_expired_key_once(monkeypatch):
+    from scraping.international.api import _fetch_international_result_pages
+
+    scraper = PlaywrightScraper()
+    cast(Any, scraper).page = object()
+    scraper._search_metrics = {}
+    calls: list[tuple[int, str]] = []
+
+    def _fake_fetch(_scraper, url, *, method="GET", body=None):
+        page_number = int((body or {}).get("pageNumber", 1))
+        calls.append((page_number, url))
+        if "INTERNATIONAL::expired" in url:
+            return _expired_key_payload()
+        return _intl_result_page(page_number, 40)
+
+    monkeypatch.setattr("scraping.international.api.page_fetch_json", _fake_fetch)
+    monkeypatch.setattr(
+        "scraping.international.api._refresh_international_search_key",
+        lambda _scraper, **_kwargs: "INTERNATIONAL::fresh",
+    )
+
+    payloads = _fetch_international_result_pages(scraper, "INTERNATIONAL::expired")
+
+    assert [page for page, _ in calls] == [1, 1, 2]
+    assert "INTERNATIONAL::fresh" in calls[-1][1]
+    assert len(payloads) == 2
+    assert scraper._search_metrics["api_pages_truncated"] is False
+    assert scraper._search_metrics.get("api_key_retry_count") == 1
+
+
+def test_international_pagination_records_key_expired_when_refresh_fails(
+    monkeypatch,
+):
+    from scraping.international.api import _fetch_international_result_pages
+
+    scraper = PlaywrightScraper()
+    cast(Any, scraper).page = object()
+    scraper._search_metrics = {}
+
+    monkeypatch.setattr(
+        "scraping.international.api.page_fetch_json",
+        lambda _scraper, _url, **_kwargs: _expired_key_payload(),
+    )
+    monkeypatch.setattr(
+        "scraping.international.api._refresh_international_search_key",
+        lambda _scraper, **_kwargs: "",
+    )
+
+    payloads = _fetch_international_result_pages(scraper, "INTERNATIONAL::expired")
+
+    assert payloads == []
+    assert (
+        scraper._search_metrics.get("api_failure_reason")
+        == "international_api_key_expired"
+    )
+    assert scraper._search_metrics["api_pages_truncated"] is False
+
+
 def test_search_cache_returns_isolated_copies():
     from scraping.models import FlightResult
     from scraping.searcher import FlightSearcher

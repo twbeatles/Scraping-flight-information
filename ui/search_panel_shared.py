@@ -17,12 +17,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from core.search_params import MAX_TOTAL_PASSENGERS  # noqa: F401 # single source of truth
+
 logger = logging.getLogger(__name__)
 
 
 SEARCH_BUTTON_TEXT = "🔍 최저가 항공권 검색하기"
 SEARCHING_BUTTON_TEXT = "⏳ 검색 중..."
-MAX_TOTAL_PASSENGERS = 9
 
 
 class SearchPanelPrefs(Protocol):

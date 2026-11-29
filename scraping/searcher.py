@@ -253,7 +253,10 @@ class FlightSearcher:
         for row in payload:
             try:
                 restored.append(FlightResult(**row))
-            except Exception:
+            except Exception as exc:
+                # Unknown future-schema keys land here; log once per row so a
+                # schema drift is visible instead of silently dropping cache.
+                logger.debug("캐시 행 복원 스킵 (%s): %s", type(row), exc)
                 continue
         restored.sort(key=lambda x: x.price if x.price > 0 else float("inf"))
         return restored

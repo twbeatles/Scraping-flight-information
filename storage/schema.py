@@ -84,6 +84,8 @@ class DatabaseSchemaMixin:
                     target_price INTEGER NOT NULL,
                     cabin_class TEXT DEFAULT 'ECONOMY',
                     adults INTEGER DEFAULT 1,
+                    child INTEGER DEFAULT 0,
+                    infant INTEGER DEFAULT 0,
                     is_active INTEGER DEFAULT 1,
                     last_checked TEXT,
                     last_price INTEGER,
@@ -181,6 +183,8 @@ class DatabaseSchemaMixin:
 
             ensure_column("price_alerts", "cabin_class", "TEXT DEFAULT 'ECONOMY'")
             ensure_column("price_alerts", "adults", "INTEGER DEFAULT 1")
+            ensure_column("price_alerts", "child", "INTEGER DEFAULT 0")
+            ensure_column("price_alerts", "infant", "INTEGER DEFAULT 0")
             ensure_column("price_alerts", "last_error", "TEXT DEFAULT ''")
             ensure_column("last_search_results", "confidence", "REAL DEFAULT 0.0")
             ensure_column("last_search_results", "extraction_source", "TEXT DEFAULT ''")
@@ -192,6 +196,8 @@ class DatabaseSchemaMixin:
                 "CREATE INDEX IF NOT EXISTS idx_fav_dedup_key ON favorites(dedup_key)"
             )
             cursor.execute("UPDATE price_alerts SET adults = 1 WHERE adults IS NULL")
+            cursor.execute("UPDATE price_alerts SET child = 0 WHERE child IS NULL")
+            cursor.execute("UPDATE price_alerts SET infant = 0 WHERE infant IS NULL")
             cursor.execute(
                 "UPDATE price_alerts SET last_error = '' WHERE last_error IS NULL"
             )

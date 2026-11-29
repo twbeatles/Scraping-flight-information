@@ -214,7 +214,7 @@ python gui_v2.py
 원하는 노선의 목표 가격을 등록해두면, 주기적으로 최저가를 추적하여 목표가 이하로 떨어졌을 때 알림을 줍니다.
 
 1. 상단 툴바의 **`🔔 가격알림`** 버튼을 클릭합니다.
-2. **새 알림 추가**: 노선, 출발일, 귀국일(또는 편도), 목표 가격(예: 300,000원 이하)을 입력하고 등록합니다.
+2. **새 알림 추가**: 노선, 출발일, 귀국일(또는 편도), 인원(성인/소아/유아 — 자동 점검도 동일 인원으로 조회), 목표 가격(예: 300,000원 이하)을 입력하고 등록합니다.
 3. **자동 점검 설정**:
    - 상단 `⚙️ 설정` → `일반` 탭에서 **[자동 가격 알림 점검]** 활성화.
    - 점검 주기(예: 30분, 60분 등)를 설정합니다.
@@ -397,7 +397,7 @@ Scraping-flight-information/
 ├─ ui/                               # PySide6 UI 컴포넌트
 │  ├─ components_search_panel.py     # 검색 입력 패널
 │  ├─ components_filter_panel/       # 다차원 필터링 패널 (panel/state)
-│  ├─ components_result_table/       # 12열 결과 테이블 (table/formatting/context_menu/export_view)
+│  ├─ components_result_table/       # 13열 결과 테이블 (table/formatting/context_menu/export_view)
 │  ├─ dialogs_calendar.py            # 최저가 캘린더 뷰 다이얼로그
 │  ├─ dialogs_search_multi.py        # 다중 목적지 검색 다이얼로그
 │  ├─ dialogs_search_date_range.py   # 날짜 범위 검색 다이얼로그
