@@ -22,9 +22,10 @@ python -m PyInstaller --clean --noconfirm FlightBot_v2.5.spec
 
 최근 확인 결과:
 
-- `python -m pytest -q` -> `218 passed, 2 skipped`
+- `python -m pytest -q` -> `219 passed, 2 skipped`
 - `pyright --warnings` -> `0 errors, 0 warnings`
 - live smoke / selector probe -> 릴리스 전 권장 (사이트 변경은 조용히 오므로 UI·계약 변경 시 필수)
+- live smoke (2026-12-06): 편도/왕복/국제선 전부 성공, `manual_reason` empty (왕복 stale 정리 반영)
 
 ### 릴리스 전 사이트 프로브 체크리스트 (수동 실행)
 
@@ -113,7 +114,7 @@ database.py
 - 국제선 갱신 실패 시 `api_failure_reason`은 `international_api_key_expired`로 남기고, generic 폴백 사유가 이를 덮지 않는다.
 - `manual_reason`, `api_total_count`, `fetched_pages`, `api_item_count`, `dom_seen_indices`, `dom_gap_detected`를 telemetry에 남긴다.
 - API pagination은 domestic/international page cap을 넘기지 않고, cap으로 잘린 경우 `api_pages_truncated`, `api_page_cap`, `api_total_pages_estimated`를 telemetry에 남긴다.
-- API 성공 이후 남아 있는 pre-wait 실패 사유는 최종 `api_failure_reason`으로 유지하지 않는다.
+- API 성공 이후 남아 있는 pre-wait 실패 사유는 최종 `api_failure_reason`으로 유지하지 않는다. 국내선 왕복 조합 성공 시에도 동일하게 정리한다.
 - 국내선 canonical `price`는 기본가이고, 혜택가는 `benefit_price`/`benefit_label`에 보존한다.
 - 비교·알림·테이블 정렬·가격 필터·최저가 하이라이트·결과 요약은 `effective_flight_price`를 우선한다.
 - 국내선 왕복 dedup key는 시간, 편명, API key, 혜택가/혜택 라벨을 포함해야 한다.

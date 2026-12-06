@@ -521,6 +521,86 @@ def test_domestic_round_trip_return_key_missing_falls_back_to_dom(monkeypatch):
     assert scraper._search_metrics["outbound_clicked"] is True
 
 
+def test_domestic_round_trip_clears_stale_api_failure_on_combine_success(
+    monkeypatch,
+):
+    """오는편 API 선행 호출이 COMPLETE 이전 에러 페이로드를 받아도 조합 성공 시 해소."""
+
+    from scraping.domestic.api.failures import _record_domestic_api_failure
+
+    class _FakePage:
+        def evaluate(self, _script):
+            return True
+
+    scraper = PlaywrightScraper()
+    cast(Any, scraper).page = _FakePage()
+    outbound = [
+        {
+            "airline": "제주항공",
+            "price": 30000,
+            "depTime": "07:30",
+            "arrTime": "08:40",
+            "stops": 0,
+            "flightNumber": "7C123",
+        }
+    ]
+    inbound = [
+        {
+            "airline": "대한항공",
+            "price": 45000,
+            "depTime": "18:10",
+            "arrTime": "19:20",
+            "stops": 0,
+            "flightNumber": "KE2001",
+        }
+    ]
+
+    def _fake_api_flights_data(**kwargs):
+        if kwargs.get("search_key") == "DOMESTIC::outbound":
+            return outbound, {"total_count": 1, "fetched_pages": 1}
+        # 오는편 search key 확보 직후 COMPLETE 이전 POST가 에러 페이로드를
+        # 반환한 상황을 재현한다 (라이브 왕복 스모크에서 관측).
+        _record_domestic_api_failure(
+            scraper,
+            "domestic_api_payload_mismatch",
+            {"code": "INVALID_CACHE_SEARCH_KEY", "title": "error"},
+        )
+        return [], {"total_count": 0, "fetched_pages": 0}
+
+    monkeypatch.setattr(
+        "scraping.playwright_search.find_latest_search_key",
+        lambda *_args, **_kwargs: "DOMESTIC::outbound",
+    )
+    monkeypatch.setattr(
+        "scraping.playwright_search.wait_for_search_key",
+        lambda *_args, **_kwargs: "DOMESTIC::return",
+    )
+    monkeypatch.setattr(
+        scraper, "_extract_domestic_api_flights_data", _fake_api_flights_data
+    )
+    monkeypatch.setattr(scraper, "_wait_for_domestic_return_view", lambda: True)
+    monkeypatch.setattr(scraper, "_extract_domestic_dom_flights_data", lambda: inbound)
+
+    logs = []
+    results = _handle_domestic_round_trip(
+        scraper,
+        logs.append,
+        max_results=5,
+        background_mode=False,
+        time_module=SimpleNamespace(sleep=lambda *_args, **_kwargs: None),
+    )
+
+    assert results is not None
+    assert len(results) == 1
+    assert results[0].price == 75000
+    assert scraper._manual_reason == ""
+    assert scraper._search_metrics.get("api_failure_reason", "") == ""
+    assert (
+        scraper._search_metrics.get("prewait_api_failure_reason")
+        == "domestic_api_payload_mismatch"
+    )
+
+
 def test_domestic_round_trip_retries_next_candidate_on_click_miss(monkeypatch):
     class _FakePage:
         def __init__(self):

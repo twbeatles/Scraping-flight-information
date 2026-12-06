@@ -39,7 +39,7 @@ NOL 이전 대응(신/구 origin·API base 이중 지원, 국내선 bootstrap/st
 - 국내 왕복은 가는편 후보 다건 클릭 + return key 대기 후 조합한다.
 - API 실패, key 미확인, 수동 개입 필요 시에만 DOM fallback 또는 manual mode로 내려간다.
 - API pagination은 runtime page cap을 지키고 cap으로 잘린 경우 `api_pages_truncated`, `api_page_cap`, `api_total_pages_estimated`를 telemetry에 남긴다.
-- API 성공 후 pre-wait 실패 사유를 최종 `api_failure_reason`으로 유지하지 않는다.
+- API 성공 후 pre-wait 실패 사유를 최종 `api_failure_reason`으로 유지하지 않는다. 국내선 왕복 조합 성공 시에도 그 이전 API 시도의 stale 상태를 정리한다.
 - `manual_reason`, `api_total_count`, `fetched_pages`, `api_fetched_pages`, `api_item_count`, `dom_seen_indices`, `dom_gap_detected`를 telemetry에 남긴다.
 - 국내선 `price`는 기본가, `benefit_price`/`benefit_label`은 혜택가 정보다.
 - 비교/알림/테이블 최저가 하이라이트는 `effective_flight_price`를 우선한다.

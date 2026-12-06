@@ -6,6 +6,7 @@ import logging
 from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional
 
 import scraping.interpark as scraper_config
+from scraping.domestic.api import clear_domestic_api_failure_after_success
 from scraping.interpark.scripts import ScraperScripts
 from scraping.models import FlightResult
 from scraping.playwright_api import find_latest_search_key, wait_for_search_key
@@ -123,6 +124,10 @@ def _handle_domestic_round_trip(
                 return_flights,
                 max_results=max_results,
             )
+            if results:
+                # 조합 성공 시 그 이전 API 시도에서 남은 실패 상태는
+                # stale이므로 정리한다 (편도 wrapper와 동일 규칙).
+                clear_domestic_api_failure_after_success(scraper)
             log(f"최저가 기준 상위 {len(results)}개 조합 반환")
             return scraper._sort_and_limit_results(results, max_results, log)
 
