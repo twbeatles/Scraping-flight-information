@@ -52,6 +52,6 @@ RESULT_TABLE_STYLESHEET = """
     }
 """
 
-PLACEHOLDER_TEXT = "🔍 검색 결과가 없습니다. 검색 조건을 확인해주세요."
+PLACEHOLDER_TEXT = "🔍 이 조건으로 조회된 항공권이 없습니다. 검색 조건을 확인해주세요 (날짜·공항·좌석 등급을 바꿔 다시 검색)."
 
 FILTERED_EMPTY_TEXT = "🎯 필터 조건에 맞는 결과가 없습니다 (전체 {total}건). 필터의 '↺ 초기화'를 눌러보세요."

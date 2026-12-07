@@ -4,7 +4,7 @@
 
 ## Current Baseline
 
-- 기준일: 2026-08-12
+- 기준일: 2026-12-07
 - 실행 진입점: `python gui_v2.py`
 - 주요 기술: Python 3.10+, PySide6, Playwright, SQLite, PyInstaller
 - 공개 facade 유지: `config.py`, `scraper_config.py`, `scraper_v2.py`, `database.py`, `gui_v2.py`, `ui.components`, `ui.dialogs`, `ui.styles`, `ui.workers`, `scraping.playwright_*`
@@ -22,7 +22,7 @@ python -m PyInstaller --clean --noconfirm FlightBot_v2.5.spec
 
 최근 확인 결과:
 
-- `python -m pytest -q` -> `219 passed, 2 skipped`
+- `python -m pytest -q` -> `233 passed, 2 skipped`
 - `pyright --warnings` -> `0 errors, 0 warnings`
 - live smoke / selector probe -> 릴리스 전 권장 (사이트 변경은 조용히 오므로 UI·계약 변경 시 필수)
 - live smoke (2026-12-06): 편도/왕복/국제선 전부 성공, `manual_reason` empty (왕복 stale 정리 반영)
@@ -132,6 +132,12 @@ database.py
 - 경유 필터는 `FilterPanel.cb_stops` 하나이며 필터 dict 키(`direct_only`, `include_layover`, `max_stops`)는 유지한다. 전체는 `UNLIMITED_STOPS`.
 - 결과 표 위 요약(`result_summary_label`)은 `app.mainwindow.filtering.build_result_summary()`가 만들고, 빈 표 문구는 `ResultTable.set_empty_message()`로 검색 0건과 필터 0건을 구분한다.
 - 검색 시작과 검색 0건 시 `all_results`를 비운다 (이전 검색 결과가 새 조건 아래 다시 표시되지 않게).
+- 검색 중에는 결과 탭을 유지하고 표에 로딩 안내(`LOADING_EMPTY_TEXT`)를 보인다. 결과 0건은 모달 없이 표 안내로, 오류·취소도 표에 상태 문구를 남긴다.
+- `⏹ 검색 취소` 버튼(`btn_cancel_search`)은 `worker_lifecycle.set_cancel_available()`로 검색 중에만 보인다. 버튼은 확인 없이, Esc는 확인 후 취소한다.
+- 헤더는 다중 목적지·날짜 범위·가격알림·설정 + `더보기` 메뉴(캘린더, 결과 파일 저장/불러오기, 테마, 단축키)로 유지한다. 설정 버튼은 헤더 하나만 둔다.
+- 메인 스크롤 컨테이너 투명 처리는 `.QWidget`/라벨/라디오/체크박스로만 한정한다 (선택자 없는 `background: transparent`는 라이트 테마 버튼을 지운다). 진행 표시줄 등에 다크 전용 인라인 색을 넣지 않는다.
+- 단축키를 추가·변경하면 `ui.dialogs_tools_shortcuts.SHORTCUT_ROWS`와 README 표를 함께 갱신한다 (`tests/test_ui_flow.py`가 대조).
+- UI/UX 점검 결과와 남은 과제는 `UI_UX_AUDIT.md`에 기록한다.
 - 자동 가격 알림 실패는 모달 대신 `last_error`, 로그, 목록 상태로 노출한다.
 - 자동 가격 알림 발동 모달은 `alert_hit_modal_enabled` 설정으로 on/off 한다 (기본 on).
 - 자동 가격 알림 DB 조회 실패는 worker 실행으로 이어지지 않게 중단하고 telemetry/log에 남긴다.

@@ -12,6 +12,8 @@ from app.mainwindow.shared import (
     scraper_config,
     time,
 )
+from app.mainwindow.ui_bootstrap_sections import LOADING_EMPTY_TEXT
+from app.mainwindow.worker_lifecycle import set_cancel_available
 
 
 class SearchSingleMixin:
@@ -69,6 +71,7 @@ class SearchSingleMixin:
 
         # Reset UI
         self.search_panel.set_searching(True)
+        set_cancel_available(self, True)
         self.progress_bar.setRange(0, 0)
         cabin_label = {
             "ECONOMY": "이코노미",
@@ -76,7 +79,12 @@ class SearchSingleMixin:
             "FIRST": "일등석",
         }.get(cabin_class, "이코노미")
         self.progress_bar.setFormat(f"항공권 검색 중... ({cabin_label})")
-        self.table.setRowCount(0)
+        if hasattr(self.table, "set_empty_message"):
+            # 빈 표 대신 '검색 중' 상태를 보여준다
+            self.table.set_empty_message(LOADING_EMPTY_TEXT)
+            self.table.update_data([])
+        else:
+            self.table.setRowCount(0)
         # 표를 비웠으니 이전 결과도 비운다. 남겨두면 검색 중 필터 조작 시
         # 새 조건의 요약 아래에 이전 검색 결과가 다시 나타난다.
         self.all_results = []
@@ -95,7 +103,8 @@ class SearchSingleMixin:
             self.statusBar().showMessage("캐시 무시 재조회 실행 중...")
             self.log_viewer.append_log("강제 재조회: 캐시를 무시하고 새로 검색합니다.")
         self.log_viewer.append_log(f"검색 프로세스 시작... (좌석등급: {cabin_label})")
-        self.tabs.setCurrentIndex(2)  # Switch to logs
+        # 결과 탭에 머문다: 진행 상황은 상태 표시줄에 나오고, 결과가 오면 바로 보인다.
+        self.tabs.setCurrentIndex(0)
 
         # Start Worker
         max_results = self.prefs.get_max_results()
@@ -139,6 +148,7 @@ class SearchSingleMixin:
 
     def _search_finished(self: Any, results):
         self.search_panel.set_searching(False)
+        set_cancel_available(self, False)
         self.progress_bar.setRange(0, 100)
         self.progress_bar.setValue(100)
 
@@ -217,12 +227,8 @@ class SearchSingleMixin:
             self.table.update_data([])
             if hasattr(self, "_update_result_summary"):
                 self._update_result_summary([])
+            # 빈 표 안내 문구가 같은 내용을 보여주므로 별도 모달은 띄우지 않는다
             self.tabs.setCurrentIndex(0)
-            QMessageBox.information(
-                self,
-                "결과 없음",
-                "이 조건으로 조회된 항공권이 없습니다.\n날짜나 공항을 바꿔 다시 검색해 보세요.",
-            )
 
     def _record_persistence_warning(self: Any, action_name: str, error: Exception):
         logger.warning("%s failed after successful search: %s", action_name, error)
@@ -323,6 +329,7 @@ class SearchSingleMixin:
 
     def _search_error(self: Any, err_msg):
         self.search_panel.set_searching(False)
+        set_cancel_available(self, False)
         self.progress_bar.setRange(0, 100)
         self.progress_bar.setValue(0)
         self.progress_bar.setFormat("❌ 오류 발생")
@@ -339,11 +346,28 @@ class SearchSingleMixin:
             )
 
         msg_lower = err_msg.lower()
-        if (
+        is_browser_error = (
             "브라우저 오류" in err_msg
             or "browser" in msg_lower
             or "playwright" in msg_lower
+        )
+        is_network_error = "네트워크 오류" in err_msg or "network" in msg_lower
+        # 모달을 닫은 뒤에도 무엇이 잘못됐고 어떻게 하면 되는지 표에 남긴다
+        table = getattr(self, "table", None)
+        if (
+            table is not None
+            and hasattr(table, "set_empty_message")
+            and not getattr(self, "all_results", None)
         ):
+            if is_browser_error:
+                hint = "브라우저를 시작하지 못했습니다. Chrome/Edge 설치 여부를 확인한 뒤 다시 검색하세요."
+            elif is_network_error:
+                hint = "네트워크 연결에 실패했습니다. 인터넷 연결을 확인한 뒤 다시 검색하세요."
+            else:
+                hint = "검색 중 오류가 발생했습니다. 잠시 후 다시 검색하거나 '📋 로그' 탭에서 원인을 확인하세요."
+            table.set_empty_message(f"❌ {hint}")
+            table.update_data([])
+        if is_browser_error:
             QMessageBox.critical(
                 self,
                 "브라우저 오류",
@@ -353,7 +377,7 @@ class SearchSingleMixin:
                 "2. 또는: playwright install chromium\n\n"
                 f"상세 오류:\n{err_msg}",
             )
-        elif "네트워크 오류" in err_msg or "network" in msg_lower:
+        elif is_network_error:
             QMessageBox.critical(
                 self,
                 "네트워크 오류",

@@ -149,18 +149,21 @@ class SearchPanelActionsMixin(SearchPanelMixinBase):
         # 입력 유효성 검사
         if not origin_code or not dest_code:
             QMessageBox.warning(self, "입력 오류", "출발지와 도착지를 선택하세요.")
+            self._focus_field(self.cb_dest if origin_code else self.cb_origin)
             return
 
         if not config.validate_airport_code(origin_code):
             QMessageBox.warning(
                 self, "입력 오류", "출발지 코드가 올바르지 않습니다.\n예: ICN, GMP, SEL"
             )
+            self._focus_field(self.cb_origin)
             return
 
         if not config.validate_airport_code(dest_code):
             QMessageBox.warning(
                 self, "입력 오류", "도착지 코드가 올바르지 않습니다.\n예: NRT, HND, TYO"
             )
+            self._focus_field(self.cb_dest)
             return
 
         if self.rb_domestic.isChecked():
@@ -174,20 +177,28 @@ class SearchPanelActionsMixin(SearchPanelMixinBase):
                     "국내선 모드에서는 국내 공항/도시 코드만 사용할 수 있습니다.\n"
                     "예: GMP, CJU, PUS, TAE, ICN, SEL",
                 )
+                self._focus_field(
+                    self.cb_origin
+                    if origin_code not in config.DOMESTIC_AIRPORT_CODES
+                    else self.cb_dest
+                )
                 return
 
         if origin_code == dest_code:
             QMessageBox.warning(self, "입력 오류", "출발지와 도착지가 같습니다.")
+            self._focus_field(self.cb_dest)
             return
 
         # 날짜 유효성 검사
         today = QDate.currentDate()
         if dep_date < today:
             QMessageBox.warning(self, "날짜 오류", "출발일이 오늘보다 이전입니다.")
+            self._focus_field(self.date_dep)
             return
 
         if ret_date is not None and ret_date < dep_date:
             QMessageBox.warning(self, "날짜 오류", "오는 날이 가는 날보다 이전입니다.")
+            self._focus_field(self.date_ret)
             return
 
         # 승객 수 유효성 검사
@@ -196,11 +207,20 @@ class SearchPanelActionsMixin(SearchPanelMixinBase):
         passenger_error = passenger_validation_error(adults, child, infant)
         if passenger_error:
             QMessageBox.warning(self, "승객 오류", passenger_error)
+            self._focus_field(self.spin_infant if infant > adults else self.spin_adults)
             return
 
         self.search_requested.emit(
             origin_code, dest_code, dep, ret, adults, cabin_class
         )
+
+    def _focus_field(self, widget: Any) -> None:
+        """검증 실패한 입력란으로 포커스를 옮긴다 (테스트 더블에는 없을 수 있다)."""
+        try:
+            if widget is not None and hasattr(widget, "setFocus"):
+                widget.setFocus()
+        except Exception:
+            pass
 
     def _on_force_refresh_search(self) -> None:
         self._force_refresh_requested = True

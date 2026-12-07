@@ -6,6 +6,18 @@ from app.mainwindow.shared import (
     QMessageBox,
 )
 
+CANCELLED_EMPTY_TEXT = "⏹ 검색을 취소했습니다. 조건을 확인한 뒤 다시 검색하세요."
+
+
+def set_cancel_available(window: Any, available: bool) -> None:
+    """검색 취소 버튼을 진행 중일 때만 보여준다 (테스트 더블에는 버튼이 없을 수 있다)."""
+
+    button = getattr(window, "btn_cancel_search", None)
+    if button is None:
+        return
+    button.setVisible(bool(available))
+    button.setEnabled(bool(available))
+
 
 class WorkerLifecycleMixin:
     def _get_running_workers(self: Any):
@@ -51,20 +63,35 @@ class WorkerLifecycleMixin:
                 self._close_active_browser(confirm=True)
             return
 
+        self._cancel_running_searches(confirm=True)
+
+    def _cancel_search_from_button(self: Any):
+        """'검색 취소' 버튼은 의도가 분명하므로 확인 창 없이 바로 취소한다."""
+        if not self._get_running_workers():
+            set_cancel_available(self, False)
+            return
+        self._cancel_running_searches(confirm=False)
+
+    def _cancel_running_searches(self: Any, confirm: bool = True):
+        running_workers = self._get_running_workers()
+        if not running_workers:
+            return
+
         # 중복 취소 방지
         if self._cancelling:
             return
         self._cancelling = True
 
         try:
-            reply = QMessageBox.question(
-                self,
-                "검색 취소",
-                "진행 중인 검색 작업을 취소하시겠습니까?\n(브라우저가 안전하게 종료됩니다)",
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            )
-            if reply != QMessageBox.StandardButton.Yes:
-                return
+            if confirm:
+                reply = QMessageBox.question(
+                    self,
+                    "검색 취소",
+                    "진행 중인 검색 작업을 취소하시겠습니까?\n(브라우저가 안전하게 종료됩니다)",
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                )
+                if reply != QMessageBox.StandardButton.Yes:
+                    return
 
             for worker_name, worker in running_workers:
                 if hasattr(worker, "cancel"):
@@ -87,9 +114,18 @@ class WorkerLifecycleMixin:
                 self.log_viewer.append_log(f"⚠️ {worker_name} 취소 요청 완료")
 
             self.search_panel.set_searching(False)
+            set_cancel_available(self, False)
             self.progress_bar.setRange(0, 100)
             self.progress_bar.setValue(0)
             self.progress_bar.setFormat("검색 취소됨")
+            table = getattr(self, "table", None)
+            if (
+                table is not None
+                and hasattr(table, "set_empty_message")
+                and not getattr(self, "all_results", None)
+            ):
+                table.set_empty_message(CANCELLED_EMPTY_TEXT)
+                table.update_data([])
             self.log_viewer.append_log(
                 "⚠️ 사용자가 검색을 취소했습니다. 브라우저가 정리되었습니다."
             )

@@ -25,6 +25,7 @@ from app.mainwindow.shared import (
     FlightSearcher,
     LogViewer,
     MultiSearchWorker,
+    QAction,
     QApplication,
     QFrame,
     QLabel,
@@ -44,6 +45,11 @@ from app.mainwindow.shared import (
 )
 from app.mainwindow.telemetry import TelemetryMixin
 from app.mainwindow.ui_bootstrap import UiBootstrapMixin
+from app.mainwindow.ui_bootstrap_sections import (
+    WINDOW_MIN_HEIGHT,
+    WINDOW_MIN_WIDTH,
+    fit_window_to_screen,
+)
 from app.mainwindow.worker_lifecycle import WorkerLifecycleMixin
 
 
@@ -84,13 +90,16 @@ class MainWindow(
     history_list: QWidget
     manual_frame: QFrame
     manual_status_label: QLabel
-    btn_theme: QPushButton
+    act_theme: QAction
     btn_toggle_search: QPushButton
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("✈️ Flight Bot v2.5 - Pro")
-        self.setMinimumSize(1280, 900)
+        self.setWindowTitle("✈️ Flight Bot v2.5 - 항공권 최저가 검색")
+        # 1366x768 노트북에서도 창이 화면 밖으로 넘치지 않게 최소 크기를 낮춘다.
+        # 내용이 넘치면 바깥 스크롤 영역이 받아준다.
+        self.setMinimumSize(WINDOW_MIN_WIDTH, WINDOW_MIN_HEIGHT)
+        fit_window_to_screen(self)
 
         # 테마 초기화 - 저장된 설정에서 로드
         self.prefs = config.PreferenceManager()

@@ -11,6 +11,7 @@ from app.mainwindow.shared import (
     logger,
     timedelta,
 )
+from app.mainwindow.worker_lifecycle import set_cancel_available
 
 
 class SearchDateRangeMixin:
@@ -36,6 +37,7 @@ class SearchDateRangeMixin:
 
         self.progress_bar.setRange(0, 0)
         self.progress_bar.setFormat("날짜별 검색 중...")
+        set_cancel_available(self, True)
         self.tabs.setCurrentIndex(2)  # Logs tab
 
         max_results = self.prefs.get_max_results()
@@ -72,6 +74,7 @@ class SearchDateRangeMixin:
         self.progress_bar.setRange(0, 100)
         self.progress_bar.setValue(100)
         self.progress_bar.setFormat("날짜 검색 완료")
+        set_cancel_available(self, False)
 
         # 캘린더 뷰용 데이터 저장
         self.date_range_results = results

@@ -9,6 +9,8 @@ from app.mainwindow.shared import (
     webbrowser,
 )
 from app.mainwindow.ui_bootstrap_sections import (
+    SEARCH_PANEL_COLLAPSED_TEXT,
+    SEARCH_PANEL_EXPANDED_TEXT,
     add_filter_progress_section,
     add_header_section,
     add_manual_mode_section,
@@ -31,9 +33,13 @@ class UiBootstrapMixin:
 
     def _toggle_search_panel(self: Any):
         """검색 패널 접기/펼치기 토글"""
-        is_visible = self.search_panel.isVisible()
+        # isVisible()은 창이 아직 안 보일 때 False라서 isHidden()으로 판단한다
+        is_visible = not self.search_panel.isHidden()
         self.search_panel.setVisible(not is_visible)
-        self.btn_toggle_search.setText("▶ 검색 설정" if is_visible else "▼ 검색 설정")
+        self.btn_toggle_search.setText(
+            SEARCH_PANEL_COLLAPSED_TEXT if is_visible else SEARCH_PANEL_EXPANDED_TEXT
+        )
+        self.btn_toggle_search.setChecked(not is_visible)
 
     def _setup_shortcuts(self: Any):
         """키보드 단축키 설정"""
@@ -53,6 +59,14 @@ class UiBootstrapMixin:
         shortcut_filter.activated.connect(
             lambda: self.filter_panel.cb_airline_category.setFocus()
         )
+
+        shortcut_toggle_panel = QShortcut(QKeySequence("Ctrl+Shift+F"), self)
+        shortcut_toggle_panel.activated.connect(self._toggle_search_panel)
+
+        # Ctrl+1~4: 결과 / 즐겨찾기 / 로그 / 검색 기록 탭으로 바로 이동
+        for index in range(self.tabs.count()):
+            shortcut_tab = QShortcut(QKeySequence(f"Ctrl+{index + 1}"), self)
+            shortcut_tab.activated.connect(lambda i=index: self.tabs.setCurrentIndex(i))
 
     def _start_force_refresh_search(self: Any):
         """Start a one-shot cache-bypassing search from the shortcut."""

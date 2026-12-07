@@ -11,6 +11,7 @@ from app.mainwindow.shared import (
     datetime,
     logger,
 )
+from app.mainwindow.worker_lifecycle import set_cancel_available
 
 
 class SearchMultiMixin:
@@ -56,6 +57,7 @@ class SearchMultiMixin:
 
         self.progress_bar.setRange(0, 0)
         self.progress_bar.setFormat("다중 목적지 검색 중...")
+        set_cancel_available(self, True)
         self.tabs.setCurrentIndex(2)  # Logs tab
 
         max_results = self.prefs.get_max_results()
@@ -98,6 +100,7 @@ class SearchMultiMixin:
         self.progress_bar.setRange(0, 100)
         self.progress_bar.setValue(100)
         self.progress_bar.setFormat("다중 검색 완료")
+        set_cancel_available(self, False)
         worker = getattr(self, "multi_worker", None)
         if worker is not None:
             summary = []

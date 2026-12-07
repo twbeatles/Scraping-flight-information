@@ -23,6 +23,7 @@ _PYSIDE_TEST_FILES = {
     "test_international_api.py",
     "test_searcher_core.py",
     "test_search_urls.py",
+    "test_ui_flow.py",
 }
 
 try:

@@ -6,6 +6,8 @@ from app.mainwindow.shared import (
     QMessageBox,
     logger,
 )
+from app.mainwindow.ui_bootstrap_sections import MANUAL_MODE_ACTIVE_TEXT
+from app.mainwindow.worker_lifecycle import set_cancel_available
 from scraping.manual_reasons import describe_manual_reason
 
 
@@ -13,6 +15,7 @@ class ManualModeMixin:
     def _activate_manual_mode(self: Any, searcher):
         self.active_searcher = searcher
         self.search_panel.set_searching(False)
+        set_cancel_available(self, False)
         manual_reason = ""
         if hasattr(searcher, "get_manual_reason"):
             try:
@@ -33,9 +36,7 @@ class ManualModeMixin:
 
         self.manual_frame.setVisible(True)
         if hasattr(self, "manual_status_label"):
-            self.manual_status_label.setText(
-                "🖐️ <b>수동 모드 활성화됨</b> - 브라우저가 유지됩니다"
-            )
+            self.manual_status_label.setText(MANUAL_MODE_ACTIVE_TEXT)
         self.progress_bar.setRange(0, 100)
         self.progress_bar.setValue(50)
         self.progress_bar.setFormat("수동 모드 대기 중...")

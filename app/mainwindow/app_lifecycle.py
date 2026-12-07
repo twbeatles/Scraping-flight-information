@@ -14,6 +14,7 @@ from app.mainwindow.shared import (
     ShortcutsDialog,
     logger,
 )
+from app.mainwindow.ui_bootstrap_sections import update_theme_button
 
 
 class AppLifecycleMixin:
@@ -39,15 +40,14 @@ class AppLifecycleMixin:
         if self.is_dark_theme:
             # 다크 -> 라이트
             self.setStyleSheet(LIGHT_THEME)
-            self.btn_theme.setText("☀️")
             self.is_dark_theme = False
             self.prefs.set_theme("light")
         else:
             # 라이트 -> 다크
             self.setStyleSheet(DARK_THEME)
-            self.btn_theme.setText("🌙")
             self.is_dark_theme = True
             self.prefs.set_theme("dark")
+        update_theme_button(self)
 
     def closeEvent(self: Any, event: QCloseEvent, /) -> None:
         """창 닫기 시 워커 스레드 및 리소스 정리"""
