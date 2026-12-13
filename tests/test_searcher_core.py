@@ -250,7 +250,7 @@ def test_playwright_search_retries_on_network_error(monkeypatch):
     monkeypatch.setattr(
         scraper,
         "_extract_prices",
-        lambda: [
+        lambda *_args, **_kwargs: [
             FlightResult(
                 airline="A", price=100000, departure_time="10:00", arrival_time="12:00"
             )
@@ -311,7 +311,7 @@ def test_playwright_search_closes_between_network_retries(monkeypatch):
     monkeypatch.setattr(
         scraper,
         "_extract_prices",
-        lambda: [
+        lambda *_args, **_kwargs: [
             FlightResult(
                 airline="A", price=100000, departure_time="10:00", arrival_time="12:00"
             )

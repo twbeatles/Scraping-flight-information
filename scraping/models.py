@@ -107,8 +107,22 @@ class FlightResult:
 def effective_flight_price(flight: FlightResult | Any) -> int:
     """비교·알림용 실질 가격. 혜택가가 있으면 기본가와 더 낮은 값을 사용한다."""
 
-    price = _coerce_int(getattr(flight, "price", 0))
-    benefit = _coerce_int(getattr(flight, "benefit_price", 0))
+    if isinstance(flight, FlightResult):
+        # `__post_init__`에서 이미 정수가 보장되므로 재강제를 건너뛴다.
+        # 직접 대입으로 오염된 값에는 기존 강제 경로를 그대로 쓴다.
+        price = (
+            flight.price
+            if type(flight.price) is int
+            else _coerce_int(flight.price)
+        )
+        benefit = (
+            flight.benefit_price
+            if type(flight.benefit_price) is int
+            else _coerce_int(flight.benefit_price)
+        )
+    else:
+        price = _coerce_int(getattr(flight, "price", 0))
+        benefit = _coerce_int(getattr(flight, "benefit_price", 0))
     if benefit > 0:
         if price > 0:
             return min(price, benefit)

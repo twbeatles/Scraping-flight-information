@@ -22,7 +22,7 @@ python -m PyInstaller --clean --noconfirm FlightBot_v2.5.spec
 
 최근 확인 결과:
 
-- `python -m pytest -q` -> `233 passed, 2 skipped`
+- `python -m pytest -q` -> `236 passed, 2 skipped`
 - `pyright --warnings` -> `0 errors, 0 warnings`
 - live smoke / selector probe -> 릴리스 전 권장 (사이트 변경은 조용히 오므로 UI·계약 변경 시 필수)
 - live smoke (2026-12-06): 편도/왕복/국제선 전부 성공, `manual_reason` empty (왕복 stale 정리 반영)

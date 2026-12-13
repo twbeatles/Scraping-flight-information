@@ -187,6 +187,62 @@ def test_last_search_metadata_persists_sel_domestic_route(tmp_path: Path):
     assert restored_params["is_domestic"] is True
 
 
+def test_last_search_snapshot_round_trips_extended_fields(tmp_path: Path):
+    db = FlightDatabase(db_path=str(tmp_path / "flight_data.db"))
+    search_params = {
+        "origin": "ICN",
+        "dest": "NRT",
+        "dep": "20260301",
+        "ret": "20260305",
+        "adults": 2,
+        "child": 1,
+        "infant": 1,
+        "cabin_class": "ECONOMY",
+    }
+    flight = FlightResult(
+        airline="FullAir",
+        price=320000,
+        currency="KRW",
+        departure_time="10:00",
+        arrival_time="13:30",
+        duration="2시간 30분",
+        stops=0,
+        flight_number="TW101",
+        source="Interpark",
+        return_departure_time="18:00",
+        return_arrival_time="21:30",
+        return_duration="2시간 30분",
+        return_stops=0,
+        is_round_trip=True,
+        outbound_price=160000,
+        return_price=160000,
+        return_airline="FullAir",
+        benefit_price=300000,
+        benefit_label="카드 할인 적용 시",
+        departure_airport="ICN T1",
+        arrival_airport="NRT T2",
+        return_departure_airport="NRT T2",
+        return_arrival_airport="ICN T1",
+        baggage="15kg 포함",
+        return_baggage="15kg 포함",
+        seat_availability=5,
+        arrival_day_offset=1,
+        return_arrival_day_offset=0,
+        recommendation_tag="특가",
+        confidence=0.92,
+        extraction_source="international_primary",
+    )
+
+    db.save_last_search_results(search_params, [flight])
+    restored_params, restored, _, _ = db.get_last_search_results()
+
+    assert len(restored) == 1
+    assert restored[0].to_dict() == flight.to_dict()
+    assert restored_params["child"] == 1
+    assert restored_params["infant"] == 1
+    assert restored_params["adults"] == 2
+
+
 def test_close_all_connections_allows_db_file_removal(tmp_path: Path):
     db_path = tmp_path / "flight_data.db"
     db = FlightDatabase(db_path=str(db_path))

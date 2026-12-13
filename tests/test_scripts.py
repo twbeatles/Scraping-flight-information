@@ -38,3 +38,16 @@ def test_live_smoke_threshold_accepts_clean_summary():
     }
 
     assert _violates_smoke_thresholds(summary, page_cap=50) is False
+
+
+def test_perf_benchmark_smoke_runs_small():
+    """B-1 regression: filter benchmark dummy must track MainWindow API."""
+
+    from scripts.perf_benchmark import benchmark_apply_filter, benchmark_db_cache
+
+    filter_stats = benchmark_apply_filter(rows=50, runs=2)
+    assert filter_stats["filtered_rows"] >= 0
+
+    db_stats = benchmark_db_cache(rows=10, runs=1)
+    assert db_stats["save_median"] >= 0
+    assert db_stats["load_median"] >= 0

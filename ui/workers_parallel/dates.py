@@ -9,6 +9,7 @@ from PySide6.QtCore import Signal
 from ui.workers_parallel.base import (
     MAX_PARALLEL_WORKERS,
     CancellableWorker,
+    StaggeredLauncher,
     _cancel_and_shutdown_executor,
     _searcher_cls,
 )
@@ -126,6 +127,9 @@ class DateRangeWorker(CancellableWorker):
                 except Exception as e:
                     logger.debug(f"날짜 검색 브라우저 정리 오류 (무시됨): {e}")
 
+        # MultiSearchWorker와 같은 출처를 같은 간격으로 두드린다.
+        # 봇 탐지 완화를 위해 시차 실행을 공유한다.
+        launcher = StaggeredLauncher()
         executor = ThreadPoolExecutor(max_workers=MAX_PARALLEL_WORKERS)
         pending = list(self.dates)
         futures = {}
@@ -140,9 +144,11 @@ class DateRangeWorker(CancellableWorker):
                     )
                     return
 
+                launched = False
                 while (
                     pending
                     and len(futures) < MAX_PARALLEL_WORKERS
+                    and launcher.ready()
                     and not self.is_cancelled()
                 ):
                     date = pending.pop(0)
@@ -150,6 +156,9 @@ class DateRangeWorker(CancellableWorker):
                         f"📟 [{completed + len(futures) + 1}/{total}] {date} 검색 대기..."
                     )
                     futures[executor.submit(search_single, date)] = date
+                    launched = True
+                if launched:
+                    launcher.mark_launched()
 
                 if not futures:
                     continue

@@ -2,6 +2,7 @@
 
 import logging
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor, wait
 
 from PySide6.QtCore import QThread
@@ -12,6 +13,48 @@ logger = logging.getLogger(__name__)
 
 MAX_PARALLEL_WORKERS = 2
 EXECUTOR_CANCEL_DRAIN_SECONDS = 0.5
+
+
+def parallel_launch_delay_seconds() -> float:
+    """Bot-avoidance stagger between parallel search launches."""
+    try:
+        import scraper_config
+
+        return max(
+            float(
+                getattr(
+                    scraper_config, "PARALLEL_SEARCH_LAUNCH_DELAY_SECONDS", 0.75
+                )
+            ),
+            0.0,
+        )
+    except Exception:
+        return 0.75
+
+
+class StaggeredLauncher:
+    """Non-blocking launch gate shared by parallel search workers.
+
+    Records the earliest time the next wave may launch. Workers poll
+    :meth:`ready` inside their existing ``wait(..., timeout=0.1)`` loop,
+    so cancellation and finished-future collection stay responsive
+    instead of blocking in ``time.sleep(launch_delay)``.
+    """
+
+    def __init__(self, delay_seconds: float | None = None):
+        self.delay = (
+            parallel_launch_delay_seconds()
+            if delay_seconds is None
+            else max(float(delay_seconds), 0.0)
+        )
+        self._next_allowed_at = 0.0
+
+    def ready(self) -> bool:
+        return time.monotonic() >= self._next_allowed_at
+
+    def mark_launched(self) -> None:
+        if self.delay > 0:
+            self._next_allowed_at = time.monotonic() + self.delay
 
 
 def _searcher_cls():

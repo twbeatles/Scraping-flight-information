@@ -267,8 +267,10 @@ class PlaywrightScraper:
     def _extract_domestic_prices(self) -> List[FlightResult]:
         return extract_domestic_prices(self)
 
-    def _extract_prices(self) -> List[FlightResult]:
-        return extract_international_prices(self)
+    def _extract_prices(
+        self, log: Optional[Callable[[str], None]] = None
+    ) -> List[FlightResult]:
+        return extract_international_prices(self, log=log)
 
     def extract_from_current_page(self) -> List[FlightResult]:
         if self._last_is_domestic:

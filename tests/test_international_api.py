@@ -475,7 +475,7 @@ def test_international_search_attempts_api_extraction_before_dom_wait(monkeypatc
             "DOM wait should not block a successful API-first extraction"
         )
 
-    def _fake_extract():
+    def _fake_extract(*_args, **_kwargs):
         calls["extract"] += 1
         return [
             FlightResult(
@@ -502,3 +502,43 @@ def test_international_search_attempts_api_extraction_before_dom_wait(monkeypatc
     assert len(results) == 1
     assert calls == {"wait": 0, "extract": 1}
     assert page.urls
+
+
+def test_international_status_poll_emits_progress(monkeypatch):
+    from scraping.international import api as intl_api
+
+    class _FakeWaitPage:
+        def wait_for_timeout(self, _ms):
+            return None
+
+    class _StubAdapter:
+        error_code_field = "code"
+        error_message_fields = ("message",)
+
+        def build_international_status_url(self, key):
+            return f"https://example.test/status/{key}"
+
+        def is_status_complete(self, _payload):
+            return False
+
+        def error_code_of(self, _payload):
+            return None
+
+    scraper = PlaywrightScraper()
+    cast(Any, scraper).page = _FakeWaitPage()
+    scraper._search_metrics = {}
+    scraper._last_search_context = {"is_domestic": False}
+
+    monkeypatch.setattr(intl_api, "resolve_search_key", lambda *a, **k: "K")
+    monkeypatch.setattr(intl_api, "get_interpark_adapter", lambda: _StubAdapter())
+    monkeypatch.setattr(intl_api, "page_fetch_json", lambda *a, **k: {})
+    monkeypatch.setattr(intl_api.scraper_config, "INTERNATIONAL_STATUS_MAX_POLLS", 25)
+
+    messages: list = []
+    results = intl_api._extract_international_prices_via_api(
+        scraper, log=messages.append
+    )
+
+    assert results == []
+    assert any("(10/25)" in message for message in messages)
+    assert any("(20/25)" in message for message in messages)

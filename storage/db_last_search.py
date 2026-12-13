@@ -28,8 +28,8 @@ class LastSearchMixin:
             cursor.execute(
                 """
                 INSERT OR REPLACE INTO last_search_meta 
-                (id, origin, destination, departure_date, return_date, adults, cabin_class, is_domestic, searched_at, result_count)
-                VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (id, origin, destination, departure_date, return_date, adults, child, infant, cabin_class, is_domestic, searched_at, result_count)
+                VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
                 (
                     normalized_params.get("origin", ""),
@@ -37,6 +37,8 @@ class LastSearchMixin:
                     normalized_params.get("dep", ""),
                     normalized_params.get("ret"),
                     normalized_params.get("adults", 1),
+                    normalized_params.get("child", 0),
+                    normalized_params.get("infant", 0),
                     normalized_params.get("cabin_class", "ECONOMY"),
                     1 if normalized_params.get("is_domestic", False) else 0,
                     datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -71,17 +73,38 @@ class LastSearchMixin:
                     getattr(flight, "benefit_label", ""),
                     float(getattr(flight, "confidence", 0.0) or 0.0),
                     getattr(flight, "extraction_source", ""),
+                    getattr(flight, "duration", ""),
+                    getattr(flight, "return_duration", ""),
+                    getattr(flight, "flight_number", ""),
+                    getattr(flight, "currency", "KRW"),
+                    getattr(flight, "departure_airport", ""),
+                    getattr(flight, "arrival_airport", ""),
+                    getattr(flight, "return_departure_airport", ""),
+                    getattr(flight, "return_arrival_airport", ""),
+                    getattr(flight, "baggage", ""),
+                    getattr(flight, "return_baggage", ""),
+                    getattr(flight, "seat_availability", 0),
+                    getattr(flight, "arrival_day_offset", 0),
+                    getattr(flight, "return_arrival_day_offset", 0),
+                    getattr(flight, "recommendation_tag", ""),
                 )
                 for flight in results[:limit]
             ]
             cursor.executemany(
                 """
-                INSERT INTO last_search_results 
+                INSERT INTO last_search_results
                 (airline, price, departure_time, arrival_time, stops, source,
                  return_departure_time, return_arrival_time, return_stops,
                  is_round_trip, outbound_price, return_price, return_airline,
-                 benefit_price, benefit_label, confidence, extraction_source)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 benefit_price, benefit_label, confidence, extraction_source,
+                 duration, return_duration, flight_number, currency,
+                 departure_airport, arrival_airport,
+                 return_departure_airport, return_arrival_airport,
+                 baggage, return_baggage, seat_availability,
+                 arrival_day_offset, return_arrival_day_offset,
+                 recommendation_tag)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 rows,
             )
@@ -116,6 +139,8 @@ class LastSearchMixin:
                     "dep": meta.get("departure_date", ""),
                     "ret": meta.get("return_date"),
                     "adults": meta.get("adults", 1),
+                    "child": meta.get("child", 0),
+                    "infant": meta.get("infant", 0),
                     "cabin_class": meta.get("cabin_class", "ECONOMY"),
                     "is_domestic": bool(meta.get("is_domestic", 0)),
                 }
@@ -157,6 +182,22 @@ class LastSearchMixin:
                     benefit_label=r.get("benefit_label", ""),
                     confidence=float(r.get("confidence", 0.0) or 0.0),
                     extraction_source=r.get("extraction_source", ""),
+                    duration=r.get("duration", "") or "",
+                    return_duration=r.get("return_duration", "") or "",
+                    flight_number=r.get("flight_number", "") or "",
+                    currency=r.get("currency", "KRW") or "KRW",
+                    departure_airport=r.get("departure_airport", "") or "",
+                    arrival_airport=r.get("arrival_airport", "") or "",
+                    return_departure_airport=r.get("return_departure_airport", "")
+                    or "",
+                    return_arrival_airport=r.get("return_arrival_airport", "") or "",
+                    baggage=r.get("baggage", "") or "",
+                    return_baggage=r.get("return_baggage", "") or "",
+                    seat_availability=r.get("seat_availability", 0) or 0,
+                    arrival_day_offset=r.get("arrival_day_offset", 0) or 0,
+                    return_arrival_day_offset=r.get("return_arrival_day_offset", 0)
+                    or 0,
+                    recommendation_tag=r.get("recommendation_tag", "") or "",
                 )
                 results.append(flight)
 

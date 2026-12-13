@@ -1,14 +1,13 @@
 """Multi-destination parallel search worker (SRP: multi-dest fan-out only)."""
 
-import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
 from PySide6.QtCore import Signal
 
-import scraper_config
 from ui.workers_parallel.base import (
     MAX_PARALLEL_WORKERS,
     CancellableWorker,
+    StaggeredLauncher,
     _cancel_and_shutdown_executor,
     _searcher_cls,
 )
@@ -94,12 +93,7 @@ class MultiSearchWorker(CancellableWorker):
                 except Exception:
                     pass
 
-        launch_delay = max(
-            float(
-                getattr(scraper_config, "PARALLEL_SEARCH_LAUNCH_DELAY_SECONDS", 0.75)
-            ),
-            0.0,
-        )
+        launcher = StaggeredLauncher()
         executor = ThreadPoolExecutor(max_workers=MAX_PARALLEL_WORKERS)
         pending = list(enumerate(self.destinations, 1))
         futures = {}
@@ -113,14 +107,19 @@ class MultiSearchWorker(CancellableWorker):
                     )
                     return
 
+                launched = False
                 while (
                     pending
                     and len(futures) < MAX_PARALLEL_WORKERS
+                    and launcher.ready()
                     and not self.is_cancelled()
                 ):
                     index, dest = pending.pop(0)
                     self.progress.emit(f"🔍 [{index}/{total}] {dest} 검색 대기...")
                     futures[executor.submit(search_single, index, dest)] = dest
+                    launched = True
+                if launched:
+                    launcher.mark_launched()
 
                 if not futures:
                     continue
@@ -152,9 +151,6 @@ class MultiSearchWorker(CancellableWorker):
 
                     all_results[done_dest] = results
                     self.single_finished.emit(done_dest, results)
-
-                if launch_delay > 0 and pending and futures:
-                    time.sleep(launch_delay)
         finally:
             if futures:
                 _cancel_and_shutdown_executor(executor, futures)

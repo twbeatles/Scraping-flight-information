@@ -153,7 +153,11 @@ class FilteringMixin:
             end_h = pref_time.get("departure_end", 24)
             # 오는편 선호 시간은 설정에 없으므로 기본값(0-24) 유지
 
-        filtered = []
+        # 가격 범위는 루프 밖에서 한 번만 조회한다
+        min_price = filters.get("min_price", 0)
+        max_price = filters.get("max_price", MAX_PRICE_FILTER)
+
+        priced = []
         for f in self.all_results:
             # 1. Stops Filter
             if direct_only and f.stops > 0:
@@ -193,19 +197,19 @@ class FilteringMixin:
                     logger.debug(f"Return time filter parsing error: {e}")
 
             # 5. Price Range Filter - 표의 가격 칸·최저가 강조와 같은 비교가(혜택 반영) 기준
+            # 항목당 한 번만 계산하고 필터·정렬에 재사용한다
             compare_price = effective_flight_price(f)
-            min_price = filters.get("min_price", 0)
-            max_price = filters.get("max_price", MAX_PRICE_FILTER)
             if compare_price < min_price:
                 continue
             if max_price < MAX_PRICE_FILTER:
                 if compare_price > max_price:
                     continue
 
-            filtered.append(f)
+            priced.append((compare_price, f))
 
         # 가격 미확인(0)은 뒤로, 나머지는 비교가 오름차순
-        filtered.sort(key=lambda item: effective_flight_price(item) or float("inf"))
+        priced.sort(key=lambda pair: pair[0] or float("inf"))
+        filtered = [f for _, f in priced]
 
         if hasattr(self.table, "set_empty_message"):
             self.table.set_empty_message(
@@ -218,10 +222,8 @@ class FilteringMixin:
 
         # 상태 메시지에 가격 범위 표시
         price_msg = ""
-        min_p = filters.get("min_price", 0)
-        max_p = filters.get("max_price", MAX_PRICE_FILTER)
-        if min_p > 0 or max_p < MAX_PRICE_FILTER:
-            price_msg = f" | 가격: {min_p // 10000}~{max_p // 10000}만원"
+        if min_price > 0 or max_price < MAX_PRICE_FILTER:
+            price_msg = f" | 가격: {min_price // 10000}~{max_price // 10000}만원"
 
         airline_label = AIRLINE_CATEGORY_LABELS.get(airline_category, airline_category)
         stops_label = describe_stops_filter(direct_only, include_layover, max_stops)

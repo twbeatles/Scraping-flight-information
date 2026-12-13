@@ -1,7 +1,7 @@
 """International API extraction path."""
 
 import logging
-from typing import TYPE_CHECKING, Any, Dict, List
+from typing import TYPE_CHECKING, Any, Callable, Dict, List
 
 import scraping.interpark as scraper_config
 from scraping.international.helpers import _result_unique_key
@@ -101,6 +101,7 @@ def _refresh_international_search_key(
 
 def _extract_international_prices_via_api(
     scraper: "PlaywrightScraper",
+    log: Callable[[str], None] | None = None,
 ) -> List[FlightResult]:
     try:
         context = getattr(scraper, "_last_search_context", {}) or {}
@@ -149,6 +150,8 @@ def _extract_international_prices_via_api(
 
         for attempt in range(max_polls):
             raise_if_search_cancelled(scraper)
+            if log is not None and attempt > 0 and attempt % 10 == 0:
+                log(f"🌍 국제선 결과 집계 대기 중... ({attempt}/{max_polls})")
             status_payload = page_fetch_json(scraper, status_url)
             status_meta = get_api_meta(status_payload)
             if status_meta and not bool(status_meta.get("ok", True)):

@@ -54,7 +54,7 @@ def _try_api_first_extraction(
             return combined if combined is not None else []
         if is_domestic:
             return scraper._extract_domestic_prices()
-        return scraper._extract_prices()
+        return scraper._extract_prices(log=log)
     except Exception as exc:
         logger.info("API-first extraction failed before DOM wait: %s", exc)
         return []

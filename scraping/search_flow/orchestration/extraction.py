@@ -109,7 +109,7 @@ def run_wait_and_extract_phase(
             log("🇰🇷 국내선 편도 추출")
             results = scraper._extract_domestic_prices()
         else:
-            results = scraper._extract_prices()
+            results = scraper._extract_prices(log=log)
 
         if not results:
             if not scraper._manual_reason:

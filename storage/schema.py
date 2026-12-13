@@ -118,7 +118,21 @@ class DatabaseSchemaMixin:
                     benefit_price INTEGER DEFAULT 0,
                     benefit_label TEXT DEFAULT '',
                     confidence REAL DEFAULT 0.0,
-                    extraction_source TEXT DEFAULT ''
+                    extraction_source TEXT DEFAULT '',
+                    duration TEXT DEFAULT '',
+                    return_duration TEXT DEFAULT '',
+                    flight_number TEXT DEFAULT '',
+                    currency TEXT DEFAULT 'KRW',
+                    departure_airport TEXT DEFAULT '',
+                    arrival_airport TEXT DEFAULT '',
+                    return_departure_airport TEXT DEFAULT '',
+                    return_arrival_airport TEXT DEFAULT '',
+                    baggage TEXT DEFAULT '',
+                    return_baggage TEXT DEFAULT '',
+                    seat_availability INTEGER DEFAULT 0,
+                    arrival_day_offset INTEGER DEFAULT 0,
+                    return_arrival_day_offset INTEGER DEFAULT 0,
+                    recommendation_tag TEXT DEFAULT ''
                 )
             """)
 
@@ -131,6 +145,8 @@ class DatabaseSchemaMixin:
                     departure_date TEXT,
                     return_date TEXT,
                     adults INTEGER DEFAULT 1,
+                    child INTEGER DEFAULT 0,
+                    infant INTEGER DEFAULT 0,
                     cabin_class TEXT DEFAULT 'ECONOMY',
                     is_domestic INTEGER DEFAULT 0,
                     searched_at TEXT NOT NULL,
@@ -190,6 +206,28 @@ class DatabaseSchemaMixin:
             ensure_column("last_search_results", "extraction_source", "TEXT DEFAULT ''")
             ensure_column("last_search_results", "benefit_price", "INTEGER DEFAULT 0")
             ensure_column("last_search_results", "benefit_label", "TEXT DEFAULT ''")
+            ensure_column("last_search_results", "duration", "TEXT DEFAULT ''")
+            ensure_column("last_search_results", "return_duration", "TEXT DEFAULT ''")
+            ensure_column("last_search_results", "flight_number", "TEXT DEFAULT ''")
+            ensure_column("last_search_results", "currency", "TEXT DEFAULT 'KRW'")
+            ensure_column("last_search_results", "departure_airport", "TEXT DEFAULT ''")
+            ensure_column("last_search_results", "arrival_airport", "TEXT DEFAULT ''")
+            ensure_column(
+                "last_search_results", "return_departure_airport", "TEXT DEFAULT ''"
+            )
+            ensure_column(
+                "last_search_results", "return_arrival_airport", "TEXT DEFAULT ''"
+            )
+            ensure_column("last_search_results", "baggage", "TEXT DEFAULT ''")
+            ensure_column("last_search_results", "return_baggage", "TEXT DEFAULT ''")
+            ensure_column("last_search_results", "seat_availability", "INTEGER DEFAULT 0")
+            ensure_column("last_search_results", "arrival_day_offset", "INTEGER DEFAULT 0")
+            ensure_column(
+                "last_search_results", "return_arrival_day_offset", "INTEGER DEFAULT 0"
+            )
+            ensure_column("last_search_results", "recommendation_tag", "TEXT DEFAULT ''")
+            ensure_column("last_search_meta", "child", "INTEGER DEFAULT 0")
+            ensure_column("last_search_meta", "infant", "INTEGER DEFAULT 0")
             ensure_column("last_search_meta", "is_domestic", "INTEGER DEFAULT 0")
             ensure_column("favorites", "dedup_key", "TEXT DEFAULT ''")
             cursor.execute(
@@ -198,6 +236,8 @@ class DatabaseSchemaMixin:
             cursor.execute("UPDATE price_alerts SET adults = 1 WHERE adults IS NULL")
             cursor.execute("UPDATE price_alerts SET child = 0 WHERE child IS NULL")
             cursor.execute("UPDATE price_alerts SET infant = 0 WHERE infant IS NULL")
+            cursor.execute("UPDATE last_search_meta SET child = 0 WHERE child IS NULL")
+            cursor.execute("UPDATE last_search_meta SET infant = 0 WHERE infant IS NULL")
             cursor.execute(
                 "UPDATE price_alerts SET last_error = '' WHERE last_error IS NULL"
             )

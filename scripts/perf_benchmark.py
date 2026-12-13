@@ -98,12 +98,20 @@ def benchmark_apply_filter(rows: int = 1000, runs: int = 10) -> dict:
             self.log_viewer = _DummyLog()
             self._last_filter_log_msg = ""
             self._last_filter_log_ts = 0.0
+            self.result_summary_label = None
+            self.current_search_params = {}
+            self._last_search_truncated = False
 
         def statusBar(self):
             return _DummyStatusBar()
 
         def _append_filter_log(self, _):
             return None
+
+        def _update_result_summary(self, shown):
+            from app.mainwindow.filtering import FilteringMixin
+
+            return FilteringMixin._update_result_summary(self, shown)
 
     ctx = _DummyContext()
     base_filter = {
@@ -147,21 +155,27 @@ def benchmark_db_cache(rows: int = 1000, runs: int = 5) -> dict:
         "cabin_class": "ECONOMY",
     }
 
-    for _ in range(runs):
-        t0 = time.perf_counter()
-        db.save_last_search_results(search_params, data)
-        save_samples.append(time.perf_counter() - t0)
+    try:
+        for _ in range(runs):
+            t0 = time.perf_counter()
+            db.save_last_search_results(search_params, data)
+            save_samples.append(time.perf_counter() - t0)
 
-        t1 = time.perf_counter()
-        _, restored, _, _ = db.get_last_search_results()
-        load_samples.append(time.perf_counter() - t1)
-        assert len(restored) == rows
+            t1 = time.perf_counter()
+            _, restored, _, _ = db.get_last_search_results()
+            load_samples.append(time.perf_counter() - t1)
+            assert len(restored) == rows
 
-    return {
-        "rows": rows,
-        "save_median": statistics.median(save_samples),
-        "load_median": statistics.median(load_samples),
-    }
+        return {
+            "rows": rows,
+            "save_median": statistics.median(save_samples),
+            "load_median": statistics.median(load_samples),
+        }
+    finally:
+        try:
+            db_path.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 
 def benchmark_worker_parallelism() -> dict:
@@ -185,6 +199,14 @@ def benchmark_worker_parallelism() -> dict:
         def is_manual_mode(self):
             return False
 
+    def _run_worker(destinations, dep):
+        worker = MultiSearchWorker("ICN", destinations, dep, None, 1, max_results=20)
+        captured = {}
+        worker.all_finished.connect(lambda data: captured.update(data))
+        t0 = time.perf_counter()
+        worker.run()
+        return time.perf_counter() - t0, len(captured)
+
     workers_module.FlightSearcher = _FakeSearcher
     try:
         destinations = ["NRT", "HND", "KIX", "FUK", "TPE", "BKK"]
@@ -198,20 +220,29 @@ def benchmark_worker_parallelism() -> dict:
             s.close()
         sequential = time.perf_counter() - t0
 
-        # Worker (parallel=2)
-        worker = MultiSearchWorker("ICN", destinations, dep, None, 1, max_results=20)
-        captured = {}
-        worker.all_finished.connect(lambda data: captured.update(data))
-        t1 = time.perf_counter()
-        worker.run()
-        parallel = time.perf_counter() - t1
+        # Worker with default stagger (bot-avoidance launch delay)
+        parallel_default, result_keys = _run_worker(destinations, dep)
+
+        # Worker with stagger disabled: isolates true parallel overhead from
+        # the intentional launch delay (fake searches are much shorter than
+        # real ones, so the delay dominates the default measurement).
+        original_delay = scraper_config.PARALLEL_SEARCH_LAUNCH_DELAY_SECONDS
+        scraper_config.PARALLEL_SEARCH_LAUNCH_DELAY_SECONDS = 0
+        try:
+            parallel_no_delay, _ = _run_worker(destinations, dep)
+        finally:
+            scraper_config.PARALLEL_SEARCH_LAUNCH_DELAY_SECONDS = original_delay
 
         return {
             "destinations": len(destinations),
             "sequential": sequential,
-            "parallel": parallel,
-            "speedup": (sequential / parallel) if parallel > 0 else 0.0,
-            "result_keys": len(captured),
+            "parallel": parallel_default,
+            "parallel_no_delay": parallel_no_delay,
+            "speedup": (sequential / parallel_default) if parallel_default > 0 else 0.0,
+            "speedup_no_delay": (sequential / parallel_no_delay)
+            if parallel_no_delay > 0
+            else 0.0,
+            "result_keys": result_keys,
         }
     finally:
         workers_module.FlightSearcher = original_searcher
@@ -330,6 +361,11 @@ def main():
         f"parallel={worker_stats['parallel']:.4f}s "
         f"speedup={worker_stats['speedup']:.2f}x "
         f"results={worker_stats['result_keys']}"
+    )
+    print(
+        f"[Workers] no-delay parallel={worker_stats['parallel_no_delay']:.4f}s "
+        f"speedup={worker_stats['speedup_no_delay']:.2f}x "
+        f"(launch delay excluded)"
     )
 
     cache_stats = benchmark_search_cache_hit()

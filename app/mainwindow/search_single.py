@@ -255,7 +255,7 @@ class SearchSingleMixin:
                 self.current_search_params.get("ret"),
                 self.current_search_params.get("adults", 1),
                 len(results),
-                results[0].price if results else None,
+                lowest_effective_price(results) if results else None,
             )
         except Exception as e:
             self._record_persistence_warning("검색 로그 저장", e)
@@ -285,7 +285,8 @@ class SearchSingleMixin:
             cabin = (
                 self.current_search_params.get("cabin_class", "ECONOMY") or "ECONOMY"
             ).upper()
-            min_price = results[0].price if results else 0
+            # 결과 순서에 기대지 않고 혜택 반영 비교가 최솟값을 쓴다
+            min_price = lowest_effective_price(results)
 
             for alert in alerts:
                 # 노선 및 날짜 일치 확인

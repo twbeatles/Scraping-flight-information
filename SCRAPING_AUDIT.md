@@ -74,7 +74,7 @@ NOL 이전 대응(신/구 origin·API base 이중 지원, 국내선 bootstrap/st
 
 ```text
 python -m pytest -q
--> 208 passed, 2 skipped (2026-11-24; tests/test_site_resilience.py 22건 포함)
+-> 236 passed, 2 skipped (2026-12-13; tests/test_site_resilience.py 25건 포함)
 
 pyright
 -> 0 errors, 0 warnings
@@ -83,7 +83,7 @@ python -m ruff check scraping tests scripts scraper_config.py
 -> All checks passed
 
 python scripts\check_tracked_text.py --check-lf
--> Checked 150 tracked text files: OK
+-> Checked 305 tracked text files: OK
 
 python scripts\live_selector_probe.py --require-search-key --check-api-shape
 -> 릴리스 전 권장 (실사이트)
