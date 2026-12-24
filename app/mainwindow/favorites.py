@@ -4,35 +4,41 @@ from typing import Any
 
 from app.mainwindow.shared import (
     QAbstractItemView,
-    QColor,
     QHBoxLayout,
     QHeaderView,
     QInputDialog,
     QLabel,
     QMessageBox,
     QPushButton,
+    Qt,
     QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
+from ui.icons import set_button_icon
 
 
 class FavoritesMixin:
     def _create_favorites_tab(self: Any):
         widget = QWidget()
         layout = QVBoxLayout(widget)
+        layout.setContentsMargins(0, 8, 0, 0)
 
         # Toolbar
         toolbar = QHBoxLayout()
-        toolbar.addWidget(QLabel("저장된 즐겨찾기 목록"))
+        self.fav_stats_label = QLabel("")
+        self.fav_stats_label.setObjectName("subtitle")
+        toolbar.addWidget(self.fav_stats_label)
         toolbar.addStretch()
 
-        btn_refresh = QPushButton("🔄 새로고침")
+        btn_refresh = QPushButton("새로고침")
+        set_button_icon(btn_refresh, "refresh")
         btn_refresh.clicked.connect(self._refresh_favorites)
         toolbar.addWidget(btn_refresh)
 
-        btn_delete = QPushButton("🗑️ 선택 삭제")
+        btn_delete = QPushButton("선택 삭제")
+        set_button_icon(btn_delete, "trash")
         btn_delete.clicked.connect(self._delete_selected_favorite)
         toolbar.addWidget(btn_delete)
 
@@ -49,15 +55,14 @@ class FavoritesMixin:
             header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.fav_table.setColumnHidden(0, True)  # Hide ID column
         self.fav_table.setAlternatingRowColors(True)
+        self.fav_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        vertical = self.fav_table.verticalHeader()
+        if vertical is not None:
+            vertical.setVisible(False)
         self.fav_table.setSelectionBehavior(
             QAbstractItemView.SelectionBehavior.SelectRows
         )
         layout.addWidget(self.fav_table)
-
-        # Stats
-        self.fav_stats_label = QLabel("")
-        self.fav_stats_label.setStyleSheet("color: #94a3b8; font-size: 12px;")
-        layout.addWidget(self.fav_stats_label)
 
         self._refresh_favorites()
         return widget
@@ -71,7 +76,9 @@ class FavoritesMixin:
             self.fav_table.setItem(i, 1, QTableWidgetItem(fav.airline))
 
             price_item = QTableWidgetItem(f"{fav.price:,}원")
-            price_item.setForeground(QColor("#4cc9f0"))
+            price_item.setTextAlignment(
+                Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+            )
             self.fav_table.setItem(i, 2, price_item)
 
             self.fav_table.setItem(i, 3, QTableWidgetItem(fav.origin))
@@ -81,9 +88,9 @@ class FavoritesMixin:
 
         stats = self.db.get_stats()
         self.fav_stats_label.setText(
-            f"총 {stats['favorites']}개 즐겨찾기 | "
-            f"가격기록 {stats['price_history']}건 | "
-            f"검색로그 {stats['search_logs']}건"
+            f"즐겨찾기 {stats['favorites']}개"
+            if favorites
+            else "저장한 항공편이 없습니다. 검색 결과에서 항공편을 고르고 [즐겨찾기 추가]를 누르세요."
         )
 
     def _add_to_favorites(self: Any, row):
@@ -131,7 +138,11 @@ class FavoritesMixin:
         self.log_viewer.append_log(
             f"⭐ 즐겨찾기 추가: {flight.airline} {flight.price:,}원"
         )
-        QMessageBox.information(self, "완료", "즐겨찾기에 추가되었습니다!")
+        status_bar = self.statusBar() if hasattr(self, "statusBar") else None
+        if status_bar is not None:
+            status_bar.showMessage(
+                f"즐겨찾기에 추가했습니다: {flight.airline} {flight.price:,}원"
+            )
 
     def _delete_selected_favorite(self: Any):
         row = self.fav_table.currentRow()

@@ -7,6 +7,7 @@ status text computation lives in `status_texts.py`.
 import logging
 from typing import Any, cast
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
     QDialog,
@@ -14,6 +15,7 @@ from PySide6.QtWidgets import (
     QListWidget,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QSpinBox,
     QTabWidget,
     QVBoxLayout,
@@ -24,7 +26,7 @@ from ui.dialogs_tools_settings.status_texts import (
     build_alert_auto_status_text,
     build_diagnostics_text,
 )
-from ui.styles import MODERN_THEME
+from ui.styles import theme_for
 
 logger = logging.getLogger(__name__)
 
@@ -46,16 +48,20 @@ class SettingsDialog(QDialog):
         super().__init__(parent)
         self.prefs: Any = prefs
         self.db: Any = db if db is not None else getattr(parent, "db", None)
-        self.setWindowTitle("⚙️ 설정 (Settings)")
-        self.setMinimumSize(600, 500)  # Increased size for better content display
-        self.setStyleSheet(MODERN_THEME)
+        self.setWindowTitle("설정")
+        self.setMinimumSize(680, 600)
+        self.setStyleSheet(theme_for(self))
         self._init_ui()
 
     def _init_ui(self):
         layout = QVBoxLayout(self)
 
         tabs = QTabWidget()
-        tabs.addTab(general_tab.build_general_tab(self), "일반")
+        # 항목이 늘어도 눌려 겹치지 않도록 일반 탭은 스크롤 안에 둔다
+        general_scroll = QScrollArea()
+        general_scroll.setWidgetResizable(True)
+        general_scroll.setWidget(general_tab.build_general_tab(self))
+        tabs.addTab(general_scroll, "일반")
         tabs.addTab(presets_tab.build_presets_tab(self), "목적지 관리")
         tabs.addTab(data_tab.build_data_tab(self), "데이터 관리")
 
@@ -63,7 +69,7 @@ class SettingsDialog(QDialog):
 
         btn_close = QPushButton("닫기")
         btn_close.clicked.connect(self.accept)
-        layout.addWidget(btn_close)
+        layout.addWidget(btn_close, 0, Qt.AlignmentFlag.AlignRight)
 
     def _save_time_pref(self):
         self.prefs.set_preferred_time(self.spin_start.value(), self.spin_end.value())

@@ -1,5 +1,7 @@
 """FilteringMixin methods extracted from MainWindow."""
 
+import re
+from html import escape
 from typing import Any, Dict, List, Optional
 
 from app.mainwindow.shared import (
@@ -117,14 +119,14 @@ class FilteringMixin:
         label = getattr(self, "result_summary_label", None)
         if label is None:
             return
-        label.setText(
-            build_result_summary(
-                getattr(self, "current_search_params", None),
-                shown,
-                len(getattr(self, "all_results", None) or []),
-                truncated=bool(getattr(self, "_last_search_truncated", False)),
-            )
+        text = build_result_summary(
+            getattr(self, "current_search_params", None),
+            shown,
+            len(getattr(self, "all_results", None) or []),
+            truncated=bool(getattr(self, "_last_search_truncated", False)),
         )
+        # 요약에서 가장 먼저 찾는 값인 최저가만 굵게 한다
+        label.setText(re.sub(r"(최저 [\d,]+원)", r"<b>\1</b>", escape(text)))
 
     def _apply_filter(self: Any, filters=None):
         if filters is None:

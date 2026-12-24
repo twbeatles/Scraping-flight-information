@@ -51,6 +51,7 @@ from app.mainwindow.ui_bootstrap_sections import (
     fit_window_to_screen,
 )
 from app.mainwindow.worker_lifecycle import WorkerLifecycleMixin
+from ui.icons import refresh_icons
 
 
 class MainWindow(
@@ -92,10 +93,14 @@ class MainWindow(
     manual_status_label: QLabel
     act_theme: QAction
     btn_toggle_search: QPushButton
+    btn_open_flight: QPushButton
+    btn_favorite_flight: QPushButton
+    progress_label: QLabel
+    search_status_row: QWidget
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("✈️ Flight Bot v2.5 - 항공권 최저가 검색")
+        self.setWindowTitle("Flight Bot v2.5 - 항공권 최저가 검색")
         # 1366x768 노트북에서도 창이 화면 밖으로 넘치지 않게 최소 크기를 낮춘다.
         # 내용이 넘치면 바깥 스크롤 영역이 받아준다.
         self.setMinimumSize(WINDOW_MIN_WIDTH, WINDOW_MIN_HEIGHT)
@@ -159,6 +164,8 @@ class MainWindow(
             self._database_startup_warning = f"DB 오래된 데이터 정리 실패: {exc}"
 
         self._init_ui()
+        # 버튼은 창에 붙기 전에 만들어지므로 현재 테마 색으로 한 번 더 칠한다
+        refresh_icons(self)
         if self._database_startup_warning:
             self.log_viewer.append_log(f"⚠️ {self._database_startup_warning}")
         self.search_panel.restore_settings()

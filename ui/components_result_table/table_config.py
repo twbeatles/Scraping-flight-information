@@ -30,28 +30,20 @@ COL_BAGGAGE = 10
 COL_SEATS = 11
 COL_SOURCE = 12
 
-INITIAL_WIDTHS = [180, 250, 95, 95, 95, 95, 95, 95, 180, 110, 90, 70, 80]
+# 합계를 1366px 노트북 폭 안에 맞춘다 (가로 스크롤 없이 수하물·잔여석까지 보이게)
+INITIAL_WIDTHS = [156, 218, 80, 80, 80, 80, 80, 80, 178, 90, 62, 58, 60]
 
 # 마지막 열이 남는 폭을 가져간다. 앞쪽 열을 늘리면 좁은 창에서 그 열이 최소 폭으로 눌린다.
 STRETCH_COLUMN = COL_SOURCE
 
 MIN_SECTION_SIZE = 60
 
-DEFAULT_ROW_HEIGHT = 48
+DEFAULT_ROW_HEIGHT = 36
 
-PLACEHOLDER_ROW_HEIGHT = 80
+PLACEHOLDER_ROW_HEIGHT = 96
 
-RESULT_TABLE_STYLESHEET = """
-    QTableWidget {
-        font-size: 13px;
-    }
-    QHeaderView::section {
-        font-size: 13px;
-        font-weight: 600;
-        padding: 8px 4px;
-    }
-"""
+PLACEHOLDER_TEXT = "이 조건으로 조회된 항공권이 없습니다. 검색 조건을 확인해주세요 (날짜·공항·좌석 등급을 바꿔 다시 검색)."
 
-PLACEHOLDER_TEXT = "🔍 이 조건으로 조회된 항공권이 없습니다. 검색 조건을 확인해주세요 (날짜·공항·좌석 등급을 바꿔 다시 검색)."
-
-FILTERED_EMPTY_TEXT = "🎯 필터 조건에 맞는 결과가 없습니다 (전체 {total}건). 필터의 '↺ 초기화'를 눌러보세요."
+FILTERED_EMPTY_TEXT = (
+    "필터 조건에 맞는 결과가 없습니다 (전체 {total}건). [필터 초기화]를 눌러보세요."
+)

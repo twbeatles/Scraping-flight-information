@@ -5,22 +5,21 @@ import logging
 from PySide6.QtCore import QDate, Signal
 from PySide6.QtWidgets import (
     QButtonGroup,
-    QComboBox,
-    QDateEdit,
     QDialog,
     QHBoxLayout,
     QLabel,
     QMessageBox,
     QPushButton,
     QRadioButton,
-    QSpinBox,
     QVBoxLayout,
 )
 
 import config
 from ui.airport_options import populate_airport_combo
-from ui.dialogs_base import MAX_DATE_RANGE_DAYS
-from ui.styles import MODERN_THEME
+from ui.components_primitives import DateField, NoWheelComboBox, NoWheelSpinBox
+from ui.dialogs_base import MAX_DATE_RANGE_DAYS, inherited_passenger_note
+from ui.icons import refresh_icons, set_button_icon
+from ui.styles import theme_for
 
 logger = logging.getLogger(__name__)
 
@@ -35,10 +34,11 @@ class DateRangeDialog(QDialog):
     def __init__(self, parent=None, prefs=None):
         super().__init__(parent)
         self.prefs = prefs
-        self.setWindowTitle("📅 날짜 범위 검색")
-        self.setMinimumSize(450, 400)
-        self.setStyleSheet(MODERN_THEME)
+        self.setWindowTitle("날짜 범위 검색")
+        self.setMinimumSize(560, 380)
+        self.setStyleSheet(theme_for(self))
         self._init_ui()
+        refresh_icons(self)
 
     def _init_ui(self):
         layout = QVBoxLayout(self)
@@ -47,8 +47,8 @@ class DateRangeDialog(QDialog):
 
         type_layout = QHBoxLayout()
         type_layout.addWidget(QLabel("노선:"))
-        self.rb_domestic = QRadioButton("🇰🇷 국내선")
-        self.rb_intl = QRadioButton("✈️ 국제선")
+        self.rb_domestic = QRadioButton("국내선")
+        self.rb_intl = QRadioButton("국제선")
         self.rb_intl.setChecked(True)
         self.flight_type_group = QButtonGroup(self)
         self.flight_type_group.addButton(self.rb_domestic)
@@ -62,14 +62,14 @@ class DateRangeDialog(QDialog):
         # Origin & Dest
         route_layout = QHBoxLayout()
         route_layout.addWidget(QLabel("출발지:"))
-        self.cb_origin = QComboBox()
-        route_layout.addWidget(self.cb_origin)
+        self.cb_origin = NoWheelComboBox()
+        route_layout.addWidget(self.cb_origin, 1)
 
         route_layout.addWidget(QLabel("→"))
 
         route_layout.addWidget(QLabel("도착지:"))
-        self.cb_dest = QComboBox()
-        route_layout.addWidget(self.cb_dest)
+        self.cb_dest = NoWheelComboBox()
+        route_layout.addWidget(self.cb_dest, 1)
         layout.addLayout(route_layout)
 
         # Date Range
@@ -77,22 +77,22 @@ class DateRangeDialog(QDialog):
         date_layout = QHBoxLayout()
 
         date_layout.addWidget(QLabel("시작:"))
-        self.date_start = QDateEdit()
-        self.date_start.setCalendarPopup(True)
+        self.date_start = DateField()
+        self.date_start.setMinimumDate(QDate.currentDate())
         self.date_start.setDate(QDate.currentDate().addDays(7))
-        date_layout.addWidget(self.date_start)
+        date_layout.addWidget(self.date_start, 1)
 
         date_layout.addWidget(QLabel("종료:"))
-        self.date_end = QDateEdit()
-        self.date_end.setCalendarPopup(True)
+        self.date_end = DateField()
+        self.date_end.setMinimumDate(QDate.currentDate())
         self.date_end.setDate(QDate.currentDate().addDays(14))
-        date_layout.addWidget(self.date_end)
+        date_layout.addWidget(self.date_end, 1)
         layout.addLayout(date_layout)
 
         # Trip Duration
         dur_layout = QHBoxLayout()
         dur_layout.addWidget(QLabel("여행 기간:"))
-        self.spin_duration = QSpinBox()
+        self.spin_duration = NoWheelSpinBox()
         self.spin_duration.setRange(0, 30)
         self.spin_duration.setValue(3)
         self.spin_duration.setSuffix("박")
@@ -104,35 +104,43 @@ class DateRangeDialog(QDialog):
         # Adults
         adult_layout = QHBoxLayout()
         adult_layout.addWidget(QLabel("성인:"))
-        self.spin_adults = QSpinBox()
+        self.spin_adults = NoWheelSpinBox()
         self.spin_adults.setRange(1, 9)
         adult_layout.addWidget(self.spin_adults)
         adult_layout.addWidget(QLabel("좌석:"))
-        self.cb_cabin_class = QComboBox()
-        self.cb_cabin_class.addItem("💺 이코노미", "ECONOMY")
-        self.cb_cabin_class.addItem("💼 비즈니스", "BUSINESS")
-        self.cb_cabin_class.addItem("👑 일등석", "FIRST")
+        self.cb_cabin_class = NoWheelComboBox()
+        self.cb_cabin_class.addItem("이코노미", "ECONOMY")
+        self.cb_cabin_class.addItem("비즈니스", "BUSINESS")
+        self.cb_cabin_class.addItem("일등석", "FIRST")
         adult_layout.addWidget(self.cb_cabin_class)
         adult_layout.addStretch()
         layout.addLayout(adult_layout)
 
         # Note
         note = QLabel(
-            f"⚠️ 날짜 범위가 넓을수록 검색 시간이 오래 걸립니다. (최대 {MAX_DATE_RANGE_DAYS}일)"
+            f"날짜 범위가 넓을수록 검색 시간이 오래 걸립니다. (최대 {MAX_DATE_RANGE_DAYS}일)"
         )
-        note.setStyleSheet("color: #f0ad4e; font-size: 12px;")
+        note.setObjectName("warning_note")
         layout.addWidget(note)
+        pax_note = inherited_passenger_note(self.parent())
+        if pax_note:
+            pax_label = QLabel(pax_note)
+            pax_label.setObjectName("subtitle")
+            layout.addWidget(pax_label)
 
         layout.addStretch()
 
         # Actions
         action_layout = QHBoxLayout()
-        btn_search = QPushButton("🔍 날짜 검색 시작")
+        action_layout.addStretch()
+        btn_search = QPushButton("날짜 검색 시작")
+        btn_search.setObjectName("primary_btn")
+        set_button_icon(btn_search, "search")
         btn_search.clicked.connect(self._on_search)
         btn_cancel = QPushButton("취소")
         btn_cancel.clicked.connect(self.reject)
-        action_layout.addWidget(btn_search)
         action_layout.addWidget(btn_cancel)
+        action_layout.addWidget(btn_search)
         layout.addLayout(action_layout)
         self._refresh_airport_combos()
 
@@ -217,7 +225,7 @@ class DateRangeDialog(QDialog):
             reply = QMessageBox.question(
                 self,
                 "확인",
-                f"{len(dates)}일을 검색합니다. 시간이 오래 걸릴 수 있습니다.\\n계속하시겠습니까?",
+                f"{len(dates)}일을 검색합니다. 시간이 오래 걸릴 수 있습니다.\n계속하시겠습니까?",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             )
             if reply != QMessageBox.StandardButton.Yes:

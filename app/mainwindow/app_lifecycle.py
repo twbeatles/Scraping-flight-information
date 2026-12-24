@@ -15,6 +15,7 @@ from app.mainwindow.shared import (
     logger,
 )
 from app.mainwindow.ui_bootstrap_sections import update_theme_button
+from ui.icons import refresh_icons
 
 
 class AppLifecycleMixin:
@@ -48,6 +49,9 @@ class AppLifecycleMixin:
             self.is_dark_theme = True
             self.prefs.set_theme("dark")
         update_theme_button(self)
+        refresh_icons(self)
+        self.table.refresh_theme()
+        self._refresh_favorites()
 
     def closeEvent(self: Any, event: QCloseEvent, /) -> None:
         """창 닫기 시 워커 스레드 및 리소스 정리"""

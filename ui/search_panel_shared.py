@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDateEdit,
     QFrame,
+    QHBoxLayout,
     QPushButton,
     QRadioButton,
     QSpinBox,
@@ -22,8 +23,8 @@ from core.search_params import MAX_TOTAL_PASSENGERS  # noqa: F401 # single sourc
 logger = logging.getLogger(__name__)
 
 
-SEARCH_BUTTON_TEXT = "🔍 최저가 항공권 검색하기"
-SEARCHING_BUTTON_TEXT = "⏳ 검색 중..."
+SEARCH_BUTTON_TEXT = "최저가 항공권 검색하기"
+SEARCHING_BUTTON_TEXT = "검색 중..."
 
 
 class SearchPanelPrefs(Protocol):
@@ -59,9 +60,15 @@ if TYPE_CHECKING:
         btn_search: QPushButton
         btn_force_refresh: QPushButton
         btn_swap: QPushButton
+        btn_save_profile: QPushButton
         _force_refresh_requested: bool
 
         def _init_ui(self) -> None: ...
+        def _build_trip_row(self) -> QHBoxLayout: ...
+        def _build_route_row(self) -> QHBoxLayout: ...
+        def _build_passenger_row(self) -> QHBoxLayout: ...
+        def _apply_tab_order(self) -> None: ...
+        def _airport_field(self, label: str, combo: QComboBox) -> QWidget: ...
         def _create_airport_combo(
             self, default_code: str = "ICN", include_presets: bool = False
         ) -> QComboBox: ...

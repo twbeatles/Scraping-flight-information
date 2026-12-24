@@ -6,8 +6,6 @@ from PySide6.QtCore import QDate, Signal
 from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
-    QComboBox,
-    QDateEdit,
     QDialog,
     QGridLayout,
     QHBoxLayout,
@@ -16,15 +14,20 @@ from PySide6.QtWidgets import (
     QPushButton,
     QRadioButton,
     QScrollArea,
-    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
 
 import config
 from ui.airport_options import get_airport_options, populate_airport_combo
-from ui.dialogs_base import MAX_MULTI_DESTINATIONS, _validate_route_and_dates
-from ui.styles import MODERN_THEME
+from ui.components_primitives import DateField, NoWheelComboBox, NoWheelSpinBox
+from ui.dialogs_base import (
+    MAX_MULTI_DESTINATIONS,
+    _validate_route_and_dates,
+    inherited_passenger_note,
+)
+from ui.icons import refresh_icons, set_button_icon
+from ui.styles import theme_for
 
 logger = logging.getLogger(__name__)
 
@@ -39,22 +42,27 @@ class MultiDestDialog(QDialog):
     def __init__(self, parent=None, prefs=None):
         super().__init__(parent)
         self.prefs = prefs
-        self.setWindowTitle("🌍 다중 목적지 검색")
-        self.setMinimumSize(500, 500)
-        self.setStyleSheet(MODERN_THEME)
+        self.setWindowTitle("다중 목적지 검색")
+        self.setMinimumSize(620, 560)
+        self.setStyleSheet(theme_for(self))
         self._init_ui()
+        refresh_icons(self)
 
     def _init_ui(self):
         layout = QVBoxLayout(self)
 
         # Instructions
-        layout.addWidget(QLabel("여러 목적지를 선택하여 한 번에 비교 검색합니다."))
+        layout.addWidget(
+            QLabel(
+                f"목적지를 2~{MAX_MULTI_DESTINATIONS}곳 골라 최저가를 한 번에 비교합니다."
+            )
+        )
 
         # Flight Type
         type_layout = QHBoxLayout()
         type_layout.addWidget(QLabel("노선:"))
-        self.rb_domestic = QRadioButton("🇰🇷 국내선")
-        self.rb_intl = QRadioButton("✈️ 국제선")
+        self.rb_domestic = QRadioButton("국내선")
+        self.rb_intl = QRadioButton("국제선")
         self.rb_intl.setChecked(True)
         self.flight_type_group = QButtonGroup(self)
         self.flight_type_group.addButton(self.rb_domestic)
@@ -68,13 +76,21 @@ class MultiDestDialog(QDialog):
         # Origin
         origin_layout = QHBoxLayout()
         origin_layout.addWidget(QLabel("출발지:"))
-        self.cb_origin = QComboBox()
+        self.cb_origin = NoWheelComboBox()
         self.cb_origin.currentIndexChanged.connect(self._on_origin_changed)
-        origin_layout.addWidget(self.cb_origin)
+        origin_layout.addWidget(self.cb_origin, 1)
         layout.addLayout(origin_layout)
 
         # Destination Checkboxes
-        layout.addWidget(QLabel("도착지 선택 (다중 선택 가능):"))
+        dest_header = QHBoxLayout()
+        self.lbl_selected = QLabel("")
+        dest_header.addWidget(self.lbl_selected)
+        dest_header.addStretch()
+        btn_none = QPushButton("선택 해제")
+        btn_none.setObjectName("tool_btn")
+        btn_none.clicked.connect(lambda: self._toggle_all(False))
+        dest_header.addWidget(btn_none)
+        layout.addLayout(dest_header)
 
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -86,60 +102,59 @@ class MultiDestDialog(QDialog):
         scroll.setWidget(dest_widget)
         layout.addWidget(scroll, 1)
 
-        # Select All / None
-        btn_layout = QHBoxLayout()
-        btn_all = QPushButton("모두 선택")
-        btn_all.clicked.connect(lambda: self._toggle_all(True))
-        btn_none = QPushButton("모두 해제")
-        btn_none.clicked.connect(lambda: self._toggle_all(False))
-        btn_layout.addWidget(btn_all)
-        btn_layout.addWidget(btn_none)
-        layout.addLayout(btn_layout)
-
         # Dates
         date_layout = QHBoxLayout()
         date_layout.addWidget(QLabel("가는 날:"))
-        self.date_dep = QDateEdit()
-        self.date_dep.setCalendarPopup(True)
+        self.date_dep = DateField()
+        self.date_dep.setMinimumDate(QDate.currentDate())
         self.date_dep.setDate(QDate.currentDate().addDays(7))
-        date_layout.addWidget(self.date_dep)
+        date_layout.addWidget(self.date_dep, 1)
 
         date_layout.addWidget(QLabel("오는 날:"))
-        self.date_ret = QDateEdit()
-        self.date_ret.setCalendarPopup(True)
+        self.date_ret = DateField()
+        self.date_ret.setMinimumDate(QDate.currentDate())
         self.date_ret.setDate(QDate.currentDate().addDays(10))
-        date_layout.addWidget(self.date_ret)
+        date_layout.addWidget(self.date_ret, 1)
         layout.addLayout(date_layout)
 
         # Adults
         adult_layout = QHBoxLayout()
         adult_layout.addWidget(QLabel("성인:"))
-        self.spin_adults = QSpinBox()
+        self.spin_adults = NoWheelSpinBox()
         self.spin_adults.setRange(1, 9)
         adult_layout.addWidget(self.spin_adults)
         adult_layout.addWidget(QLabel("좌석:"))
-        self.cb_cabin_class = QComboBox()
-        self.cb_cabin_class.addItem("💺 이코노미", "ECONOMY")
-        self.cb_cabin_class.addItem("💼 비즈니스", "BUSINESS")
-        self.cb_cabin_class.addItem("👑 일등석", "FIRST")
+        self.cb_cabin_class = NoWheelComboBox()
+        self.cb_cabin_class.addItem("이코노미", "ECONOMY")
+        self.cb_cabin_class.addItem("비즈니스", "BUSINESS")
+        self.cb_cabin_class.addItem("일등석", "FIRST")
         adult_layout.addWidget(self.cb_cabin_class)
         adult_layout.addStretch()
         layout.addLayout(adult_layout)
+
+        pax_note = inherited_passenger_note(self.parent())
+        if pax_note:
+            note = QLabel(pax_note)
+            note.setObjectName("subtitle")
+            layout.addWidget(note)
 
         # Action Buttons (Cancel left, Action right - UX standard)
         action_layout = QHBoxLayout()
         action_layout.addStretch()
 
-        btn_cancel = QPushButton("❌ 취소")
+        btn_cancel = QPushButton("취소")
         btn_cancel.setObjectName("secondary_btn")
         btn_cancel.clicked.connect(self.reject)
         action_layout.addWidget(btn_cancel)
 
-        btn_search = QPushButton("🔍 다중 검색 시작")
+        btn_search = QPushButton("다중 검색 시작")
+        btn_search.setObjectName("primary_btn")
+        set_button_icon(btn_search, "search")
         btn_search.clicked.connect(self._on_search)
         action_layout.addWidget(btn_search)
 
         layout.addLayout(action_layout)
+        self.btn_search = btn_search
         self._refresh_airports()
 
     def _toggle_all(self, checked):
@@ -155,6 +170,8 @@ class MultiDestDialog(QDialog):
             if is_origin:
                 cb.setChecked(False)
             cb.setEnabled(not is_origin)
+        if hasattr(self, "btn_search"):
+            self._update_selected_count()
 
     def _refresh_airports(self):
         checked_codes = {
@@ -186,6 +203,7 @@ class MultiDestDialog(QDialog):
             cb = QCheckBox(f"{code} ({name})")
             cb.setProperty("code", code)
             cb.setChecked(code in checked_codes)
+            cb.toggled.connect(self._update_selected_count)
             self.dest_checkboxes[code] = cb
             self.dest_layout.addWidget(cb, row, col)
             col += 1
@@ -193,6 +211,19 @@ class MultiDestDialog(QDialog):
                 col = 0
                 row += 1
         self._on_origin_changed()
+
+    def _update_selected_count(self, *_):
+        """몇 곳을 골랐는지와 남은 조건을 바로 보여준다 (제출 후 경고로 알리지 않게)."""
+        count = sum(
+            cb.isEnabled() and cb.isChecked() for cb in self.dest_checkboxes.values()
+        )
+        text = f"도착지 {count}곳 선택"
+        if count < 2:
+            text += f" (2곳 이상, 최대 {MAX_MULTI_DESTINATIONS}곳)"
+        elif count > MAX_MULTI_DESTINATIONS:
+            text += f" (최대 {MAX_MULTI_DESTINATIONS}곳까지, {count - MAX_MULTI_DESTINATIONS}곳을 빼 주세요)"
+        self.lbl_selected.setText(text)
+        self.btn_search.setEnabled(2 <= count <= MAX_MULTI_DESTINATIONS)
 
     def _on_search(self):
         selected = [

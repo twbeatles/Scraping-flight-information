@@ -21,7 +21,12 @@ from ui.components_filter_panel.state import (
     build_filter_dict,
     stops_limit_to_flags,
 )
-from ui.components_primitives import NoWheelComboBox, NoWheelSpinBox
+from ui.components_primitives import (
+    MaxPriceSpinBox,
+    NoWheelComboBox,
+    NoWheelSpinBox,
+)
+from ui.icons import set_button_icon
 
 logger = logging.getLogger(__name__)
 
@@ -35,168 +40,103 @@ class FilterPanel(QFrame):
         super().__init__()
         self.setObjectName("card")
 
-        # 메인 레이아웃: 세로 방향 (2줄)
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(18, 14, 18, 14)
-        main_layout.setSpacing(12)
+        main_layout.setContentsMargins(16, 10, 16, 10)
+        main_layout.setSpacing(8)
 
-        # === 첫 번째 줄: 기본 필터 ===
+        # 첫 줄: 자주 쓰는 경유·항공사·가격
         row1 = QHBoxLayout()
-        row1.setSpacing(16)
+        row1.setSpacing(8)
 
-        # Filter label with icon
-        filter_label = QLabel("🎯 필터")
-        filter_label.setStyleSheet("font-weight: 700; font-size: 15px;")
-        row1.addWidget(filter_label)
-
-        # Stops filter - 직항/경유 한도를 하나의 선택으로 정한다
-        stops_label = QLabel("경유:")
-        stops_label.setStyleSheet("font-weight: 600; font-size: 14px;")
-        row1.addWidget(stops_label)
         self.cb_stops = NoWheelComboBox()
         self.cb_stops.setToolTip("허용할 최대 경유 횟수 (가는편·오는편 각각 적용)")
         for label, limit in STOPS_OPTIONS:
             self.cb_stops.addItem(label, limit)
         self.cb_stops.setMinimumWidth(120)
-        self.cb_stops.setStyleSheet("font-size: 13px; padding: 4px;")
         self.cb_stops.currentIndexChanged.connect(self._emit_filter)
-        row1.addWidget(self.cb_stops)
+        self._add_field(row1, "경유", self.cb_stops)
 
-        row1.addWidget(self._create_separator())
-
-        # Airline Category Filter
-        airline_label = QLabel("항공사:")
-        airline_label.setStyleSheet("font-weight: 600; font-size: 14px;")
-        row1.addWidget(airline_label)
         self.cb_airline_category = NoWheelComboBox()
         self.cb_airline_category.setToolTip(
-            "LCC: 저비용항공사 (제주항공, 진에어 등)\nFSC: 일반항공사 (대한항공, 아시아나)"
+            "저비용: 제주항공, 진에어 등\n일반: 대한항공, 아시아나 등"
         )
         self.cb_airline_category.addItem("전체", "ALL")
-        self.cb_airline_category.addItem("🏷️ LCC (저비용)", "LCC")
-        self.cb_airline_category.addItem("✈️ FSC (일반)", "FSC")
-        self.cb_airline_category.setMinimumWidth(140)
-        self.cb_airline_category.setStyleSheet("font-size: 13px; padding: 4px;")
+        self.cb_airline_category.addItem("저비용 (LCC)", "LCC")
+        self.cb_airline_category.addItem("일반 (FSC)", "FSC")
+        self.cb_airline_category.setMinimumWidth(130)
         self.cb_airline_category.currentIndexChanged.connect(self._emit_filter)
-        row1.addWidget(self.cb_airline_category)
+        self._add_field(row1, "항공사", self.cb_airline_category)
 
-        row1.addStretch()
-
-        # Reset Button
-        btn_reset = QPushButton("↺ 초기화")
-        btn_reset.setToolTip("필터 초기화")
-        btn_reset.setObjectName("tool_btn")
-        btn_reset.setStyleSheet("font-size: 13px; padding: 6px 12px;")
-        btn_reset.clicked.connect(self._reset_filters)
-        row1.addWidget(btn_reset)
-
-        main_layout.addLayout(row1)
-
-        # === 두 번째 줄: 상세 필터 ===
-        row2 = QHBoxLayout()
-        row2.setSpacing(12)
-
-        # 공통 스타일
-        spin_style = """
-            QSpinBox {
-                min-width: 70px;
-                min-height: 32px;
-                font-size: 13px;
-                padding: 4px 6px;
-                font-weight: 600;
-                border-radius: 8px;
-            }
-        """
-
-        # Time Filter (Outbound) with icon
-        lbl_out = QLabel("🛫 가는편:")
-        lbl_out.setStyleSheet("font-weight: 700; color: #22d3ee; font-size: 13px;")
-        row2.addWidget(lbl_out)
-
-        self.spin_start_time = NoWheelSpinBox()
-        self.spin_start_time.setRange(0, 23)
-        self.spin_start_time.setSuffix("시")
-        self.spin_start_time.setStyleSheet(spin_style)
-        self.spin_start_time.valueChanged.connect(self._on_time_changed)
-        row2.addWidget(self.spin_start_time)
-
-        tilde1 = QLabel("~")
-        tilde1.setStyleSheet("font-size: 14px; color: #94a3b8;")
-        row2.addWidget(tilde1)
-
-        self.spin_end_time = NoWheelSpinBox()
-        self.spin_end_time.setRange(1, 24)
-        self.spin_end_time.setValue(24)
-        self.spin_end_time.setSuffix("시")
-        self.spin_end_time.setStyleSheet(spin_style)
-        self.spin_end_time.valueChanged.connect(self._on_time_changed)
-        row2.addWidget(self.spin_end_time)
-
-        row2.addWidget(self._create_separator())
-
-        # Time Filter (Inbound) with icon
-        lbl_in = QLabel("🛬 오는편:")
-        lbl_in.setStyleSheet("font-weight: 700; color: #a78bfa; font-size: 13px;")
-        row2.addWidget(lbl_in)
-
-        self.spin_ret_start = NoWheelSpinBox()
-        self.spin_ret_start.setRange(0, 23)
-        self.spin_ret_start.setSuffix("시")
-        self.spin_ret_start.setStyleSheet(spin_style)
-        self.spin_ret_start.valueChanged.connect(self._on_time_changed)
-        row2.addWidget(self.spin_ret_start)
-
-        tilde2 = QLabel("~")
-        tilde2.setStyleSheet("font-size: 14px; color: #94a3b8;")
-        row2.addWidget(tilde2)
-
-        self.spin_ret_end = NoWheelSpinBox()
-        self.spin_ret_end.setRange(1, 24)
-        self.spin_ret_end.setValue(24)
-        self.spin_ret_end.setSuffix("시")
-        self.spin_ret_end.setStyleSheet(spin_style)
-        self.spin_ret_end.valueChanged.connect(self._on_time_changed)
-        row2.addWidget(self.spin_ret_end)
-
-        row2.addWidget(self._create_separator())
-
-        # Price Range Filter with icon
-        lbl_price = QLabel("💰 가격:")
-        lbl_price.setStyleSheet("font-weight: 700; color: #4ade80; font-size: 13px;")
-        row2.addWidget(lbl_price)
         self.spin_min_price = NoWheelSpinBox()
         self.spin_min_price.setRange(0, 9999)
         self.spin_min_price.setValue(0)
         self.spin_min_price.setSuffix("만")
-        self.spin_min_price.setStyleSheet(spin_style)
+        self.spin_min_price.setMinimumWidth(90)
         self.spin_min_price.setToolTip("최소 가격 (만원 단위, 혜택 반영 비교가 기준)")
         self.spin_min_price.valueChanged.connect(self._emit_filter)
-        row2.addWidget(self.spin_min_price)
-
-        tilde3 = QLabel("~")
-        tilde3.setStyleSheet("font-size: 14px; color: #94a3b8;")
-        row2.addWidget(tilde3)
-
-        self.spin_max_price = NoWheelSpinBox()
-        self.spin_max_price.setRange(0, 9999)
-        self.spin_max_price.setValue(9999)
-        self.spin_max_price.setSuffix("만")
-        self.spin_max_price.setStyleSheet(spin_style)
+        self.spin_max_price = MaxPriceSpinBox(9999)
+        self.spin_max_price.setMinimumWidth(110)
         self.spin_max_price.setToolTip(
-            "최대 가격 (만원 단위, 혜택 반영 비교가 기준, 9999=무제한)"
+            "최대 가격 (만원 단위, 혜택 반영 비교가 기준)\n숫자를 입력하면 상한이 적용됩니다"
         )
         self.spin_max_price.valueChanged.connect(self._emit_filter)
-        row2.addWidget(self.spin_max_price)
+        self._add_range(row1, "가격", self.spin_min_price, self.spin_max_price)
+        row1.addStretch()
+        main_layout.addLayout(row1)
 
+        # 둘째 줄: 출발 시간대
+        row2 = QHBoxLayout()
+        row2.setSpacing(8)
+        self.spin_start_time, self.spin_end_time = self._time_pair()
+        self._add_range(row2, "가는편 출발", self.spin_start_time, self.spin_end_time)
+        self.spin_ret_start, self.spin_ret_end = self._time_pair()
+        self._add_range(row2, "오는편 출발", self.spin_ret_start, self.spin_ret_end)
         row2.addStretch()
 
+        btn_reset = QPushButton("필터 초기화")
+        btn_reset.setToolTip("모든 필터를 처음 상태로 되돌립니다")
+        btn_reset.setObjectName("tool_btn")
+        btn_reset.clicked.connect(self._reset_filters)
+        set_button_icon(btn_reset, "reset")
+        row2.addWidget(btn_reset)
         main_layout.addLayout(row2)
 
-    def _create_separator(self):
-        sep = QFrame()
-        sep.setFrameShape(QFrame.Shape.VLine)
-        sep.setStyleSheet("color: #30475e;")
-        return sep
+    def _time_pair(self):
+        start = NoWheelSpinBox()
+        start.setRange(0, 23)
+        end = NoWheelSpinBox()
+        end.setRange(1, 24)
+        end.setValue(24)
+        for spin in (start, end):
+            spin.setSuffix("시")
+            spin.setMinimumWidth(80)
+            spin.valueChanged.connect(self._on_time_changed)
+        return start, end
+
+    @staticmethod
+    def _add_field(row, text, widget):
+        label = QLabel(text)
+        label.setObjectName("filter_label")
+        label.setBuddy(widget)
+        widget.setAccessibleName(f"{text} 필터")
+        row.addWidget(label)
+        row.addWidget(widget)
+        row.addSpacing(12)
+
+    @staticmethod
+    def _add_range(row, text, low, high):
+        label = QLabel(text)
+        label.setObjectName("filter_label")
+        label.setBuddy(low)
+        low.setAccessibleName(f"{text} 시작값")
+        high.setAccessibleName(f"{text} 끝값")
+        tilde = QLabel("~")
+        tilde.setObjectName("filter_label")
+        row.addWidget(label)
+        row.addWidget(low)
+        row.addWidget(tilde)
+        row.addWidget(high)
+        row.addSpacing(12)
 
     def _on_time_changed(self):
         """시간 변경 시 유효성 검사 후 시그널 발생

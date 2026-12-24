@@ -95,7 +95,7 @@ class SearchSingleMixin:
         manual_browser_open = self.active_searcher is not None
         if manual_browser_open and hasattr(self, "manual_status_label"):
             self.manual_status_label.setText(
-                "🖐️ <b>수동 모드 유지 중</b> - 브라우저 닫기 가능"
+                "<b>수동 모드 유지 중</b> - 브라우저 닫기 가능"
             )
         self.manual_frame.setVisible(manual_browser_open)
         self.log_viewer.clear()
@@ -176,7 +176,7 @@ class SearchSingleMixin:
 
             # 결과는 기본가 순이므로 첫 항목이 아니라 비교가(혜택 반영) 최솟값을 쓴다
             best_price = lowest_effective_price(results)
-            self.progress_bar.setFormat(f"✨ 검색 완료! 최저가: {best_price:,}원 🏆")
+            self.progress_bar.setFormat(f"검색 완료! 최저가: {best_price:,}원")
             self.log_viewer.append_log(
                 f"✅ 검색 완료. {len(results)}건 발견, 최저가: {best_price:,}원"
             )
@@ -204,8 +204,10 @@ class SearchSingleMixin:
                     )
             self._apply_filter()
             self.tabs.setCurrentIndex(0)  # Switch to results
+            if hasattr(self, "_collapse_search_panel_for_results"):
+                self._collapse_search_panel_for_results()
         else:
-            self.progress_bar.setFormat("💭 검색 결과 없음")
+            self.progress_bar.setFormat("검색 결과 없음")
             self.log_viewer.append_log("⚠️ 검색 결과가 없습니다.")
             if hasattr(self, "_emit_telemetry_event"):
                 self._emit_telemetry_event(
@@ -333,7 +335,7 @@ class SearchSingleMixin:
         set_cancel_available(self, False)
         self.progress_bar.setRange(0, 100)
         self.progress_bar.setValue(0)
-        self.progress_bar.setFormat("❌ 오류 발생")
+        self.progress_bar.setFormat("오류 발생")
         self.log_viewer.append_log(f"❌ 오류 발생: {err_msg}")
         if hasattr(self, "_emit_telemetry_event"):
             self._emit_telemetry_event(
@@ -365,8 +367,8 @@ class SearchSingleMixin:
             elif is_network_error:
                 hint = "네트워크 연결에 실패했습니다. 인터넷 연결을 확인한 뒤 다시 검색하세요."
             else:
-                hint = "검색 중 오류가 발생했습니다. 잠시 후 다시 검색하거나 '📋 로그' 탭에서 원인을 확인하세요."
-            table.set_empty_message(f"❌ {hint}")
+                hint = "검색 중 오류가 발생했습니다. 잠시 후 다시 검색하거나 [로그] 탭에서 원인을 확인하세요."
+            table.set_empty_message(hint)
             table.update_data([])
         if is_browser_error:
             QMessageBox.critical(

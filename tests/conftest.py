@@ -1,5 +1,6 @@
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -33,6 +34,27 @@ except ImportError as exc:
     _PYSIDE_IMPORT_ERROR = exc
 else:
     _PYSIDE_IMPORT_ERROR = None
+
+
+def _isolate_qsettings() -> None:
+    """검색 패널의 QSettings를 임시 ini로 돌린다.
+
+    격리하지 않으면 테스트(창 닫기 포함)가 실제 앱의 마지막 검색 입력값
+    (Windows 레지스트리 HKCU/Software/FlightBot)을 덮어쓴다.
+    """
+    from PySide6.QtCore import QSettings
+
+    import ui.search_panel_state as state
+
+    directory = tempfile.mkdtemp(prefix="flightbot-tests-")
+    ini_path = str(Path(directory) / "settings.ini")
+    state.__dict__["QSettings"] = lambda *_args: QSettings(
+        ini_path, QSettings.Format.IniFormat
+    )
+
+
+if _PYSIDE_IMPORT_ERROR is None:
+    _isolate_qsettings()
 
 
 def pytest_ignore_collect(collection_path, config):

@@ -4,14 +4,12 @@ import logging
 from datetime import datetime
 from typing import Any
 
-from PySide6.QtCore import QDate
+from PySide6.QtCore import QDate, Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QButtonGroup,
     QCheckBox,
-    QComboBox,
-    QDateEdit,
     QDialog,
     QGridLayout,
     QGroupBox,
@@ -21,7 +19,6 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QRadioButton,
-    QSpinBox,
     QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
@@ -38,8 +35,11 @@ except ImportError:
 import config
 from core.search_params import passenger_validation_error
 from ui.airport_options import populate_airport_combo
+from ui.components_primitives import DateField, NoWheelComboBox, NoWheelSpinBox
 from ui.dialogs_base import _validate_route_and_dates
-from ui.styles import MODERN_THEME
+from ui.icons import refresh_icons, set_button_icon
+from ui.styles import theme_for
+from ui.theme_tokens import tokens_for
 
 logger = logging.getLogger(__name__)
 
@@ -51,10 +51,11 @@ class PriceAlertDialog(QDialog):
         super().__init__(parent)
         self.db: Any = db
         self.prefs: Any = prefs
-        self.setWindowTitle("🔔 가격 알림 관리")
-        self.setMinimumSize(700, 550)
-        self.setStyleSheet(MODERN_THEME)
+        self.setWindowTitle("가격 알림 관리")
+        self.setMinimumSize(820, 640)
+        self.setStyleSheet(theme_for(self))
         self._init_ui()
+        refresh_icons(self)
         self._refresh_alerts()
 
     def _init_ui(self):
@@ -65,15 +66,18 @@ class PriceAlertDialog(QDialog):
         info = QLabel(
             "목표 가격을 설정하면 가격이 그 이하로 떨어질 때 알림을 받을 수 있습니다."
         )
-        info.setStyleSheet("color: #94a3b8; font-size: 12px;")
+        info.setObjectName("subtitle")
         layout.addWidget(info)
 
         # 새 알림 추가 그룹
-        grp_new = QGroupBox("➕ 새 알림 추가")
+        grp_new = QGroupBox("새 알림 추가")
         new_layout = QGridLayout(grp_new)
+        new_layout.setHorizontalSpacing(12)
+        new_layout.setColumnStretch(1, 1)
+        new_layout.setColumnStretch(3, 1)
 
-        self.rb_domestic = QRadioButton("🇰🇷 국내선")
-        self.rb_intl = QRadioButton("✈️ 국제선")
+        self.rb_domestic = QRadioButton("국내선")
+        self.rb_intl = QRadioButton("국제선")
         self.rb_intl.setChecked(True)
         self.flight_type_group = QButtonGroup(self)
         self.flight_type_group.addButton(self.rb_domestic)
@@ -88,25 +92,25 @@ class PriceAlertDialog(QDialog):
 
         # 출발지
         new_layout.addWidget(QLabel("출발지:"), 1, 0)
-        self.cb_origin = QComboBox()
+        self.cb_origin = NoWheelComboBox()
         new_layout.addWidget(self.cb_origin, 1, 1)
 
         # 도착지
         new_layout.addWidget(QLabel("도착지:"), 1, 2)
-        self.cb_dest = QComboBox()
+        self.cb_dest = NoWheelComboBox()
         new_layout.addWidget(self.cb_dest, 1, 3)
 
         # 가는 날
         new_layout.addWidget(QLabel("가는 날:"), 2, 0)
-        self.date_dep = QDateEdit()
-        self.date_dep.setCalendarPopup(True)
+        self.date_dep = DateField()
+        self.date_dep.setMinimumDate(QDate.currentDate())
         self.date_dep.setDate(QDate.currentDate().addDays(7))
         new_layout.addWidget(self.date_dep, 2, 1)
 
         # 오는 날
         new_layout.addWidget(QLabel("오는 날:"), 2, 2)
-        self.date_ret = QDateEdit()
-        self.date_ret.setCalendarPopup(True)
+        self.date_ret = DateField()
+        self.date_ret.setMinimumDate(QDate.currentDate())
         self.date_ret.setDate(QDate.currentDate().addDays(10))
         new_layout.addWidget(self.date_ret, 2, 3)
 
@@ -120,7 +124,7 @@ class PriceAlertDialog(QDialog):
 
         # 성인 수
         new_layout.addWidget(QLabel("성인:"), 3, 2)
-        self.spin_adults = QSpinBox()
+        self.spin_adults = NoWheelSpinBox()
         self.spin_adults.setRange(1, 9)
         self.spin_adults.setValue(1)
         self.spin_adults.setSuffix(" 명")
@@ -128,13 +132,13 @@ class PriceAlertDialog(QDialog):
 
         # 소아/유아 수 (가격 알림 점검 시 동일 인원으로 조회)
         new_layout.addWidget(QLabel("소아:"), 4, 0)
-        self.spin_child = QSpinBox()
+        self.spin_child = NoWheelSpinBox()
         self.spin_child.setRange(0, 9)
         self.spin_child.setValue(0)
         self.spin_child.setSuffix(" 명")
         new_layout.addWidget(self.spin_child, 4, 1)
         new_layout.addWidget(QLabel("유아:"), 4, 2)
-        self.spin_infant = QSpinBox()
+        self.spin_infant = NoWheelSpinBox()
         self.spin_infant.setRange(0, 9)
         self.spin_infant.setValue(0)
         self.spin_infant.setSuffix(" 명")
@@ -142,31 +146,34 @@ class PriceAlertDialog(QDialog):
 
         # 목표 가격
         new_layout.addWidget(QLabel("목표 가격:"), 5, 0)
-        self.spin_target = QSpinBox()
+        self.spin_target = NoWheelSpinBox()
         self.spin_target.setRange(10000, 10000000)
         self.spin_target.setSingleStep(10000)
         self.spin_target.setValue(300000)
+        self.spin_target.setGroupSeparatorShown(True)
         self.spin_target.setSuffix(" 원")
         new_layout.addWidget(self.spin_target, 5, 1)
 
         # 좌석 등급
         new_layout.addWidget(QLabel("좌석 등급:"), 5, 2)
-        self.cb_cabin_class = QComboBox()
-        self.cb_cabin_class.addItem("💺 이코노미", "ECONOMY")
-        self.cb_cabin_class.addItem("💼 비즈니스", "BUSINESS")
-        self.cb_cabin_class.addItem("👑 일등석", "FIRST")
+        self.cb_cabin_class = NoWheelComboBox()
+        self.cb_cabin_class.addItem("이코노미", "ECONOMY")
+        self.cb_cabin_class.addItem("비즈니스", "BUSINESS")
+        self.cb_cabin_class.addItem("일등석", "FIRST")
         new_layout.addWidget(self.cb_cabin_class, 5, 3)
 
         # 추가 버튼
-        btn_add = QPushButton("🔔 알림 추가")
+        btn_add = QPushButton("알림 추가")
+        btn_add.setObjectName("primary_btn")
+        set_button_icon(btn_add, "bell")
         btn_add.clicked.connect(self._add_alert)
-        new_layout.addWidget(btn_add, 6, 0, 1, 4)
+        new_layout.addWidget(btn_add, 6, 0, 1, 4, Qt.AlignmentFlag.AlignRight)
 
         layout.addWidget(grp_new)
         self._refresh_airport_combos()
 
         # 현재 알림 목록
-        alert_label = QLabel("📋 설정된 알림 목록:")
+        alert_label = QLabel("설정된 알림")
         alert_label.setObjectName("section_title")
         layout.addWidget(alert_label)
 
@@ -190,17 +197,21 @@ class PriceAlertDialog(QDialog):
         if header is not None:
             header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.table.setAlternatingRowColors(True)
+        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        vertical = self.table.verticalHeader()
+        if vertical is not None:
+            vertical.setVisible(False)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         layout.addWidget(self.table)
 
         # 버튼 영역
         btn_layout = QHBoxLayout()
 
-        btn_refresh = QPushButton("🔄 새로고침")
+        btn_refresh = QPushButton("새로고침")
         btn_refresh.clicked.connect(self._refresh_alerts)
         btn_layout.addWidget(btn_refresh)
 
-        btn_delete = QPushButton("🗑️ 선택 삭제")
+        btn_delete = QPushButton("선택 삭제")
         btn_delete.clicked.connect(self._delete_selected)
         btn_layout.addWidget(btn_delete)
 
@@ -282,6 +293,7 @@ class PriceAlertDialog(QDialog):
         if not self.db:
             return
 
+        tokens = tokens_for(self)
         alerts = self.db.get_all_alerts()
         self.table.setRowCount(len(alerts))
 
@@ -329,16 +341,15 @@ class PriceAlertDialog(QDialog):
 
             # 목표 가격
             target_item = QTableWidgetItem(f"{alert.target_price:,}원")
-            target_item.setForeground(QColor("#4cc9f0"))
             self.table.setItem(i, 6, target_item)
 
             # 현재 가격
             if alert.last_price:
                 current_item = QTableWidgetItem(f"{alert.last_price:,}원")
                 if alert.last_price <= alert.target_price:
-                    current_item.setForeground(QColor("#22c55e"))
+                    current_item.setForeground(QColor(tokens["success"]))
                 else:
-                    current_item.setForeground(QColor("#f59e0b"))
+                    current_item.setForeground(QColor(tokens["warning"]))
             else:
                 current_item = QTableWidgetItem("미확인")
             self.table.setItem(i, 7, current_item)
@@ -346,19 +357,19 @@ class PriceAlertDialog(QDialog):
             # 상태
             if alert.triggered:
                 status = "✅ 발동됨"
-                color = "#22c55e"
+                color = tokens["success"]
             elif str(getattr(alert, "last_error", "") or "").startswith("NO_RESULT"):
                 status = "결과 없음"
-                color = "#94a3b8"
+                color = tokens["muted"]
             elif getattr(alert, "last_error", ""):
                 status = "⚠️ 점검 실패"
-                color = "#f59e0b"
+                color = tokens["warning"]
             elif alert.is_active:
                 status = "🔔 활성"
-                color = "#4cc9f0"
+                color = tokens["text"]
             else:
                 status = "⏸️ 비활성"
-                color = "#94a3b8"
+                color = tokens["muted"]
 
             status_item = QTableWidgetItem(status)
             status_item.setForeground(QColor(color))

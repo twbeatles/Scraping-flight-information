@@ -29,16 +29,16 @@ def build_data_tab(dialog: Any) -> QWidget:
     layout = QVBoxLayout(widget)
 
     # 프로필 가져오기/내보내기 그룹
-    grp_profile = QGroupBox("📦 설정 백업/복원")
+    grp_profile = QGroupBox("설정 백업/복원")
     gp_layout = QVBoxLayout(grp_profile)
 
-    btn_export_settings = QPushButton("💾 모든 설정 내보내기")
+    btn_export_settings = QPushButton("모든 설정 내보내기")
     btn_export_settings.setToolTip(
         "프리셋, 프로필, 선호 시간대, 테마 등 모든 설정을 JSON 파일로 저장"
     )
     btn_export_settings.clicked.connect(dialog._export_all_settings)
 
-    btn_import_settings = QPushButton("📂 설정 가져오기")
+    btn_import_settings = QPushButton("설정 가져오기")
     btn_import_settings.setToolTip("JSON 파일에서 설정을 불러와 현재 설정에 병합")
     btn_import_settings.clicked.connect(dialog._import_all_settings)
 
@@ -47,18 +47,18 @@ def build_data_tab(dialog: Any) -> QWidget:
     layout.addWidget(grp_profile)
 
     # 엑셀 그룹
-    grp_excel = QGroupBox("📊 엑셀 (Excel)")
+    grp_excel = QGroupBox("엑셀")
     gl = QVBoxLayout(grp_excel)
 
-    btn_import = QPushButton("📂 검색 조건 가져오기 (Import)")
+    btn_import = QPushButton("검색 조건 가져오기")
     btn_import.clicked.connect(dialog._import_excel)
 
     label_info = QLabel(
         "엑셀 파일 양식: Origin, Dest, DepDate(YYYYMMDD), RetDate, Adults"
     )
-    label_info.setStyleSheet("font-size: 11px; color: #aaa;")
+    label_info.setObjectName("subtitle")
 
-    btn_export = QPushButton("💾 검색 결과 내보내기 (Export)")
+    btn_export = QPushButton("검색 결과 내보내기")
     btn_export.clicked.connect(dialog._export_excel)
 
     gl.addWidget(btn_import)

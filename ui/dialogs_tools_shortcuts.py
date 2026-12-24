@@ -2,6 +2,7 @@
 
 import logging
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
 
 try:
@@ -12,7 +13,7 @@ except ImportError:
     openpyxl = None
     HAS_OPENPYXL = False
 
-from ui.styles import MODERN_THEME
+from ui.styles import theme_for
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +25,9 @@ SHORTCUT_ROWS = [
     ("Ctrl + 1 ~ 4", "결과 / 즐겨찾기 / 로그 / 검색 기록 탭으로 이동"),
     ("Ctrl + F", "필터(항공사 구분)로 이동"),
     ("Ctrl + Shift + F", "검색 조건 영역 접기 / 펼치기"),
+    ("Enter", "결과 행: 인터파크에서 열기"),
+    ("Ctrl + D", "결과 행: 즐겨찾기 추가"),
+    ("Ctrl + C", "결과 행: 항공편 정보 복사"),
     ("F5", "현재 필터를 결과에 다시 적용"),
     ("더블클릭", "결과 행: 브라우저에서 같은 조건 검색 열기"),
     ("우클릭", "결과 행: 즐겨찾기·복사 등 메뉴"),
@@ -35,17 +39,17 @@ class ShortcutsDialog(QDialog):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("⌨️ 키보드 단축키")
+        self.setWindowTitle("키보드 단축키")
         self.setMinimumSize(400, 300)
-        self.setStyleSheet(MODERN_THEME)
+        self.setStyleSheet(theme_for(self))
         self._init_ui()
 
     def _init_ui(self):
         layout = QVBoxLayout(self)
-        layout.setSpacing(15)
+        layout.setSpacing(8)
 
         title = QLabel("키보드 단축키 목록")
-        title.setStyleSheet("font-size: 18px; font-weight: bold; color: #4cc9f0;")
+        title.setObjectName("section_title")
         layout.addWidget(title)
 
         shortcuts = SHORTCUT_ROWS
@@ -53,19 +57,11 @@ class ShortcutsDialog(QDialog):
         for key, desc in shortcuts:
             row = QHBoxLayout()
             key_label = QLabel(key)
-            key_label.setStyleSheet("""
-                background-color: #0f3460;
-                color: #4cc9f0;
-                padding: 5px 10px;
-                border-radius: 4px;
-                font-family: 'Consolas', monospace;
-                font-weight: bold;
-            """)
-            key_label.setFixedWidth(170)
+            key_label.setObjectName("key_cap")
+            key_label.setFixedWidth(190)
             row.addWidget(key_label)
 
             desc_label = QLabel(desc)
-            desc_label.setStyleSheet("color: #e6e6e6;")
             row.addWidget(desc_label)
             row.addStretch()
 
@@ -75,4 +71,4 @@ class ShortcutsDialog(QDialog):
 
         btn_close = QPushButton("닫기")
         btn_close.clicked.connect(self.accept)
-        layout.addWidget(btn_close)
+        layout.addWidget(btn_close, 0, Qt.AlignmentFlag.AlignRight)

@@ -4,7 +4,7 @@
 
 ## Current Baseline
 
-- 기준일: 2026-12-07
+- 기준일: 2026-12-24
 - 실행 진입점: `python gui_v2.py`
 - 주요 기술: Python 3.10+, PySide6, Playwright, SQLite, PyInstaller
 - 공개 facade 유지: `config.py`, `scraper_config.py`, `scraper_v2.py`, `database.py`, `gui_v2.py`, `ui.components`, `ui.dialogs`, `ui.styles`, `ui.workers`, `scraping.playwright_*`
@@ -22,10 +22,11 @@ python -m PyInstaller --clean --noconfirm FlightBot_v2.5.spec
 
 최근 확인 결과:
 
-- `python -m pytest -q` -> `236 passed, 2 skipped`
+- `python -m pytest -q` -> `256 passed` (openpyxl 설치 환경. 없으면 일부 skip)
 - `pyright --warnings` -> `0 errors, 0 warnings`
 - live smoke / selector probe -> 릴리스 전 권장 (사이트 변경은 조용히 오므로 UI·계약 변경 시 필수)
-- live smoke (2026-12-06): 편도/왕복/국제선 전부 성공, `manual_reason` empty (왕복 stale 정리 반영)
+- live smoke (2026-12-24): 편도/왕복/국제선 전부 성공, `manual_reason` empty. selector probe 통과. 국내 편도는 `domestic_api_key_expired` 후 DOM 폴백(`source=domestic_scroll`)으로 수집 — 후속 점검 대상
+- `requirements.txt`의 PySide6 고정 버전을 바꾸면 `constraints.txt`도 함께 바꾼다 (어긋나면 설치가 실패한다)
 
 ### 릴리스 전 사이트 프로브 체크리스트 (수동 실행)
 
@@ -86,7 +87,10 @@ database.py
 | `ui.components_filter_panel` | panel/state 패키지 (facade 유지) |
 | `ui.dialogs_tools_settings` | dialog/탭 3종/status_texts 패키지 (facade 유지) |
 | `ui.workers_parallel` | base/multi/dates 패키지 (facade 유지) |
-| `ui.styles_dark` / `ui.styles_light` | QSS 섹션별 모듈 패키지 (합성값 byte-identical) |
+| `ui.theme_tokens` | 다크/라이트 색 토큰. 색상 값(`#rrggbb`)의 단일 출처 |
+| `ui.theme_qss` | 두 테마 공용 QSS 템플릿 (`build_sections`) |
+| `ui.icons` / `ui/assets` | 선 아이콘(QtSvg), QSS용 화살표·체크 PNG (`scripts/build_ui_glyphs.py`로 생성) |
+| `ui.styles_dark` / `ui.styles_light` | 섹션 상수 import 경로를 지키는 facade (`__init__.py`만) |
 | `storage.*` | SQLite schema, migration, persistence |
 
 ## Compatibility Contracts
@@ -130,12 +134,19 @@ database.py
 - 검색 패널 날짜는 오늘 이전을 허용하지 않고, 승객은 유아 ≤ 성인·합계 ≤ 9를 검색 전에 검증한다.
 - 결과 테이블의 숫자 컬럼(가격/경유/잔여석/소요시간)은 `formatting.SortableItem`의 `SORT_ROLE` 키로 정렬한다. 컬럼 위치는 `table_config.COL_*` 상수를 쓴다.
 - 경유 필터는 `FilterPanel.cb_stops` 하나이며 필터 dict 키(`direct_only`, `include_layover`, `max_stops`)는 유지한다. 전체는 `UNLIMITED_STOPS`.
+- 결과 표에서 색은 최저가 행과 경유편에만 쓴다. 가격 구간별 색칠을 다시 넣지 않는다.
 - 결과 표 위 요약(`result_summary_label`)은 `app.mainwindow.filtering.build_result_summary()`가 만들고, 빈 표 문구는 `ResultTable.set_empty_message()`로 검색 0건과 필터 0건을 구분한다.
 - 검색 시작과 검색 0건 시 `all_results`를 비운다 (이전 검색 결과가 새 조건 아래 다시 표시되지 않게).
 - 검색 중에는 결과 탭을 유지하고 표에 로딩 안내(`LOADING_EMPTY_TEXT`)를 보인다. 결과 0건은 모달 없이 표 안내로, 오류·취소도 표에 상태 문구를 남긴다.
-- `⏹ 검색 취소` 버튼(`btn_cancel_search`)은 `worker_lifecycle.set_cancel_available()`로 검색 중에만 보인다. 버튼은 확인 없이, Esc는 확인 후 취소한다.
+- 진행 행(`search_status_row`)은 검색 중에만 보인다. 범위가 0,0인 `QProgressBar`는 글자를 그리지 않으므로 진행 문구는 `progress_label`에 표시한다.
+- 창 높이가 `AUTO_COLLAPSE_HEIGHT`보다 낮으면 결과가 나온 뒤 검색 조건을 접는다. 1366×768에서 결과가 10행 이상 보여야 한다 (`tests/test_ui_theme_and_layout.py`).
+- 행 동작(열기·즐겨찾기)은 버튼·단축키·우클릭으로 모두 제공하고, 결과 탭에서 항공편을 골랐을 때만 켠다.
+- `검색 취소` 버튼(`btn_cancel_search`)은 `worker_lifecycle.set_cancel_available()`로 검색 중에만 보인다. 버튼은 확인 없이, Esc는 확인 후 취소한다.
 - 헤더는 다중 목적지·날짜 범위·가격알림·설정 + `더보기` 메뉴(캘린더, 결과 파일 저장/불러오기, 테마, 단축키)로 유지한다. 설정 버튼은 헤더 하나만 둔다.
-- 메인 스크롤 컨테이너 투명 처리는 `.QWidget`/라벨/라디오/체크박스로만 한정한다 (선택자 없는 `background: transparent`는 라이트 테마 버튼을 지운다). 진행 표시줄 등에 다크 전용 인라인 색을 넣지 않는다.
+- 색은 `ui.theme_tokens`에만 정의한다. 위젯 코드에 색상 값이나 인라인 색 QSS를 넣지 않고 objectName과 `tokens_for(widget)`를 쓴다. 본문 글자 대비 4.5:1은 테스트가 검사한다.
+- 다이얼로그는 `theme_for(self)`로 부모 창 테마를 따른다. 주 동작 버튼은 화면당 하나만 강조한다.
+- QSS에서 CSS 삼각형·data URI·`::after`는 동작하지 않는다. 화살표·체크는 `fbassets:` 이미지, 버튼 아이콘은 `ui.icons.set_button_icon()`을 쓰고 이모지를 아이콘으로 쓰지 않는다 (최저가 `🏆` 배지만 예외).
+- 테스트에서 `QSettings`는 `tests/conftest.py`가 임시 ini로 격리한다. 실제 레지스트리를 쓰거나 지우지 않는다.
 - 단축키를 추가·변경하면 `ui.dialogs_tools_shortcuts.SHORTCUT_ROWS`와 README 표를 함께 갱신한다 (`tests/test_ui_flow.py`가 대조).
 - UI/UX 점검 결과와 남은 과제는 `UI_UX_AUDIT.md`에 기록한다.
 - 자동 가격 알림 실패는 모달 대신 `last_error`, 로그, 목록 상태로 노출한다.
@@ -162,7 +173,8 @@ database.py
 - `scraping.search_flow.*` (+ `search_flow.orchestration.*` 하위 모듈)
 - 기존 `scraping.playwright_*`, `scraping.playwright_api` (+ `playwright_api.*` 하위 모듈), `scraping.search_sources`, `scraping.manual_reasons`
 - `ui.search_panel_params`, `ui.airport_options`, `ui.export_helpers`
-- `ui.components_result_table.*`, `ui.components_filter_panel.*`, `ui.dialogs_tools_settings.*`, `ui.workers_parallel.*`, `ui.styles_dark.*`, `ui.styles_light.*`
+- `ui.components_result_table.*`, `ui.components_filter_panel.*`, `ui.dialogs_tools_settings.*`, `ui.workers_parallel.*`, `ui.styles_dark`, `ui.styles_light`
+- `ui.theme_tokens`, `ui.theme_qss`, `ui.icons`, `PySide6.QtSvg`, datas의 `ui/assets/*.png`
 - `storage.schema`, `storage.flight_database`, `storage.db_favorites`
 
 ## Editing Checklist
@@ -185,7 +197,7 @@ database.py
 - **프로젝트**: `Scraping-flight-information`
 - **Spec Kit 초기화**: `.specify/ 있음`
 - **에이전트 스킬**: Grok=True, Claude=True, Codex/Agy(.agents)=True
-- **활성 기능**: `specs/001-search-result-ux` (검색 입력·가격 결과 조회 UX 정리, tasks 전부 완료)
+- **활성 기능**: `specs/002-ui-overhaul` (UI/UX 전면 점검, 구현 태스크 완료). 이전: `specs/001-search-result-ux` (완료)
 
 ### 에이전트가 먼저 읽을 파일
 

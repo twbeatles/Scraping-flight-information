@@ -12,6 +12,8 @@ from app.mainwindow.shared import (
     logger,
 )
 from app.mainwindow.worker_lifecycle import set_cancel_available
+from scraping.models import effective_flight_price
+from ui.dialogs_search_results import cheapest_flight
 
 
 class SearchMultiMixin:
@@ -87,8 +89,6 @@ class SearchMultiMixin:
 
     def _on_multi_single_finished(self: Any, dest, results):
         if results:
-            from scraping.models import effective_flight_price
-
             best = min(results, key=effective_flight_price)
             self.log_viewer.append_log(
                 f"📌 [{dest}] 중간 결과: {len(results)}건, 최저가 {effective_flight_price(best):,}원 ({best.airline})"
@@ -105,8 +105,8 @@ class SearchMultiMixin:
         if worker is not None:
             summary = []
             for dest, flights in results.items():
-                best = min(flights, key=lambda item: item.price) if flights else None
-                min_price = best.price if best else 0
+                best = cheapest_flight(flights)
+                min_price = effective_flight_price(best) if best else 0
                 summary.append(
                     {
                         "dest": dest,

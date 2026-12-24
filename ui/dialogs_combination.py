@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from ui.styles import MODERN_THEME
+from ui.styles import theme_for
 
 logger = logging.getLogger(__name__)
 
@@ -32,9 +32,9 @@ class CombinationSelectorDialog(QDialog):
         self.selected_outbound = None
         self.selected_return = None
 
-        self.setWindowTitle("✈️ 가는편/오는편 조합 선택")
+        self.setWindowTitle("가는편/오는편 조합 선택")
         self.setMinimumSize(1000, 600)
-        self.setStyleSheet(MODERN_THEME)
+        self.setStyleSheet(theme_for(self))
         self._init_ui()
 
     def _init_ui(self):
@@ -43,14 +43,14 @@ class CombinationSelectorDialog(QDialog):
 
         # 상단 설명
         info = QLabel("가는편과 오는편을 각각 선택하여 원하는 조합을 만들 수 있습니다.")
-        info.setStyleSheet("font-size: 13px; color: #94a3b8;")
+        info.setObjectName("subtitle")
         layout.addWidget(info)
 
         # 메인 컨텐츠 (좌: 가는편, 우: 오는편)
         content_layout = QHBoxLayout()
 
         # 가는편 리스트
-        outbound_group = QGroupBox("✈️ 가는편 선택")
+        outbound_group = QGroupBox("가는편 선택")
         outbound_layout = QVBoxLayout(outbound_group)
 
         self.list_outbound = QListWidget()
@@ -66,7 +66,7 @@ class CombinationSelectorDialog(QDialog):
         content_layout.addWidget(outbound_group)
 
         # 오는편 리스트
-        return_group = QGroupBox("🔙 오는편 선택")
+        return_group = QGroupBox("오는편 선택")
         return_layout = QVBoxLayout(return_group)
 
         self.list_return = QListWidget()
@@ -85,19 +85,15 @@ class CombinationSelectorDialog(QDialog):
 
         # 선택된 조합 요약
         summary_frame = QFrame()
-        summary_frame.setStyleSheet(
-            "background-color: #16213e; border-radius: 8px; padding: 15px;"
-        )
+        summary_frame.setObjectName("summary_panel")
         summary_layout = QVBoxLayout(summary_frame)
 
         self.lbl_summary = QLabel("가는편과 오는편을 선택하세요")
-        self.lbl_summary.setStyleSheet("font-size: 16px; font-weight: bold;")
+        self.lbl_summary.setObjectName("section_title")
         summary_layout.addWidget(self.lbl_summary)
 
         self.lbl_total = QLabel("")
-        self.lbl_total.setStyleSheet(
-            "font-size: 24px; font-weight: bold; color: #22c55e;"
-        )
+        self.lbl_total.setObjectName("recommendation")
         summary_layout.addWidget(self.lbl_total)
 
         layout.addWidget(summary_frame)
@@ -105,7 +101,8 @@ class CombinationSelectorDialog(QDialog):
         # 버튼
         btn_layout = QHBoxLayout()
 
-        btn_confirm = QPushButton("✅ 이 조합으로 선택")
+        btn_confirm = QPushButton("이 조합으로 선택")
+        btn_confirm.setObjectName("primary_btn")
         btn_confirm.setEnabled(False)
         btn_confirm.clicked.connect(self._on_confirm)
         self.btn_confirm = btn_confirm
@@ -114,8 +111,8 @@ class CombinationSelectorDialog(QDialog):
         btn_cancel.clicked.connect(self.close)
 
         btn_layout.addStretch()
-        btn_layout.addWidget(btn_confirm)
         btn_layout.addWidget(btn_cancel)
+        btn_layout.addWidget(btn_confirm)
 
         layout.addLayout(btn_layout)
 
@@ -137,7 +134,7 @@ class CombinationSelectorDialog(QDialog):
             total = out.price + ret.price
 
             self.lbl_summary.setText(
-                f"가는편: {out.airline} {out.departure_time}→{out.arrival_time} ({out.price:,}원)\\n"
+                f"가는편: {out.airline} {out.departure_time}→{out.arrival_time} ({out.price:,}원)\n"
                 f"오는편: {ret.airline} {ret.departure_time}→{ret.arrival_time} ({ret.price:,}원)"
             )
             self.lbl_total.setText(f"총 {total:,}원")

@@ -8,21 +8,31 @@ from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import QTableWidgetItem
 
 from scraping.models import effective_flight_price
+from ui.theme_tokens import DARK_TOKENS, FONT_FAMILIES
 
 
-def create_palette() -> Dict[str, Any]:
+def _table_font(bold: bool = False) -> QFont:
+    """표 글꼴. 없는 글꼴 하나만 지정하면 엉뚱한 글꼴로 대체되므로 목록으로 준다."""
+
+    font = QFont()
+    font.setFamilies(FONT_FAMILIES)
+    font.setPixelSize(13)
+    font.setBold(bold)
+    return font
+
+
+def create_palette(tokens: Dict[str, str] | None = None) -> Dict[str, Any]:
+    tokens = tokens or DARK_TOKENS
     return {
-        "font_placeholder": QFont("Pretendard", 12),
-        "font_price": QFont("Pretendard", 11, QFont.Weight.Bold),
-        "font_highlight": QFont("Pretendard", 11, QFont.Weight.Bold),
-        "color_placeholder": QColor("#64748b"),
-        "color_price_cheap": QColor("#22c55e"),
-        "color_price_good": QColor("#4cc9f0"),
-        "color_price_mid": QColor("#f59e0b"),
-        "color_price_high": QColor("#ef4444"),
-        "color_stops_direct": QColor("#22c55e"),
-        "color_stops_layover": QColor("#94a3b8"),
-        "highlight_color": QColor(34, 197, 94, 40),
+        "font_placeholder": _table_font(),
+        "font_price": _table_font(bold=True),
+        "font_highlight": _table_font(bold=True),
+        "color_placeholder": QColor(tokens["muted"]),
+        "color_price": QColor(tokens["text"]),
+        "color_price_best": QColor(tokens["success"]),
+        "color_stops_direct": QColor(tokens["text"]),
+        "color_stops_layover": QColor(tokens["warning"]),
+        "highlight_color": QColor(tokens["success_soft"]),
     }
 
 
@@ -66,23 +76,10 @@ def duration_to_minutes(text: str) -> int:
     )
 
 
-def compute_effective_prices(results: List[Any]) -> Tuple[List[int], int, int]:
+def compute_effective_prices(results: List[Any]) -> Tuple[List[int], int]:
     effective_prices = [effective_flight_price(r) for r in results]
     known_prices = [p for p in effective_prices if p > 0] or effective_prices
-    min_price = min(known_prices)
-    max_price = max(known_prices)
-    price_range = max_price - min_price if max_price > min_price else 1
-    return effective_prices, min_price, price_range
-
-
-def price_color_for(ratio: float, palette: Dict[str, Any]) -> QColor:
-    if ratio < 0.2:
-        return palette["color_price_cheap"]  # Green - cheapest
-    if ratio < 0.5:
-        return palette["color_price_good"]  # Cyan - good
-    if ratio < 0.8:
-        return palette["color_price_mid"]  # Orange - moderate
-    return palette["color_price_high"]  # Red - expensive
+    return effective_prices, min(known_prices)
 
 
 def build_airline_item(flight: Any, index: int) -> QTableWidgetItem:
@@ -113,7 +110,6 @@ def build_price_item(
     flight: Any,
     eff_price: int,
     min_price: int,
-    price_range: int,
     palette: Dict[str, Any],
 ) -> QTableWidgetItem:
     badge = "🏆 " if eff_price == min_price else ""
@@ -149,15 +145,17 @@ def build_price_item(
         tooltip_lines.append(f"도착일 +{flight.arrival_day_offset}")
     price_item.setToolTip("\n".join(tooltip_lines))
 
-    ratio = (eff_price - min_price) / price_range if price_range else 0
-    price_item.setForeground(price_color_for(ratio, palette))
+    # 색은 최저가 하나만 구분한다. 모든 행을 칠하면 정작 최저가가 묻힌다.
+    is_best = eff_price == min_price
+    price_item.setForeground(palette["color_price_best" if is_best else "color_price"])
     price_item.setFont(palette["font_price"])
     return price_item
 
 
 def build_stops_item(stops: int, palette: Dict[str, Any]) -> QTableWidgetItem:
-    stops_item = SortableItem("✈️ 직항" if not stops else f"{stops}회 경유")
+    stops_item = SortableItem("직항" if not stops else f"{stops}회 경유")
     stops_item.setData(SORT_ROLE, int(stops or 0))
+    stops_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
     if not stops:
         stops_item.setForeground(palette["color_stops_direct"])
     else:
@@ -174,15 +172,22 @@ def build_empty_item() -> QTableWidgetItem:
     return item
 
 
+def compact_duration(text: str) -> str:
+    """'02시간 05분' -> '2시간 5분'. 형식이 다르면 원문을 그대로 쓴다."""
+
+    match = re.fullmatch(r"0*(\d+)시간\s*0*(\d+)분", text.strip())
+    return f"{match.group(1)}시간 {match.group(2)}분" if match else text
+
+
 def build_duration_item(flight: Any) -> QTableWidgetItem:
     outbound = str(getattr(flight, "duration", "") or "")
     returning = ""
     if getattr(flight, "is_round_trip", False):
         returning = str(getattr(flight, "return_duration", "") or "")
     if outbound and returning:
-        text = f"{outbound} / {returning}"
+        text = f"{compact_duration(outbound)} / {compact_duration(returning)}"
     else:
-        text = outbound or returning or "-"
+        text = compact_duration(outbound or returning) or "-"
     item = SortableItem(text)
     minutes = duration_to_minutes(outbound) + duration_to_minutes(returning)
     item.setData(SORT_ROLE, minutes if minutes > 0 else SORT_LAST)
@@ -203,13 +208,21 @@ def build_airport_item(flight: Any) -> QTableWidgetItem:
     arr_ap = getattr(flight, "arrival_airport", "") or ""
     ret_dep_ap = getattr(flight, "return_departure_airport", "") or ""
     ret_arr_ap = getattr(flight, "return_arrival_airport", "") or ""
+    tooltip = ""
     if dep_ap or arr_ap:
         airport_text = f"{dep_ap or '?'}→{arr_ap or '?'}"
         if getattr(flight, "is_round_trip", False) and (ret_dep_ap or ret_arr_ap):
-            airport_text = f"{airport_text} / {ret_dep_ap or '?'}→{ret_arr_ap or '?'}"
+            return_text = f"{ret_dep_ap or '?'}→{ret_arr_ap or '?'}"
+            tooltip = f"가는편: {airport_text}\n오는편: {return_text}"
+            if (ret_dep_ap, ret_arr_ap) == (arr_ap, dep_ap):
+                # 같은 공항을 그대로 되돌아오면 한 번만 쓴다
+                airport_text = f"{dep_ap or '?'}↔{arr_ap or '?'}"
+            else:
+                airport_text = f"{airport_text} / {return_text}"
     else:
         airport_text = "-"
     airport_item = QTableWidgetItem(airport_text)
+    airport_item.setToolTip(tooltip or airport_text)
     airport_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
     return airport_item
 

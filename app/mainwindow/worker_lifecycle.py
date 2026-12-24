@@ -6,7 +6,7 @@ from app.mainwindow.shared import (
     QMessageBox,
 )
 
-CANCELLED_EMPTY_TEXT = "⏹ 검색을 취소했습니다. 조건을 확인한 뒤 다시 검색하세요."
+CANCELLED_EMPTY_TEXT = "검색을 취소했습니다. 조건을 확인한 뒤 다시 검색하세요."
 
 
 def set_cancel_available(window: Any, available: bool) -> None:
@@ -17,6 +17,9 @@ def set_cancel_available(window: Any, available: bool) -> None:
         return
     button.setVisible(bool(available))
     button.setEnabled(bool(available))
+    status_row = getattr(window, "search_status_row", None)
+    if status_row is not None:
+        status_row.setVisible(bool(available))
 
 
 class WorkerLifecycleMixin:
@@ -118,6 +121,9 @@ class WorkerLifecycleMixin:
             self.progress_bar.setRange(0, 100)
             self.progress_bar.setValue(0)
             self.progress_bar.setFormat("검색 취소됨")
+            status_bar = self.statusBar() if hasattr(self, "statusBar") else None
+            if status_bar is not None:
+                status_bar.showMessage("검색을 취소했습니다.")
             table = getattr(self, "table", None)
             if (
                 table is not None

@@ -89,7 +89,8 @@ ui/
 ├─ components_filter_panel/  (panel/state)
 ├─ dialogs_tools_settings/  (dialog/탭 3종/status_texts)
 ├─ workers_parallel/  (base/multi/dates)
-└─ styles_dark|styles_light/  (QSS 섹션별 모듈)
+├─ theme_tokens.py / theme_qss.py / icons.py / assets/  (색 토큰, 공용 QSS, 아이콘)
+└─ styles_dark|styles_light/  (import 경로 유지용 facade)
 
 docs/
 └─ interpark_site_contract.md

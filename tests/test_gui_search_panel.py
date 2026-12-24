@@ -2,13 +2,14 @@ import time
 from datetime import datetime, timedelta
 from typing import cast
 
-from PySide6.QtCore import QDate, QSettings, Qt, QTimer
+from PySide6.QtCore import QDate, Qt, QTimer
 from PySide6.QtWidgets import (
     QComboBox,
     QMessageBox,
 )
 
 import config
+import ui.search_panel_state as search_panel_state
 from gui_v2 import MainWindow
 from scraper_v2 import FlightResult
 from tests.support_gui import _build_search_panel, _DummyLogViewer
@@ -179,7 +180,8 @@ def test_search_panel_save_restore_settings_round_trips_sel(qapp):
         def get_profile(self, name):
             return self._profiles.get(name, {})
 
-    QSettings("FlightBot", "FlightComparisonBot").clear()
+    # conftest가 임시 ini로 돌린 QSettings만 비운다 (실제 사용자 설정은 건드리지 않음)
+    search_panel_state.QSettings("FlightBot", "FlightComparisonBot").clear()
 
     panel = SearchPanel(_Prefs())
     panel.rb_domestic.setChecked(True)

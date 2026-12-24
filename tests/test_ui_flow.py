@@ -143,7 +143,7 @@ def test_header_groups_rare_actions_into_more_menu(window):
     ]
     # 설정 버튼은 하나만 남는다 (검색 패널의 중복 버튼 제거)
     settings_buttons = [
-        b for b in window.findChildren(QPushButton) if "설정" == b.text().split()[-1]
+        b for b in window.findChildren(QPushButton) if b.text().strip() == "설정"
     ]
     assert len(settings_buttons) == 1
 

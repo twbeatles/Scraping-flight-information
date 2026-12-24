@@ -5,7 +5,8 @@ Cell content, context menu, and export dialogs live in sibling modules.
 
 import logging
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QEvent, Qt, Signal
+from PySide6.QtGui import QKeyEvent, QKeySequence
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QHeaderView,
@@ -47,21 +48,22 @@ from ui.components_result_table.table_config import (
     MIN_SECTION_SIZE,
     PLACEHOLDER_ROW_HEIGHT,
     PLACEHOLDER_TEXT,
-    RESULT_TABLE_STYLESHEET,
     STRETCH_COLUMN,
 )
+from ui.theme_tokens import tokens_for
 
 logger = logging.getLogger(__name__)
 
 
 class ResultTable(QTableWidget):
     favorite_requested = Signal(int)  # row index
+    open_requested = Signal(int)  # row index
 
     def __init__(self):
         super().__init__()
         self.results_data = []  # Store flight results for access
         self._empty_message = PLACEHOLDER_TEXT
-        self._palette = create_palette()
+        self._palette = create_palette(tokens_for(self))
 
         self.setColumnCount(len(COLUMN_LABELS))
         self.setHorizontalHeaderLabels(COLUMN_LABELS)
@@ -88,25 +90,12 @@ class ResultTable(QTableWidget):
             v_header.setVisible(False)
             v_header.setDefaultSectionSize(DEFAULT_ROW_HEIGHT)
         self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.setAlternatingRowColors(True)
+        # 줄바꿈을 끄지 않으면 "대한항공 + …"처럼 단어째 잘려 두 번째 항공사를 알 수 없다
+        self.setWordWrap(False)
         self.setSortingEnabled(True)
-
-        # 렌더링 시 재사용할 스타일 객체
-        self._font_placeholder = self._palette["font_placeholder"]
-        self._font_price = self._palette["font_price"]
-        self._font_highlight = self._palette["font_highlight"]
-        self._color_placeholder = self._palette["color_placeholder"]
-        self._color_price_cheap = self._palette["color_price_cheap"]
-        self._color_price_good = self._palette["color_price_good"]
-        self._color_price_mid = self._palette["color_price_mid"]
-        self._color_price_high = self._palette["color_price_high"]
-        self._color_stops_direct = self._palette["color_stops_direct"]
-        self._color_stops_layover = self._palette["color_stops_layover"]
-        self._highlight_color = self._palette["highlight_color"]
-
-        # 테이블 스타일
-        self.setStyleSheet(RESULT_TABLE_STYLESHEET)
 
         # Enable context menu
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -121,14 +110,20 @@ class ResultTable(QTableWidget):
         self.setUpdatesEnabled(False)
         self.setSortingEnabled(False)
         self.results_data = results
+        # 테마와 부모 창은 생성 뒤에 정해지므로 그릴 때마다 색을 다시 고른다
+        self._palette = create_palette(tokens_for(self))
+        # 행 번호로 남은 선택이 다른 항공편을 가리키지 않게 한다
+        self.clearSelection()
+        self.setCurrentCell(-1, -1)
 
         # Handle empty results - show placeholder
         if not results:
             self.setRowCount(1)
             placeholder_item = QTableWidgetItem(self._empty_message)
             placeholder_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-            placeholder_item.setForeground(self._color_placeholder)
-            placeholder_item.setFont(self._font_placeholder)
+            placeholder_item.setForeground(self._palette["color_placeholder"])
+            placeholder_item.setFont(self._palette["font_placeholder"])
+            placeholder_item.setFlags(Qt.ItemFlag.ItemIsEnabled)
             self.setSpan(0, 0, 1, self.columnCount())
             self.setItem(0, 0, placeholder_item)
             self.setRowHeight(0, PLACEHOLDER_ROW_HEIGHT)
@@ -139,9 +134,11 @@ class ResultTable(QTableWidget):
         # Clear any previous span
         self.clearSpans()
         self.setRowCount(len(results))
+        # 빈 표 안내가 늘려 둔 첫 행 높이를 되돌린다
+        self.setRowHeight(0, DEFAULT_ROW_HEIGHT)
 
         # Effective price (benefit-aware) for badge/color consistency with alerts.
-        effective_prices, min_price, price_range = compute_effective_prices(results)
+        effective_prices, min_price = compute_effective_prices(results)
 
         for i, flight in enumerate(results):
             eff_price = effective_prices[i]
@@ -149,9 +146,7 @@ class ResultTable(QTableWidget):
             self.setItem(
                 i,
                 COL_PRICE,
-                build_price_item(
-                    flight, eff_price, min_price, price_range, self._palette
-                ),
+                build_price_item(flight, eff_price, min_price, self._palette),
             )
 
             # Outbound
@@ -194,8 +189,8 @@ class ResultTable(QTableWidget):
                 for col in range(self.columnCount()):
                     item = self.item(i, col)
                     if item:
-                        item.setBackground(self._highlight_color)
-                        item.setFont(self._font_highlight)
+                        item.setBackground(self._palette["highlight_color"])
+                        item.setFont(self._palette["font_highlight"])
 
         self.setSortingEnabled(True)
         self.setUpdatesEnabled(True)  # 렌더링 다시 활성화
@@ -204,6 +199,46 @@ class ResultTable(QTableWidget):
         item = QTableWidgetItem(text)
         item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
         self.setItem(row, col, item)
+
+    def refresh_theme(self):
+        """테마가 바뀌면 셀 색을 새 토큰으로 다시 그린다."""
+        header = self.horizontalHeader()
+        column, order = header.sortIndicatorSection(), header.sortIndicatorOrder()
+        self.update_data(self.results_data)
+        if self.results_data:
+            self.sortItems(column, order)
+
+    def selected_flight_row(self) -> int:
+        """선택된 항공편의 행 번호. 선택이 없거나 안내 문구 행이면 -1."""
+        rows = self.selectionModel().selectedRows()
+        if not rows or self.get_flight_at_row(rows[0].row()) is None:
+            return -1
+        return rows[0].row()
+
+    def event(self, e: QEvent) -> bool:
+        # 표에 포커스가 있을 때 Ctrl+C는 이 표가 먼저 처리한다
+        if (
+            e.type() == QEvent.Type.ShortcutOverride
+            and isinstance(e, QKeyEvent)
+            and e.matches(QKeySequence.StandardKey.Copy)
+        ):
+            e.accept()
+            return True
+        return super().event(e)
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:
+        row = self.selected_flight_row()
+        if row >= 0:
+            if event.matches(QKeySequence.StandardKey.Copy):
+                self._copy_row_info(row)
+                return
+            if (
+                event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter)
+                and not event.modifiers() & Qt.KeyboardModifier.ControlModifier
+            ):
+                self.open_requested.emit(row)
+                return
+        super().keyPressEvent(event)
 
     def _show_context_menu(self, pos):
         context_menu.show_context_menu(self, pos)

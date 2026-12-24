@@ -1,7 +1,7 @@
 """Dialogs for Flight Bot"""
 
 import logging
-from typing import Optional
+from typing import Any, Optional
 
 from PySide6.QtCore import QDate
 from PySide6.QtWidgets import QMessageBox
@@ -39,6 +39,18 @@ def _validate_route_and_dates(
         return False
 
     return True
+
+
+def inherited_passenger_note(parent: Any) -> str:
+    """고급 검색이 메인 화면의 소아·유아 인원을 함께 쓴다는 안내. 없으면 빈 문자열."""
+
+    panel = getattr(parent, "search_panel", None)
+    if panel is None or not hasattr(panel, "spin_child"):
+        return ""
+    child, infant = panel.spin_child.value(), panel.spin_infant.value()
+    if not child and not infant:
+        return ""
+    return f"메인 화면에서 고른 소아 {child}명, 유아 {infant}명도 함께 검색합니다."
 
 
 # --- Calendar View Dialog ---

@@ -3,6 +3,7 @@
 from typing import Any
 
 from app.mainwindow.shared import (
+    QLabel,
     QListWidget,
     QListWidgetItem,
     QMessageBox,
@@ -19,13 +20,17 @@ class HistoryMixin:
         widget = QWidget()
         layout = QVBoxLayout(widget)
 
+        layout.setContentsMargins(0, 8, 0, 0)
+        hint = QLabel("기록을 더블클릭하면 검색 조건을 불러옵니다.")
+        hint.setObjectName("subtitle")
+        layout.addWidget(hint)
         self.list_history = QListWidget()
         self.list_history.itemDoubleClicked.connect(self.restore_search_from_history)
         layout.addWidget(self.list_history)
 
         btn_refresh = QPushButton("기록 새로고침")
         btn_refresh.clicked.connect(self._refresh_history_tab)
-        layout.addWidget(btn_refresh)
+        layout.addWidget(btn_refresh, 0, Qt.AlignmentFlag.AlignLeft)
 
         self._refresh_history_tab()
         return widget
@@ -72,7 +77,14 @@ class HistoryMixin:
                 self._show_advanced_history_summary(data.get("payload", {}))
                 return
             self._restore_search_panel_from_params(data)
-            QMessageBox.information(self, "복원 완료", "검색 조건이 복원되었습니다.")
+            # 접힌 상태로 복원하면 무엇이 바뀌었는지 보이지 않는다
+            if hasattr(self, "_set_search_panel_visible"):
+                self._set_search_panel_visible(True)
+            status_bar = self.statusBar() if hasattr(self, "statusBar") else None
+            if status_bar is not None:
+                status_bar.showMessage(
+                    "검색 조건을 불러왔습니다. Ctrl+Enter로 바로 검색할 수 있습니다."
+                )
 
         except Exception as e:
             QMessageBox.warning(self, "오류", f"복원 중 오류: {e}")

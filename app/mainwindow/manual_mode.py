@@ -117,7 +117,7 @@ class ManualModeMixin:
         finally:
             if hasattr(self, "manual_status_label"):
                 self.manual_status_label.setText(
-                    "🖐️ <b>수동 모드 유지 중</b> - 필요 시 다시 추출 가능합니다"
+                    "<b>수동 모드 유지 중</b> - 필요 시 다시 추출 가능합니다"
                 )
 
     def _close_active_browser(self: Any, confirm: bool = True):
