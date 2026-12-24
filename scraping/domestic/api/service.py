@@ -16,6 +16,7 @@ from scraping.domestic.api.normalize import (
     _normalize_domestic_api_item,
 )
 from scraping.interpark.adapter import get_interpark_adapter
+from scraping.playwright_api import get_api_meta
 from scraping.search_cancel import raise_if_search_cancelled
 
 if TYPE_CHECKING:
@@ -87,6 +88,10 @@ def extract_domestic_api_flights_data(
     key_retry_used = False
     retried_pages: set[int] = set()
 
+    # 키는 비동기 검색이 끝나야 쓸 수 있다. 먼저 요청하면 서버가 만료 코드
+    # (INVALID_CACHE_SEARCH_KEY)를 돌려줘 DOM 폴백으로 빠진다.
+    _wait_for_domestic_status(scraper, key)
+
     def _fetch_page(number: int, size: int) -> Dict[str, Any]:
         payload = api._fetch_domestic_search_page(
             scraper,
@@ -127,6 +132,7 @@ def extract_domestic_api_flights_data(
                     )
                 if refreshed:
                     key = refreshed
+                    _wait_for_domestic_status(scraper, key)
                     continue
                 _record_domestic_api_failure(
                     scraper, "domestic_api_key_expired", payload
@@ -240,13 +246,16 @@ def _bootstrap_domestic_search_key(scraper: "PlaywrightScraper", api) -> str:
     fresh = extract_search_key_from_payload(initial)
     if fresh:
         api.cache_search_key(scraper, trip_kind="domestic", key=fresh)
-        _wait_for_domestic_status(scraper, fresh)
         return fresh
     return api.resolve_search_key(scraper, trip_kind="domestic")
 
 
 def _wait_for_domestic_status(scraper: "PlaywrightScraper", search_key: str) -> None:
-    """Best-effort wait for the domestic async status to settle (NOL-era)."""
+    """Best-effort wait for the domestic async status to settle (NOL-era).
+
+    Gives up as soon as the status endpoint stops being informative so the
+    result request can report the real failure.
+    """
 
     adapter = get_interpark_adapter()
     status_url = adapter.build_domestic_status_url(search_key)
@@ -265,15 +274,21 @@ def _wait_for_domestic_status(scraper: "PlaywrightScraper", search_key: str) -> 
     if fetch is None:
         return
     for attempt in range(max_polls):
+        raise_if_search_cancelled(scraper)
         try:
             payload = fetch(scraper, status_url)
         except Exception:
             return
         if not isinstance(payload, dict):
             return
+        meta = get_api_meta(payload)
+        if meta and not bool(meta.get("ok", True)):
+            return
         if adapter.is_status_complete(payload) or payload.get(
             adapter.error_code_field
         ):
+            return
+        if not (payload.get(adapter.status_field) or payload.get("state")):
             return
         if page is not None and hasattr(page, "wait_for_timeout"):
             try:

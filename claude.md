@@ -22,10 +22,10 @@ python -m PyInstaller --clean --noconfirm FlightBot_v2.5.spec
 
 최근 확인 결과:
 
-- `python -m pytest -q` -> `256 passed` (openpyxl 설치 환경. 없으면 일부 skip)
+- `python -m pytest -q` -> `258 passed` (openpyxl 설치 환경. 없으면 일부 skip)
 - `pyright --warnings` -> `0 errors, 0 warnings`
 - live smoke / selector probe -> 릴리스 전 권장 (사이트 변경은 조용히 오므로 UI·계약 변경 시 필수)
-- live smoke (2026-12-24): 편도/왕복/국제선 전부 성공, `manual_reason` empty. selector probe 통과. 국내 편도는 `domestic_api_key_expired` 후 DOM 폴백(`source=domestic_scroll`)으로 수집 — 후속 점검 대상
+- live smoke (2026-12-24): 편도/왕복/국제선 전부 성공, `manual_reason` empty. selector probe 통과. 국내 편도의 `domestic_api_key_expired` 폴백은 status 대기 누락이 원인이었고 수정 후 `source=domestic_api`로 수집
 - `requirements.txt`의 PySide6 고정 버전을 바꾸면 `constraints.txt`도 함께 바꾼다 (어긋나면 설치가 실패한다)
 
 ### 릴리스 전 사이트 프로브 체크리스트 (수동 실행)
@@ -114,6 +114,7 @@ database.py
 - **국내 왕복**은 API-first에서 편도 목록으로 early-return 하지 않고, 가는편/오는편 조합 경로(`domestic_flow`)를 사용한다.
 - 국내 검색 URL은 공항 단위(`a:GMP`)를 유지하고, 국제선만 city map(`c:SEL`)을 쓴다.
 - API 실패 또는 key 미확인 시에만 DOM fallback과 수동 모드로 내려간다.
+- 국내선 결과 POST는 `status`가 `COMPLETE`가 된 뒤에 보낸다 (키를 네트워크에서 잡았어도 같다). 먼저 보내면 서버가 `INVALID_CACHE_SEARCH_KEY`를 돌려줘 만료로 오인한다.
 - `INVALID_CACHE_SEARCH_KEY` 시 키 exclude 대기 후 soft reload로 1회 재시도한다 (국내선·국제선 대칭).
 - 국제선 갱신 실패 시 `api_failure_reason`은 `international_api_key_expired`로 남기고, generic 폴백 사유가 이를 덮지 않는다.
 - `manual_reason`, `api_total_count`, `fetched_pages`, `api_item_count`, `dom_seen_indices`, `dom_gap_detected`를 telemetry에 남긴다.

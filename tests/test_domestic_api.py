@@ -198,7 +198,9 @@ def test_domestic_api_pagination_respects_page_cap(monkeypatch):
         "scraping.domestic.api.scraper_config.DOMESTIC_API_MAX_PAGES", 2
     )
 
-    def _fake_fetch(_scraper, _url, *, method="GET", body=None):
+    def _fake_fetch(_scraper, url, *, method="GET", body=None):
+        if url.endswith("/status"):
+            return {"status": "COMPLETE"}
         page_number = int((body or {}).get("pageNumber", 1))
         calls.append(page_number)
         return {
@@ -344,6 +346,8 @@ def test_domestic_api_path_paginates_and_normalizes_results():
                 and "DOMESTIC::" in script
             ):
                 return ["DOMESTIC::outbound"]
+            if "/domestic/flights/search/DOMESTIC::outbound/status" in script:
+                return {"status": "COMPLETE"}
             if (
                 "fetch(" in script
                 and "/domestic/flights/search/DOMESTIC::outbound" in script
@@ -790,3 +794,74 @@ def test_domestic_one_way_search_uses_api_first_extractor(monkeypatch):
     assert page.urls
     assert "20260301" in page.urls[0]
     assert "2026-03-01" not in page.urls[0]
+
+
+class _StatusPage(_PlaywrightPageStubMixin):
+    def wait_for_timeout(self, _ms):
+        return None
+
+
+def test_domestic_api_waits_for_status_before_fetching_results(monkeypatch):
+    """A key captured from page traffic is not usable until its search completes.
+
+    The server answers an early result POST with INVALID_CACHE_SEARCH_KEY, which
+    looks like expiry and pushed one-way searches into the DOM fallback.
+    """
+
+    statuses = ["PENDING", "PENDING", "COMPLETE"]
+    state = {"complete": False}
+
+    def _status(_scraper, url, **_kwargs):
+        assert url.endswith("/status")
+        status = statuses.pop(0)
+        state["complete"] = status == "COMPLETE"
+        return {"status": status}
+
+    def _results(_scraper, _key, **_kwargs):
+        if not state["complete"]:
+            return {"code": "INVALID_CACHE_SEARCH_KEY"}
+        return {
+            "page": {"totalCount": 1, "pageSize": 20},
+            "items": [{"id": "ready"}],
+        }
+
+    monkeypatch.setattr("scraping.domestic.api.page_fetch_json", _status)
+    monkeypatch.setattr("scraping.domestic.api._fetch_domestic_search_page", _results)
+    monkeypatch.setattr(
+        "scraping.domestic.api.service._normalize_domestic_api_item",
+        lambda item: {"key": item["id"], "price": 50000},
+    )
+
+    scraper = PlaywrightScraper()
+    cast(Any, scraper).page = _StatusPage()
+
+    items, meta = extract_domestic_api_flights_data(
+        scraper, search_key="DOMESTIC::from-network"
+    )
+
+    assert [item["key"] for item in items] == ["ready"]
+    assert meta["fetched_pages"] == 1
+    assert not scraper._search_metrics.get("api_key_retry_count")
+
+
+def test_domestic_status_wait_gives_up_on_unusable_status_response(monkeypatch):
+    """A broken status endpoint must not stall the search for every poll."""
+
+    calls: list[str] = []
+
+    def _broken_status(_scraper, url, **_kwargs):
+        calls.append(url)
+        return {"__flightbot_api_meta": {"status": 500, "ok": False}}
+
+    monkeypatch.setattr("scraping.domestic.api.page_fetch_json", _broken_status)
+    monkeypatch.setattr(
+        "scraping.domestic.api._fetch_domestic_search_page",
+        lambda *_a, **_k: {"page": {"totalCount": 0, "pageSize": 20}, "items": []},
+    )
+
+    scraper = PlaywrightScraper()
+    cast(Any, scraper).page = _StatusPage()
+
+    extract_domestic_api_flights_data(scraper, search_key="DOMESTIC::k")
+
+    assert len(calls) == 1
