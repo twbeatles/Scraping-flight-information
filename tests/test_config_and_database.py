@@ -68,7 +68,7 @@ def test_alert_check_summary_reports_active_last_checked_and_error(tmp_path: Pat
     assert summary["last_error"] == "ICN->NRT: boom"
 
 
-def test_last_search_cache_limit_is_1000(tmp_path: Path):
+def test_last_search_cache_limit_matches_result_policy(tmp_path: Path):
     db_path = tmp_path / "flight_data.db"
     db = FlightDatabase(db_path=str(db_path))
 
@@ -88,13 +88,13 @@ def test_last_search_cache_limit_is_1000(tmp_path: Path):
             departure_time="10:00",
             arrival_time="12:00",
         )
-        for i in range(1205)
+        for i in range(2205)
     ]
 
     db.save_last_search_results(search_params, results)
     _, restored_results, _, _ = db.get_last_search_results()
 
-    assert len(restored_results) == 1000
+    assert len(restored_results) == 2000
 
 
 def test_add_price_history_batch_accepts_flight_results(tmp_path: Path):

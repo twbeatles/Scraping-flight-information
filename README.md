@@ -400,20 +400,21 @@ Scraping-flight-information/
 │  └─ flight_database.py             # 즐겨찾기, 가격 히스토리, 검색 로그, 텔레메트리
 │
 ├─ ui/                               # PySide6 UI 컴포넌트
-│  ├─ components_search_panel.py     # 검색 입력 패널
+│  ├─ search_panel_*.py              # 검색 입력 패널 분리 (build/actions/state/params/shared/widget)
+│  ├─ components.py                  # 공용 컴포넌트 facade (SearchPanel/ResultTable/FilterPanel/LogViewer)
+│  ├─ components_*.py                # 원자 컴포넌트 (primitives/search_panel/log_viewer)
 │  ├─ components_filter_panel/       # 다차원 필터링 패널 (panel/state)
 │  ├─ components_result_table/       # 13열 결과 테이블 (table/formatting/context_menu/export_view)
-│  ├─ dialogs_calendar.py            # 최저가 캘린더 뷰 다이얼로그
-│  ├─ dialogs_search_multi.py        # 다중 목적지 검색 다이얼로그
-│  ├─ dialogs_search_date_range.py   # 날짜 범위 검색 다이얼로그
-│  ├─ dialogs_tools_price_alert.py   # 가격 알림 관리 다이얼로그
-│  ├─ dialogs_tools_settings/        # 환경설정 다이얼로그 (dialog/탭 3종/status_texts)
-│  ├─ theme_tokens.py                # 다크/라이트 색 토큰 (색상 값의 단일 출처)
-│  ├─ theme_qss.py                   # 두 테마가 함께 쓰는 QSS 템플릿
-│  ├─ icons.py / assets/             # 선 아이콘(SVG)과 QSS용 화살표·체크 이미지
+│  ├─ dialogs.py                     # 다이얼로그 facade
+│  ├─ dialogs_search*.py             # 검색·결과 다이얼로그 (multi/date_range/results/calendar/combination)
+│  ├─ dialogs_tools*.py + dialogs_tools_settings/  # 가격알림·단축키·환경설정 (dialog/탭 3종/status_texts)
+│  ├─ airport_options.py / export_helpers.py  # 공항 옵션·내보내기(수식 삽입 방지)
+│  ├─ styles.py / theme_tokens.py / theme_qss.py  # 테마 진입점·색 토큰·공용 QSS
 │  ├─ styles_dark/ / styles_light/   # 기존 import 경로 유지용 facade
-│  ├─ workers_parallel/              # 다중/날짜범위 병렬 워커 (base/multi/dates)
-│  └─ workers_*.py                   # QThread 백그라운드 비동기 워커
+│  ├─ icons.py / assets/             # 선 아이콘(SVG)과 QSS용 화살표·체크 이미지
+│  ├─ workers.py                     # 워커 facade (SearchWorker/병렬 워커 재노출)
+│  ├─ workers_search.py / workers_alerts.py  # 단일 검색·가격알림 QThread 워커
+│  └─ workers_parallel/              # 다중/날짜범위 병렬 워커 (base/multi/dates)
 │
 ├─ tests/                            # 단위 및 통합 회귀 테스트 모음 (주제별 분리 + support_gui)
 └─ scripts/                          # 라이브 스모크 및 성능 벤치마크 유틸리티

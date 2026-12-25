@@ -121,8 +121,11 @@ def extract_domestic_api_flights_data(
             break
 
         if _is_invalid_cache_search_key(payload):
-            if page_number == 1 and not key_retry_used:
-                logger.info("국내선 search key 만료 감지 — 새 키로 1회 재시도")
+            if not key_retry_used:
+                logger.info(
+                    "국내선 search key 만료 감지 — 새 키로 1회 재시도 "
+                    f"(page {page_number})"
+                )
                 key_retry_used = True
                 refreshed = _refresh_domestic_search_key(scraper, expired_key=key)
                 metrics = getattr(scraper, "_search_metrics", None)

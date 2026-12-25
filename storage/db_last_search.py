@@ -11,6 +11,9 @@ from scraper_v2 import FlightResult
 logger = logging.getLogger(__name__)
 
 
+LAST_SEARCH_SNAPSHOT_LIMIT = 2000
+
+
 class LastSearchMixin:
     def save_last_search_results(
         self: Any, search_params: Dict[str, Any], results: List[Any]
@@ -46,12 +49,13 @@ class LastSearchMixin:
                 ),
             )
 
-            # 결과 저장 (최대 1000개)
-            limit = 1000
+            # 결과 저장 (검색 상한 정책과 동일한 최대 건수 — 잘림은 로그에 남긴다)
+            limit = LAST_SEARCH_SNAPSHOT_LIMIT
             actual_count = min(len(results), limit)
             if len(results) > limit:
                 logger.info(
-                    f"마지막 검색 결과 저장: {actual_count}/{len(results)}건 (제한)"
+                    f"마지막 검색 결과 저장: {actual_count}/{len(results)}건 "
+                    f"(상한 {limit}건)"
                 )
 
             rows = [

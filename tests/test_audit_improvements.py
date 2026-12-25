@@ -456,3 +456,40 @@ def test_interpark_air_source_normalizes_dest_key():
     assert "c:SEL-c:TYO-20260415" in url
     assert "adult=2" in url
     assert "cabin=BUSINESS" in url
+
+
+def test_deserialize_cached_results_skips_polluted_rows():
+    good = FlightResult(
+        airline="TestAir",
+        price=120000,
+        departure_time="10:00",
+        arrival_time="12:00",
+    ).to_dict()
+    payload = [
+        good,
+        "not-a-dict",
+        None,
+        {"unknown_future_field": 1},
+    ]
+
+    restored = FlightSearcher._deserialize_cached_results(
+        cast(Any, payload),
+    )
+
+    assert len(restored) == 1
+    assert restored[0].airline == "TestAir"
+    assert restored[0].price == 120000
+
+
+def test_deserialize_cached_results_coerces_mistyped_price():
+    coerced = FlightResult(
+        airline="Unknown",
+        price=cast(Any, "not-a-number"),
+        departure_time="10:00",
+        arrival_time="12:00",
+    ).to_dict()
+
+    restored = FlightSearcher._deserialize_cached_results([coerced])
+
+    assert len(restored) == 1
+    assert restored[0].price == 0

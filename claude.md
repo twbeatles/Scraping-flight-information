@@ -22,7 +22,7 @@ python -m PyInstaller --clean --noconfirm FlightBot_v2.5.spec
 
 최근 확인 결과:
 
-- `python -m pytest -q` -> `258 passed` (openpyxl 설치 환경. 없으면 일부 skip)
+- `python -m pytest -q` -> `260 passed, 2 skipped` (openpyxl 설치 환경. 없으면 일부 skip)
 - `pyright --warnings` -> `0 errors, 0 warnings`
 - live smoke / selector probe -> 릴리스 전 권장 (사이트 변경은 조용히 오므로 UI·계약 변경 시 필수)
 - live smoke (2026-12-24): 편도/왕복/국제선 전부 성공, `manual_reason` empty. selector probe 통과. 국내 편도의 `domestic_api_key_expired` 폴백은 status 대기 누락이 원인이었고 수정 후 `source=domestic_api`로 수집

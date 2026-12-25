@@ -184,6 +184,127 @@ def test_domestic_api_retries_once_on_invalid_cache_search_key(monkeypatch):
     assert scraper._search_metrics.get("api_key_retry_count") == 1
 
 
+def _domestic_page_item(key, hour, price):
+    return {
+        "key": key,
+        "schedule": {
+            "departureAt": f"2026-03-01T{hour:02d}:00:00",
+            "arrivalAt": f"2026-03-01T{hour + 1:02d}:00:00",
+            "marketingCarrier": "7C",
+            "flightNumber": "7C101",
+        },
+        "fares": [{"totalPrice": price}],
+        "seatAvailability": 3,
+    }
+
+
+def test_domestic_api_retries_expired_key_on_later_pages(monkeypatch):
+    """Mid-pagination key expiry must refresh once, like international pages."""
+    from scraping.domestic.api import extract_domestic_api_flights_data
+
+    scraper = PlaywrightScraper()
+    cast(Any, scraper).page = object()
+    scraper._last_search_context = {"cabin_class": "ECONOMY"}
+    scraper._search_metrics = {}
+    calls: list[tuple[str, int]] = []
+
+    monkeypatch.setattr(
+        "scraping.domestic.api.resolve_search_key",
+        lambda *_args, **_kwargs: "DOMESTIC::expired",
+    )
+    monkeypatch.setattr(
+        "scraping.domestic.api.wait_for_search_key",
+        lambda *_args, **_kwargs: "DOMESTIC::expired",
+    )
+    monkeypatch.setattr(
+        "scraping.domestic.api.service._refresh_domestic_search_key",
+        lambda _scraper, **_kwargs: "DOMESTIC::fresh",
+    )
+
+    def _fake_fetch(_scraper, search_key, **_kwargs):
+        page_number = int(_kwargs.get("page_number", 1))
+        calls.append((search_key, page_number))
+        if search_key == "DOMESTIC::expired" and page_number == 2:
+            return {
+                "code": "INVALID_CACHE_SEARCH_KEY",
+                "title": "만료",
+                "message": "해당 항공편 조회시간이 경과되었습니다.",
+            }
+        return {
+            "page": {"pageSize": 20, "totalCount": 40},
+            "items": [
+                _domestic_page_item(
+                    f"flight-{page_number}", 7 + page_number, 50000 + page_number
+                )
+            ],
+        }
+
+    monkeypatch.setattr(
+        "scraping.domestic.api._fetch_domestic_search_page", _fake_fetch
+    )
+
+    items, meta = extract_domestic_api_flights_data(scraper)
+
+    assert ("DOMESTIC::expired", 1) in calls
+    assert ("DOMESTIC::expired", 2) in calls
+    assert ("DOMESTIC::fresh", 2) in calls
+    assert len(items) == 2
+    assert scraper._search_metrics.get("api_key_retry_count") == 1
+    assert (
+        scraper._search_metrics.get("api_failure_reason")
+        != "domestic_api_key_expired"
+    )
+
+
+def test_domestic_api_records_key_expired_when_later_page_refresh_fails(
+    monkeypatch,
+):
+    from scraping.domestic.api import extract_domestic_api_flights_data
+
+    scraper = PlaywrightScraper()
+    cast(Any, scraper).page = object()
+    scraper._last_search_context = {"cabin_class": "ECONOMY"}
+    scraper._search_metrics = {}
+
+    monkeypatch.setattr(
+        "scraping.domestic.api.resolve_search_key",
+        lambda *_args, **_kwargs: "DOMESTIC::expired",
+    )
+    monkeypatch.setattr(
+        "scraping.domestic.api.wait_for_search_key",
+        lambda *_args, **_kwargs: "DOMESTIC::expired",
+    )
+    monkeypatch.setattr(
+        "scraping.domestic.api.service._refresh_domestic_search_key",
+        lambda _scraper, **_kwargs: "",
+    )
+
+    def _fake_fetch(_scraper, search_key, **_kwargs):
+        page_number = int(_kwargs.get("page_number", 1))
+        if page_number == 2:
+            return {
+                "code": "INVALID_CACHE_SEARCH_KEY",
+                "title": "만료",
+                "message": "해당 항공편 조회시간이 경과되었습니다.",
+            }
+        return {
+            "page": {"pageSize": 20, "totalCount": 40},
+            "items": [_domestic_page_item("flight-1", 8, 50001)],
+        }
+
+    monkeypatch.setattr(
+        "scraping.domestic.api._fetch_domestic_search_page", _fake_fetch
+    )
+
+    items, meta = extract_domestic_api_flights_data(scraper)
+
+    assert len(items) == 1
+    assert (
+        scraper._search_metrics.get("api_failure_reason")
+        == "domestic_api_key_expired"
+    )
+
+
 def test_domestic_api_pagination_respects_page_cap(monkeypatch):
     calls = []
     scraper = PlaywrightScraper()
